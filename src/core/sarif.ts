@@ -1,4 +1,4 @@
-import { locateServer } from './locate';
+import { locateFinding } from './locate';
 import { rules } from './rules';
 import type { ConfigFile, Finding, ScanResult, Severity } from './types';
 
@@ -43,7 +43,7 @@ export function formatSarif(result: ScanResult, version: string, texts: Map<stri
 
   const results = result.findings.map((f: Finding) => {
     const text = texts.get(f.file);
-    const range = text && f.server ? locateServer(text, f.server) : null;
+    const range = text ? locateFinding(text, f) : null;
     const location: Record<string, unknown> = {
       physicalLocation: {
         artifactLocation: { uri: uriFor(f.file) },
@@ -57,7 +57,7 @@ export function formatSarif(result: ScanResult, version: string, texts: Map<stri
       level: LEVEL[f.severity],
       message: { text: `${f.message} Fix: ${f.fix}` },
       locations: [location],
-      partialFingerprints: { 'apc/v1': `${f.ruleId}:${uriFor(f.file)}:${f.server ?? ''}` },
+      partialFingerprints: { 'apc/v1': `${f.ruleId}:${uriFor(f.file)}:${f.server ?? f.pointer ?? ''}` },
       properties: { control: f.control, severity: f.severity, client: fileByPath.get(f.file)?.client ?? '' },
     };
   });

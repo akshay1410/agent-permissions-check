@@ -30,7 +30,7 @@
     <div class="io"><span class="in">findings</span><span class="out">report</span></div>
   </li>
 </ol>
-<p>Servers are found under <code>mcpServers</code> (Claude, Cursor, Windsurf, Gemini CLI), <code>servers</code> (VS Code), <code>mcp.servers</code>, and per-project <code>projects.*.mcpServers</code> in <code>~/.claude.json</code>. See the <a href="../rules/">rule list</a> for every check.</p>
+<p>Servers are found under <code>mcpServers</code> (Claude, Cursor, Windsurf, Gemini CLI), <code>servers</code> (VS Code), <code>mcp.servers</code>, and per-project <code>projects.*.mcpServers</code> in <code>~/.claude.json</code>. Codex <code>.codex/config.toml</code>, OpenCode, Zed and Amp are read too, and so are skills and instruction files, which are checked line by line. See the <a href="../rules/">rule list</a> for every check.</p>
 
 <h2>The combination that matters most</h2>
 <p>Most of the rules look at one server. One rule looks at the setup as a whole, because the risk comes from putting three things together:</p>

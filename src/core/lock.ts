@@ -42,7 +42,20 @@ export function makeLock(files: ConfigFile[]): LockFile {
         additionalDirectories: [...a.additionalDirectories].sort(),
         enableAllProjectMcpServers: a.enableAllProjectMcpServers,
       });
+      // Only when there are hooks, so a lock written before hooks were read stays valid.
+      if (a.hooks.length > 0) {
+        entries[`${norm(f.path)}#hooks`] = hash(a.hooks.map((h) => [h.event, h.command]).sort());
+      }
     }
+    if (f.codex) {
+      entries[`${norm(f.path)}#sandbox`] = hash({
+        approvalPolicy: f.codex.approvalPolicy ?? null,
+        sandboxMode: f.codex.sandboxMode ?? null,
+        networkAccess: f.codex.networkAccess,
+      });
+    }
+    // The full text of a skill or rules file, so a later edit (a "rug pull") is noticed.
+    if (f.instructions) entries[`${norm(f.path)}#content`] = hash(f.instructions.text);
   }
   return { version: 1, entries };
 }

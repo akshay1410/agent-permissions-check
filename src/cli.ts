@@ -1,5 +1,4 @@
 import { spawn } from 'node:child_process';
-import { homedir } from 'node:os';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -17,7 +16,7 @@ import { redactConfig } from './core/redact';
 import { formatSarif } from './core/sarif';
 import { formatTokenJson, formatTokenText, inspectToken, tokenMeetsThreshold } from './core/token';
 import type { ConfigFile, Severity } from './core/types';
-import { resolveTargets, userFiles } from './discover';
+import { isUserScopePath, resolveTargets, userFiles } from './discover';
 import { runMcp } from './mcp';
 import { createLocalServer, listenLocal } from './serve';
 import { cannotProbe, describeAction, formatProbe, probeServer, type ProbeResult } from './probe';
@@ -50,14 +49,17 @@ Usage
   apc mcp                   Serve the checks to an AI client (VS Code, Claude, Cursor) over MCP.
                             Read-only, no network, never calls a model. See the Use with AI page.
 
-  With no path, checks the current directory for .mcp.json, .cursor/mcp.json,
-  .vscode/mcp.json, .gemini/settings.json, .kiro/settings/mcp.json,
-  .amazonq/mcp.json and .roo/mcp.json. A path can be a file or a directory.
+  With no path, checks the current directory for MCP configs (.mcp.json,
+  .cursor/mcp.json, .vscode/mcp.json, .gemini/settings.json, .codex/config.toml,
+  opencode.json, .kiro, .amazonq and .roo), agent settings, and the skills and
+  instruction files agents read (SKILL.md, AGENTS.md, CLAUDE.md, rules, prompts
+  and commands). A path can be a file or a directory.
 
 Options
-  --user              Also check config files in your home folder (Claude Desktop,
-                      Cursor, Claude Code, Windsurf, Gemini CLI, VS Code, Cline,
-                      Kiro, Amazon Q)
+  --user              Also check config files, skills and commands in your home
+                      folder (Claude Desktop, Claude Code, Codex, Cursor, Windsurf,
+                      Gemini CLI, OpenCode, Copilot CLI, Zed, VS Code, Cline, Kiro,
+                      Amazon Q)
   --format <text|json|markdown|sarif|junit|gitlab>
                       Output format (default: text). sarif is for GitHub code
                       scanning, junit for Jenkins, Azure Pipelines and CircleCI,
@@ -253,7 +255,7 @@ function runLock(mode: 'lock' | 'verify', args: string[]): void {
     const shown = relative(cwd, abs) || abs;
     const path = shown.startsWith('..') ? abs : shown;
     try {
-      files.push(parseConfig(path, readFileSync(abs, 'utf8'), { user: abs.startsWith(join(homedir(), '.claude')) }));
+      files.push(parseConfig(path, readFileSync(abs, 'utf8'), { user: isUserScopePath(abs) }));
     } catch (err) {
       fail(`could not read ${shown}: ${(err as Error).message}`);
     }
@@ -311,7 +313,7 @@ function runFix(args: string[]): void {
     const shown = relative(cwd, abs) || abs;
     const path = shown.startsWith('..') ? abs : shown;
     try {
-      files.push(parseConfig(path, readFileSync(abs, 'utf8'), { user: abs.startsWith(join(homedir(), '.claude')) }));
+      files.push(parseConfig(path, readFileSync(abs, 'utf8'), { user: isUserScopePath(abs) }));
     } catch (err) {
       fail(`could not read ${shown}: ${(err as Error).message}`);
     }
@@ -357,7 +359,7 @@ async function runProbe(args: string[]): Promise<void> {
       const path = shown.startsWith('..') ? abs : shown;
       let file: ConfigFile;
       try {
-        file = parseConfig(path, readFileSync(abs, 'utf8'), { user: abs.startsWith(join(homedir(), '.claude')) });
+        file = parseConfig(path, readFileSync(abs, 'utf8'), { user: isUserScopePath(abs) });
       } catch (err) {
         fail(`could not read ${shown}: ${(err as Error).message}`);
       }
@@ -501,7 +503,10 @@ function main(): void {
   const targets = resolveTargets(positionals, { user: values.user, cwd });
   if (targets.missing.length > 0) fail(`not found: ${targets.missing.join(', ')}`);
   if (targets.files.length === 0) {
-    fail('no MCP config files found. Pass a path, or use --user to check your home folder.');
+    fail('no config files found. Pass a path, or use --user to check your home folder.');
+  }
+  if (targets.truncated) {
+    process.stderr.write('Note: this folder holds more than 200 skill and instruction files, so only the first 200 were read.\n');
   }
 
   const files: ConfigFile[] = [];
@@ -511,7 +516,7 @@ function main(): void {
     const path = shown.startsWith('..') ? abs : shown;
     try {
       const text = readFileSync(abs, 'utf8');
-      files.push(parseConfig(path, text, { user: abs.startsWith(join(homedir(), '.claude')) }));
+      files.push(parseConfig(path, text, { user: isUserScopePath(abs) }));
       texts.set(path, text);
     } catch (err) {
       fail(`could not read ${shown}: ${(err as Error).message}`);

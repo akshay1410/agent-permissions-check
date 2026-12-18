@@ -91,3 +91,33 @@ export function inlineCredentialLocations(server: ServerEntry): string[] {
   }
   return [...found];
 }
+
+/** Token shapes that can sit anywhere in a line of text, so they are not anchored. */
+const TEXT_PATTERNS: Array<[RegExp, string]> = [
+  [/\b(ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{30,}/, 'a GitHub token'],
+  [/\bgithub_pat_[A-Za-z0-9_]{40,}/, 'a GitHub token'],
+  [/\bsk-(ant-|proj-)?[A-Za-z0-9_-]{20,}/, 'an API key (sk-)'],
+  [/\bxox[abprs]-[A-Za-z0-9-]{10,}/, 'a Slack token'],
+  [/\bAKIA[0-9A-Z]{16}\b/, 'an AWS access key id'],
+  [/\bAIza[0-9A-Za-z_-]{35}/, 'a Google API key'],
+  [/\bglpat-[A-Za-z0-9_-]{20,}/, 'a GitLab token'],
+  [/\beyJ[\w-]{8,}\.[\w-]{8,}\.[\w-]*/, 'a JSON web token'],
+  [/-----BEGIN (RSA |EC |OPENSSH |DSA |PGP )?PRIVATE KEY( BLOCK)?-----/, 'a private key'],
+];
+
+const TEXT_ASSIGNMENT =
+  /([A-Za-z0-9_.-]*(?:token|secret|passw(?:or)?d|api[-_]?key|apikey|credential|access[-_]?key|private[-_]?key)[A-Za-z0-9_.-]*)["']?\s*[:=]\s*["']?([^\s"'`<>,;)]{16,})/i;
+
+/** What kinds of credential a line of text holds. Never returns the value itself. */
+export function secretKindsInText(line: string): string[] {
+  const kinds: string[] = [];
+  for (const [pattern, kind] of TEXT_PATTERNS) if (pattern.test(line)) kinds.push(kind);
+  if (kinds.length > 0) return kinds;
+  const m = TEXT_ASSIGNMENT.exec(line);
+  const value = m?.[2] ?? '';
+  // Prose and code that only names a variable has no digits; a real secret nearly always mixes letters and digits.
+  if (m && /[A-Za-z]/.test(value) && /\d/.test(value) && looksLikeSecret(m[1] ?? '', value)) {
+    kinds.push('a secret assigned to a variable');
+  }
+  return kinds;
+}

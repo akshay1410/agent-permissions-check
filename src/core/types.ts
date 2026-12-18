@@ -44,6 +44,40 @@ export interface AgentSettings {
   defaultMode?: string;
   additionalDirectories: string[];
   enableAllProjectMcpServers: boolean;
+  /** Commands the agent runs by itself on an event, from `hooks`, `statusLine` and `apiKeyHelper`. */
+  hooks: HookCommand[];
+}
+
+/** A command a settings file makes the agent run without being asked. */
+export interface HookCommand {
+  /** The event, for example `PreToolUse`, or `statusLine` or `apiKeyHelper`. */
+  event: string;
+  command: string;
+  /** Where in the file, for example `hooks.PostToolUse[0].hooks[0]`. */
+  pointer: string;
+}
+
+/** The approval and sandbox settings in a Codex `config.toml`. */
+export interface CodexSettings {
+  scope: 'user' | 'project';
+  /** `approval_policy`: untrusted, on-failure, on-request or never. */
+  approvalPolicy?: string;
+  /** `sandbox_mode`: read-only, workspace-write or danger-full-access. */
+  sandboxMode?: string;
+  /** `sandbox_workspace_write.network_access`. */
+  networkAccess: boolean;
+}
+
+/** A markdown file an agent reads as instructions: a skill, AGENTS.md, a rules file, a slash command. */
+export interface InstructionDoc {
+  kind: 'skill' | 'instructions' | 'command' | 'agent';
+  scope: 'user' | 'project';
+  /** The whole text, so rules can look at it line by line. */
+  text: string;
+  /** Tools the file approves for itself in its front matter (`allowed-tools`). */
+  allowedTools: string[];
+  /** 1-based line of the `allowed-tools` key. */
+  allowedToolsLine?: number;
 }
 
 /** The chat and agent approval settings in a VS Code `settings.json`. */
@@ -69,6 +103,10 @@ export interface ConfigFile {
   agent?: AgentSettings;
   /** Set when the file is a VS Code `settings.json` that carries chat approval settings. */
   vscode?: VsCodeSettings;
+  /** Set when the file is a Codex `config.toml`. */
+  codex?: CodexSettings;
+  /** Set when the file is a skill, AGENTS.md or another instruction file, not a config. */
+  instructions?: InstructionDoc;
 }
 
 export interface Hit {
@@ -76,6 +114,8 @@ export interface Hit {
   server?: ServerEntry;
   /** Where in the file, for hits that are not about one server, for example `permissions.allow[2]`. */
   pointer?: string;
+  /** 1-based line in the file, for hits in instruction files. */
+  line?: number;
   severity?: Severity;
 }
 
@@ -107,6 +147,8 @@ export interface Finding {
   file: string;
   server?: string;
   pointer?: string;
+  /** 1-based line in the file, for findings in instruction files. */
+  line?: number;
   learnMore?: string;
   owasp?: string[];
 }

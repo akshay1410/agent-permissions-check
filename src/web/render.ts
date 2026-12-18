@@ -605,7 +605,9 @@ export function renderResults(container: HTMLElement, ctx: RenderContext): void 
     ...[
       ctx.file.agent ? permissionsCard(ctx.file) : null,
       vscodeCard(ctx.file),
-      !ctx.file.agent && (ctx.file.servers.length > 0 || !ctx.file.vscode) ? matrix(ctx.file) : null,
+      !ctx.file.agent && !ctx.file.instructions && (ctx.file.servers.length > 0 || !(ctx.file.vscode || ctx.file.codex))
+        ? matrix(ctx.file)
+        : null,
     ].filter((n): n is HTMLElement => n !== null),
     findings(ctx),
     exportBar(ctx.result, ctx.text),

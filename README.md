@@ -31,8 +31,8 @@ apc [paths...] [--user] [--format text|json|markdown|sarif|junit|gitlab] [--verb
 apc rules | explain <id> | init [--ci] | redact [file] | token <file|->
 ```
 
-- No path: checks the current directory for `.mcp.json`, `.cursor/mcp.json`, `.vscode/mcp.json`, `.gemini/settings.json`, the Claude Code permission files `.claude/settings.json` and `.claude/settings.local.json`, and `.vscode/settings.json` (the chat approval settings).
-- `--user`: also checks your home-folder configs (Claude Desktop, Cursor, Claude Code, Windsurf, Gemini CLI).
+- No path: checks the current directory for `.mcp.json`, `.cursor/mcp.json`, `.vscode/mcp.json`, `.gemini/settings.json`, the Claude Code permission files `.claude/settings.json` and `.claude/settings.local.json`, `.vscode/settings.json` (the chat approval settings), the Codex config `.codex/config.toml`, `opencode.json`, and the skill and instruction files in the folder: `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `SKILL.md`, `.cursor/rules`, `.github/copilot-instructions.md`, `.claude/commands` and similar. Instruction files are checked for hidden text, credentials, risky commands, "do not ask" lines and broad tool grants; findings point at the line.
+- `--user`: also checks your home-folder configs (Claude Desktop, Cursor, Claude Code, Windsurf, Gemini CLI, Codex, OpenCode, Zed, Amp, Copilot CLI, Antigravity) and your user-level skills.
 - `--verbose`: adds the reasoning and a reference link to each finding. The default output is compact.
 - `--format markdown`: a report you can paste into a pull request or ticket.
 - `--format sarif`: SARIF 2.1.0 for GitHub code scanning and other tools.
@@ -44,18 +44,18 @@ apc rules | explain <id> | init [--ci] | redact [file] | token <file|->
 - `--fail-on high`: exit code 1 when a finding is at least that severe, for CI.
 - `.apc.json` in the current folder is read automatically: `ignore`, `severity`, `failOn`, and `suppress` entries that need a reason and can expire. `apc init` writes a starter.
 - `apc redact file`: prints the config with credentials replaced. Look it over before you paste it anywhere.
-- Also reads Kiro, Amazon Q, Roo Code, Cline and VS Code user config files.
+- Also reads Kiro, Amazon Q, Roo Code, Cline and VS Code user config files, and the hooks in Claude Code settings.
 
 GitHub Action (runs the npm package on the runner, nothing is sent anywhere):
 
 ```yaml
-- uses: akshay1410/agent-permissions-check@v0.6.1
+- uses: akshay1410/agent-permissions-check@v0.7.0
   with:
     fail-on: high
     upload-sarif: true
 ```
 
-The `version` input picks which npm release runs (default `0.6.1`).
+The `version` input picks which npm release runs (default `0.7.0`).
 
 Check an access token (who it is for, who is acting, audience, scopes, lifetime). It reads claims only: no signature check, no network, and the token is never printed. Pipe it in so it stays out of shell history:
 
@@ -71,10 +71,10 @@ Web version, locally: `npx agentgovern serve` opens it at `http://localhost:8080
 The command line, the CI action and the web page use no model. `apc mcp` serves the same checks to an MCP client (VS Code Copilot, Claude, Cursor) so you can ask in chat. The tool never calls a model, holds no key and makes no network request; it is read-only and reads files only inside the folder it starts in or at a known client config path. Answers are short by default (about 300 tokens for a two-server config), capped at 25 findings, and a clean result is never called safe.
 
 ```json
-{ "servers": { "agentgovern": { "type": "stdio", "command": "npx", "args": ["-y", "agentgovern@0.6.1", "mcp"] } } }
+{ "servers": { "agentgovern": { "type": "stdio", "command": "npx", "args": ["-y", "agentgovern@0.7.0", "mcp"] } } }
 ```
 
-That is `.vscode/mcp.json`; use `mcpServers` for Claude Desktop and Cursor, or `claude mcp add agentgovern -- npx -y agentgovern@0.6.1 mcp` for Claude Code. Tools: `check_config`, `explain_rule`, `redact_config`. There is no token tool, because pasting a token into a chat sends it to the model provider. More on the [Use with AI](https://agentgovern.org/use/#ai) page.
+That is `.vscode/mcp.json`; use `mcpServers` for Claude Desktop and Cursor, or `claude mcp add agentgovern -- npx -y agentgovern@0.7.0 mcp` for Claude Code. Tools: `check_config`, `explain_rule`, `redact_config`. There is no token tool, because pasting a token into a chat sends it to the model provider. More on the [Use with AI](https://agentgovern.org/use/#ai) page.
 
 ## Rules
 

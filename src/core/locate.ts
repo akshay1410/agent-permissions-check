@@ -54,6 +54,13 @@ function maskComments(text: string): string {
   return out;
 }
 
+/** Where a finding sits in the original text: the server entry, or the line an instruction-file finding names. */
+export function locateFinding(text: string, f: { server?: string; line?: number }): LineRange | null {
+  if (f.server) return locateServer(text, f.server);
+  if (f.line !== undefined) return { start: f.line, end: f.line };
+  return null;
+}
+
 /**
  * Find the lines of a server entry (`"name": { ... }`) in the original config text.
  * Returns null when the key cannot be found.

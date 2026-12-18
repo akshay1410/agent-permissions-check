@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { summariseControls } from './engine';
-import { locateServer } from './locate';
+import { locateFinding } from './locate';
 import type { Finding, ScanResult, Severity } from './types';
 
 const norm = (path: string): string => path.replace(/\\/g, '/');
@@ -91,7 +91,7 @@ const GITLAB_SEVERITY: Record<Severity, string> = { high: 'critical', medium: 'm
 export function formatGitlab(result: ScanResult, texts: Map<string, string> = new Map()): string {
   const out = result.findings.map((f) => {
     const text = texts.get(f.file);
-    const range = text && f.server ? locateServer(text, f.server) : null;
+    const range = text ? locateFinding(text, f) : null;
     return {
       description: `${f.ruleId}: ${f.message} Fix: ${f.fix}`,
       check_name: f.ruleId,

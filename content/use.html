@@ -102,7 +102,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: akshay1410/agent-permissions-check@v0.6.1
+      - uses: akshay1410/agent-permissions-check@v0.7.0
         with:
           fail-on: high
           upload-sarif: true</code></pre>
@@ -126,9 +126,9 @@ npx agentgovern . --format json | jq '.findings[] | .ruleId'</code></pre>
 <pre data-title=".gitlab-ci.yml"><code class="lang-yaml">agent-config-check:
   image: node:22-alpine
   script:
-    - npx --yes agentgovern@0.6.1 . --format gitlab > gl-code-quality-report.json || true
-    - npx --yes agentgovern@0.6.1 . --format junit > agentgovern-junit.xml || true
-    - npx --yes agentgovern@0.6.1 . --fail-on high
+    - npx --yes agentgovern@0.7.0 . --format gitlab > gl-code-quality-report.json || true
+    - npx --yes agentgovern@0.7.0 . --format junit > agentgovern-junit.xml || true
+    - npx --yes agentgovern@0.7.0 . --fail-on high
   artifacts:
     when: always
     reports:
@@ -141,8 +141,8 @@ npx agentgovern . --format json | jq '.findings[] | .ruleId'</code></pre>
   stages {
     stage('Agent config check') {
       steps {
-        sh 'npx --yes agentgovern@0.6.1 . --format junit > agentgovern-junit.xml || true'
-        sh 'npx --yes agentgovern@0.6.1 . --fail-on high'
+        sh 'npx --yes agentgovern@0.7.0 . --format junit > agentgovern-junit.xml || true'
+        sh 'npx --yes agentgovern@0.7.0 . --fail-on high'
       }
     }
   }
@@ -153,9 +153,9 @@ npx agentgovern . --format json | jq '.findings[] | .ruleId'</code></pre>
   </div>
   <div data-label="Azure Pipelines">
 <pre data-title="azure-pipelines.yml"><code class="lang-yaml">steps:
-  - script: npx --yes agentgovern@0.6.1 . --format junit > agentgovern-junit.xml || true
+  - script: npx --yes agentgovern@0.7.0 . --format junit > agentgovern-junit.xml || true
     displayName: Write the report
-  - script: npx --yes agentgovern@0.6.1 . --fail-on high
+  - script: npx --yes agentgovern@0.7.0 . --fail-on high
     displayName: Agent config check
   - task: PublishTestResults@2
     condition: succeededOrFailed()
@@ -168,8 +168,8 @@ npx agentgovern . --format json | jq '.findings[] | .ruleId'</code></pre>
 phases:
   build:
     commands:
-      - npx --yes agentgovern@0.6.1 . --format junit > agentgovern-junit.xml || true
-      - npx --yes agentgovern@0.6.1 . --fail-on high
+      - npx --yes agentgovern@0.7.0 . --format junit > agentgovern-junit.xml || true
+      - npx --yes agentgovern@0.7.0 . --fail-on high
 reports:
   agentgovern:
     files:
@@ -184,10 +184,10 @@ jobs:
       - image: cimg/node:22.12
     steps:
       - checkout
-      - run: npx --yes agentgovern@0.6.1 . --format junit > agentgovern-junit.xml || true
+      - run: npx --yes agentgovern@0.7.0 . --format junit > agentgovern-junit.xml || true
       - store_test_results:
           path: agentgovern-junit.xml
-      - run: npx --yes agentgovern@0.6.1 . --fail-on high
+      - run: npx --yes agentgovern@0.7.0 . --fail-on high
 workflows:
   check:
     jobs: [agent-config-check]</code></pre>
@@ -204,7 +204,7 @@ docker run --rm -v "$PWD:/work:ro" agentgovern . --fail-on high</code></pre>
     hooks:
       - id: agentgovern
         name: Agent config check
-        entry: npx --yes agentgovern@0.6.1 . --fail-on high
+        entry: npx --yes agentgovern@0.7.0 . --fail-on high
         language: system
         pass_filenames: false
         files: (^|/)(mcp\.json|settings\.json)$</code></pre>
@@ -248,14 +248,14 @@ npx agentgovern verify</code></pre>
     "agentgovern": {
       "type": "stdio",
       "command": "npx",
-      "args": ["-y", "agentgovern@0.6.1", "mcp"]
+      "args": ["-y", "agentgovern@0.7.0", "mcp"]
     }
   }
 }</code></pre>
 <p>Open Copilot Chat in agent mode, then ask: <em>Check my MCP setup with agentgovern.</em></p>
   </div>
   <div data-label="Claude Code">
-<pre data-title="Terminal"><code class="lang-bash">claude mcp add agentgovern -- npx -y agentgovern@0.6.1 mcp</code></pre>
+<pre data-title="Terminal"><code class="lang-bash">claude mcp add agentgovern -- npx -y agentgovern@0.7.0 mcp</code></pre>
 <p>Then ask: <em>Check my MCP setup.</em></p>
   </div>
   <div data-label="Claude Desktop or Cursor">
@@ -264,14 +264,14 @@ npx agentgovern verify</code></pre>
   "mcpServers": {
     "agentgovern": {
       "command": "npx",
-      "args": ["-y", "agentgovern@0.6.1", "mcp"]
+      "args": ["-y", "agentgovern@0.7.0", "mcp"]
     }
   }
 }</code></pre>
 <p>Restart the app. Some clients start the server outside your project, so name the folder or paste the config in your question.</p>
   </div>
 </div>
-<p>Any other client that can start an MCP server over standard input and output works the same way: the command is <code>npx -y agentgovern@0.6.1 mcp</code>.</p>
+<p>Any other client that can start an MCP server over standard input and output works the same way: the command is <code>npx -y agentgovern@0.7.0 mcp</code>.</p>
 
 <h2>What the assistant can call</h2>
 <table class="plain">
@@ -311,8 +311,8 @@ npx agentgovern verify</code></pre>
 <table class="plain">
   <thead><tr><th scope="col">Where</th><th scope="col">Files</th></tr></thead>
   <tbody>
-    <tr><th scope="row">Project folder</th><td><code>.mcp.json</code> (Claude Code), <code>.cursor/mcp.json</code>, <code>.vscode/mcp.json</code>, <code>.gemini/settings.json</code>, <code>.kiro/settings/mcp.json</code>, <code>.amazonq/mcp.json</code>, <code>.roo/mcp.json</code>, the Claude Code permission files <code>.claude/settings.json</code> and <code>.claude/settings.local.json</code>, and <code>.vscode/settings.json</code> (chat approval settings)</td></tr>
-    <tr><th scope="row">Home folder (with <code>--user</code>)</th><td><code>~/.cursor/mcp.json</code>, <code>~/.claude.json</code>, <code>~/.claude/settings.json</code>, <code>~/.codeium/windsurf/mcp_config.json</code>, <code>~/.gemini/settings.json</code>, <code>~/.kiro/settings/mcp.json</code>, <code>~/.aws/amazonq/mcp.json</code>, and the user <code>mcp.json</code> and <code>settings.json</code> of VS Code and the Cline settings file</td></tr>
+    <tr><th scope="row">Project folder</th><td><code>.mcp.json</code> (Claude Code), <code>.cursor/mcp.json</code>, <code>.vscode/mcp.json</code>, <code>.gemini/settings.json</code>, <code>.kiro/settings/mcp.json</code>, <code>.amazonq/mcp.json</code>, <code>.roo/mcp.json</code>, the Claude Code permission files <code>.claude/settings.json</code> and <code>.claude/settings.local.json</code>, <code>.vscode/settings.json</code> (chat approval settings), <code>.codex/config.toml</code>, <code>opencode.json</code>, and skill and instruction files: <code>AGENTS.md</code>, <code>CLAUDE.md</code>, <code>GEMINI.md</code>, <code>SKILL.md</code>, <code>.cursor/rules</code>, <code>.github/copilot-instructions.md</code>, <code>.claude/commands</code> and <code>.claude/agents</code></td></tr>
+    <tr><th scope="row">Home folder (with <code>--user</code>)</th><td><code>~/.cursor/mcp.json</code>, <code>~/.claude.json</code>, <code>~/.claude/settings.json</code>, <code>~/.codeium/windsurf/mcp_config.json</code>, <code>~/.gemini/settings.json</code>, <code>~/.kiro/settings/mcp.json</code>, <code>~/.aws/amazonq/mcp.json</code>, and the user <code>mcp.json</code> and <code>settings.json</code> of VS Code the Cline settings file, <code>~/.codex/config.toml</code>, <code>~/.config/opencode/opencode.json</code>, the Zed settings, and your user skills and instruction files in <code>~/.claude</code>, <code>~/.codex</code> and <code>~/.agents</code></td></tr>
     <tr><th scope="row">Claude Desktop (with <code>--user</code>)</th><td>macOS: <code>~/Library/Application Support/Claude/claude_desktop_config.json</code>. Windows: <code>%APPDATA%\Claude\claude_desktop_config.json</code>. Linux: <code>~/.config/Claude/claude_desktop_config.json</code></td></tr>
   </tbody>
 </table>

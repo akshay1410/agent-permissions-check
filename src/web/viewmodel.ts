@@ -1,5 +1,5 @@
 import { SEVERITY_RANK } from '../core/engine';
-import { locateServer, type LineRange } from '../core/locate';
+import { locateFinding, type LineRange } from '../core/locate';
 import { identify, type CapabilityClass } from '../core/profiles';
 import type {
   ConfigFile,
@@ -152,7 +152,7 @@ export interface Annotations {
 }
 
 export function annotate(text: string, findings: Finding[]): Annotations {
-  const ranges = findings.map((f) => (f.server ? locateServer(text, f.server) : null));
+  const ranges = findings.map((f) => locateFinding(text, f));
   const lineSeverity = new Map<number, Severity>();
   ranges.forEach((range, i) => {
     const finding = findings[i];

@@ -1,7 +1,7 @@
 import { LEARN } from '../links';
 import type { Hit, Rule, Severity } from '../types';
 
-function baseName(command: string): string {
+export function baseName(command: string): string {
   const parts = command.replace(/\\/g, '/').split('/');
   return (parts[parts.length - 1] ?? '').replace(/\.(cmd|exe|bat)$/i, '').toLowerCase();
 }
@@ -13,13 +13,13 @@ const RANK: Record<Severity, number> = { high: 0, medium: 1, low: 2, info: 3 };
 const SHELLS = new Set(['sh', 'bash', 'zsh', 'dash', 'fish', 'cmd', 'powershell', 'pwsh']);
 const SHELL_FLAG = /^(-c|-lc|-ic|\/c|\/k|-command|-encodedcommand|-enc)$/i;
 
-interface Pattern {
+export interface Pattern {
   test: RegExp;
   reason: string;
   severity: Severity;
 }
 
-const LAUNCH_PATTERNS: Pattern[] = [
+export const LAUNCH_PATTERNS: Pattern[] = [
   {
     test: /\b(curl|wget)\b[^|;&]*\|\s*(sudo\s+)?(sh|bash|zsh|python3?|node)\b/i,
     reason: 'downloads a script and runs it (curl | sh)',

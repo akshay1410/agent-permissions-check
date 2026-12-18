@@ -217,7 +217,7 @@ export function suggestFixes(result: ScanResult): Fix[] {
       ruleId: finding.ruleId,
       severity: finding.severity,
       file: finding.file,
-      where: finding.server ?? finding.pointer ?? '(whole file)',
+      where: finding.server ?? (finding.line !== undefined ? `line ${finding.line}` : finding.pointer) ?? '(whole file)',
       ...(made ?? { change: finding.fix, decision: true }),
     });
   }

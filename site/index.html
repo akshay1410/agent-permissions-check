@@ -6,13 +6,13 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; connect-src 'none'; style-src 'self'; img-src 'self'; form-action 'none'; base-uri 'none'">
   <meta name="referrer" content="no-referrer">
   <meta name="color-scheme" content="light dark">
-  <meta name="description" content="See what your AI agents are allowed to do. Check an MCP config, agent settings or an access token against five governance controls, in the browser, the terminal, your AI assistant or CI. Open source, runs on your machine, uploads nothing.">
+  <meta name="description" content="See what your AI agents are allowed to do. Check an MCP config, agent settings, a skill or instruction file or an access token against five governance controls, in the browser, the terminal, your AI assistant or CI. Open source, runs on your machine, uploads nothing.">
   <title>AgentGovern: see what your AI agents are allowed to do</title>
   <link rel="canonical" href="https://agentgovern.org/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="AgentGovern">
   <meta property="og:title" content="AgentGovern: see what your AI agents are allowed to do">
-  <meta property="og:description" content="See what your AI agents are allowed to do. Check an MCP config, agent settings or an access token against five governance controls, in the browser, the terminal, your AI assistant or CI. Open source, runs on your machine, uploads nothing.">
+  <meta property="og:description" content="See what your AI agents are allowed to do. Check an MCP config, agent settings, a skill or instruction file or an access token against five governance controls, in the browser, the terminal, your AI assistant or CI. Open source, runs on your machine, uploads nothing.">
   <meta property="og:url" content="https://agentgovern.org/">
   <meta property="og:image" content="https://agentgovern.org/og.png">
   <meta property="og:image:width" content="1200">
@@ -157,7 +157,7 @@
     <div class="covers" aria-label="What it checks">
       <b>What it checks</b>
       <ul>
-        <li>MCP server configs</li><li>Claude Code permission files</li><li>VS Code chat approvals</li><li>Access tokens</li><li>What a server offers</li><li>Changes over time</li>
+        <li>MCP server configs</li><li>Skills and AGENTS.md files</li><li>Codex and Claude Code settings</li><li>VS Code chat approvals</li><li>Access tokens</li><li>What a server offers</li><li>Changes over time</li>
       </ul>
     </div>
   </div>
@@ -250,7 +250,7 @@
 { "servers": { "agentgovern": {
     "type": "stdio",
     "command": "npx",
-    "args": ["-y", "agentgovern@0.6.1", "mcp"] } } }
+    "args": ["-y", "agentgovern@0.7.0", "mcp"] } } }
 
 <span class="p">You</span>      Check my MCP setup with agentgovern.
 <span class="p">Copilot</span>  <span class="c">calls check_config, then summarises:</span>
@@ -286,7 +286,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: akshay1410/agent-permissions-check@v0.6.1
+      - uses: akshay1410/agent-permissions-check@v0.7.0
         with:
           fail-on: high
           upload-sarif: true
@@ -354,7 +354,7 @@ jobs:
     <div class="cards">
       <a class="card linkcard" href="learn/"><h3>How it works</h3><p class="muted">What is read, how it decides, and what a config file cannot show.</p><span class="more">Read the page</span></a>
       <a class="card linkcard" href="learn/#examples"><h3>Examples</h3><p class="muted">A risky config and a careful one, with the findings for each.</p><span class="more">See both</span></a>
-      <a class="card linkcard" href="rules/"><h3>The 28 config rules</h3><p class="muted">What each one checks, why it matters, and how to fix it.</p><span class="more">Browse the rules</span></a>
+      <a class="card linkcard" href="rules/"><h3>The 36 config rules</h3><p class="muted">What each one checks, why it matters, and how to fix it.</p><span class="more">Browse the rules</span></a>
       <a class="card linkcard" href="help/#roadmap"><h3>Roadmap</h3><p class="muted">What is available, what comes next, and what is only planned.</p><span class="more">See the plan</span></a>
     </div>
   </div>
@@ -392,7 +392,7 @@ jobs:
     <div class="faq">
       <details><summary>Does my config or token leave my device?</summary><p>No. The check page carries a content policy that blocks every network connection, and the command line makes no network calls, apart from <code>apc probe</code>, which you must ask for and which asks again for each server. There is no server to send anything to.</p></details>
       <details><summary>Does a clean result mean my setup is safe?</summary><p>No. The tool gives indicators from the file you give it. It cannot see what runs, who is logged in, or what is in your logs. Read the Evidence control as "not assessable here".</p></details>
-      <details><summary>Which config files does it read?</summary><p>MCP servers under <code>mcpServers</code> (Claude, Cursor, Windsurf, Gemini CLI), <code>servers</code> (VS Code), <code>mcp.servers</code>, and per-project entries in <code>~/.claude.json</code>. Also the Claude Code permission files (<code>.claude/settings.json</code>) and the chat approval settings in VS Code <code>settings.json</code>. See <a href="learn/">how it works</a>.</p></details>
+      <details><summary>Which config files does it read?</summary><p>MCP servers under <code>mcpServers</code> (Claude, Cursor, Windsurf, Gemini CLI), <code>servers</code> (VS Code), <code>mcp.servers</code>, and per-project entries in <code>~/.claude.json</code>. Also Codex (<code>.codex/config.toml</code>), OpenCode and Zed, the Claude Code permission files and hooks (<code>.claude/settings.json</code>), the chat approval settings in VS Code <code>settings.json</code>, and skill and instruction files such as <code>SKILL.md</code>, <code>AGENTS.md</code> and <code>CLAUDE.md</code>. See <a href="learn/">how it works</a>.</p></details>
       <details><summary>Does the token check verify the signature?</summary><p>No. It reads the claims only, to show who the token is for, who is acting, its audience, scopes and lifetime. It never prints the token, and a decoded token is not proof that it is valid.</p></details>
       <details><summary>Can I run it in CI?</summary><p>Yes. Use <code>--fail-on high</code> to block risky changes, <code>--format sarif</code> for code scanning, or the GitHub Action. See the <a href="use/#reference">CLI guide</a>.</p></details>
       <details><summary>What does it cost, and can I change it?</summary><p>It is free and open source under Apache-2.0, with no account and no telemetry. The <a href="https://github.com/akshay1410/agent-permissions-check" rel="noopener noreferrer">source</a> is short enough to read.</p></details>

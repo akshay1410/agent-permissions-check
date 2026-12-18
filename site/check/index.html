@@ -65,13 +65,14 @@
     </div>
 
     <div id="panel-edit" role="tabpanel" aria-labelledby="tab-edit">
-      <label class="sr-only" for="input">MCP or agent config (JSON, comments allowed)</label>
-      <textarea id="input" rows="18" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder='Paste an MCP config, a Claude Code settings file or a VS Code settings.json, for example:&#10;{ "mcpServers": { ... } }'></textarea>
+      <label class="sr-only" for="input">MCP or agent config, skill or instruction file</label>
+      <textarea id="input" rows="18" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder='Paste an MCP config, a settings file, or a skill or AGENTS.md file, for example:&#10;{ "mcpServers": { ... } }'></textarea>
       <div class="row">
         <button id="sample" class="btn" type="button">Load a sample</button>
         <button id="sample-settings" class="btn" type="button" title="A Claude Code .claude/settings.json with broad allow rules">Settings sample</button>
+        <button id="sample-skill" class="btn" type="button" title="A SKILL.md with hidden instructions, a pasted token and a broad tool list">Skill sample</button>
         <button id="sample-vscode" class="btn" type="button" title="A VS Code settings.json with chat approval settings">VS Code sample</button>
-        <label class="btn file">Open a file<input id="file" type="file" accept=".json,application/json"></label>
+        <label class="btn file">Open a file<input id="file" type="file" accept=".json,.jsonc,.toml,.md,.mdc,application/json,text/markdown,text/plain"></label>
         <button id="clear" class="btn ghost" type="button">Clear</button>
       </div>
       <p class="hint">You can also drop a file onto the box. Comments and trailing commas are fine. Secret values are never shown in results.</p>

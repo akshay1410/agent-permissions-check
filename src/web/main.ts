@@ -2,7 +2,7 @@ import { scan } from '../core/engine';
 import type { LineRange } from '../core/locate';
 import { parseConfig } from '../core/parse';
 import { renderAnnotated, renderMessage, renderResults } from './render';
-import { CAREFUL, RISKY, SETTINGS, VSCODE } from './samples';
+import { CAREFUL, RISKY, SETTINGS, SKILL, VSCODE } from './samples';
 import { initTokenView, sampleToken } from './token-view';
 import { annotate, type Annotations } from './viewmodel';
 
@@ -94,7 +94,7 @@ function update(): void {
     renderMessage(
       output,
       'This is not a config the tool can read yet',
-      `${(err as Error).message} Paste the full JSON from an MCP config file. Comments and trailing commas are fine.`,
+      `${(err as Error).message} Paste the full text of an MCP config (JSON or Codex TOML), a settings file, or a skill or instruction file such as SKILL.md or AGENTS.md. Comments and trailing commas are fine in JSON.`,
     );
   }
 }
@@ -118,6 +118,7 @@ for (const id of ['sample', 'sample-empty']) {
   document.getElementById(id)?.addEventListener('click', () => loadText(SAMPLE));
 }
 document.getElementById('sample-settings')?.addEventListener('click', () => loadText(SETTINGS));
+document.getElementById('sample-skill')?.addEventListener('click', () => loadText(SKILL));
 document.getElementById('sample-vscode')?.addEventListener('click', () => loadText(VSCODE));
 $('clear').addEventListener('click', () => {
   input.value = '';

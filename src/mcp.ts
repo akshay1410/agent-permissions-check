@@ -62,7 +62,7 @@ const TOOLS = [
       additionalProperties: false,
       properties: {
         path: { type: 'string', description: 'A config file or folder inside the project, or a known client config.' },
-        content: { type: 'string', description: 'Config JSON text instead of a path (max 256 KB).' },
+        content: { type: 'string', description: 'Config text (JSON or TOML), or a skill or instruction file, instead of a path (max 256 KB).' },
         scope: { type: 'string', enum: ['project', 'user'], description: 'With no path or content: project files (default) or also your home-folder client configs.' },
         detail: { type: 'string', enum: ['summary', 'full'], description: 'summary (default) lists findings only; full adds the fix for each.' },
         max_findings: { type: 'integer', minimum: 1, maximum: MAX_FINDINGS, description: `Findings to list (default ${DEFAULT_FINDINGS}).` },
@@ -89,7 +89,7 @@ const TOOLS = [
       additionalProperties: false,
       properties: {
         path: { type: 'string', description: 'A config file inside the project or a known client config.' },
-        content: { type: 'string', description: 'Config JSON text (max 256 KB).' },
+        content: { type: 'string', description: 'Config text (JSON or TOML), or a skill or instruction file (max 256 KB).' },
       },
     },
     annotations: { title: 'Redact a config', ...readOnly },
@@ -188,7 +188,7 @@ function loadApcConfig(ctx: McpContext): ApcConfig {
 // ---------------------------------------------------------------- tools
 
 function line(f: Finding, full: boolean): string {
-  const where = f.server ? ` [${clean(f.server, 60)}]` : '';
+  const where = f.server ? ` [${clean(f.server, 60)}]` : f.line !== undefined ? ` [line ${f.line}]` : '';
   const base = `${f.severity.toUpperCase()} ${f.ruleId}${where} ${clean(f.message)}`;
   return full ? `${base}\n  Fix: ${clean(f.fix)}` : base;
 }

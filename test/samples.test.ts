@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { scan } from '../src/core/engine';
 import { parseConfig } from '../src/core/parse';
-import { CAREFUL, RISKY, SETTINGS } from '../src/web/samples';
+import { CAREFUL, RISKY, SETTINGS, SKILL } from '../src/web/samples';
 
 describe('web samples', () => {
   it('match the example files', () => {
@@ -17,6 +17,13 @@ describe('web samples', () => {
     const ids = scan([file]).findings.map((f) => f.ruleId);
     expect(ids).toEqual(expect.arrayContaining(['APC-AZ-006', 'APC-AZ-007', 'APC-AP-003', 'APC-AP-004', 'APC-CT-011']));
     expect(parseConfig('x', '{"mcpServers":{}}').agent).toBeUndefined();
+  });
+
+  it('reads the skill sample as an instruction file and finds each kind of problem', () => {
+    const file = parseConfig('pasted config', SKILL);
+    expect(file.instructions?.kind).toBe('instructions');
+    const ids = scan([file]).findings.map((f) => f.ruleId);
+    expect(ids).toEqual(expect.arrayContaining(['APC-AZ-009', 'APC-CT-013', 'APC-CT-014', 'APC-ID-004', 'APC-AP-006']));
   });
 
   it('give the results the examples page describes', () => {

@@ -54,9 +54,10 @@ export function formatText(result: ScanResult, opts: TextOptions): string {
 
   for (const file of result.files) {
     const active = file.servers.filter((s) => !s.disabled).length;
+    const settingsOnly = active === 0 && (file.instructions || file.agent || file.vscode);
     out.push(
       paint(c, 'bold', file.path) +
-        paint(c, 'dim', `  ${file.client}, ${active} server${active === 1 ? '' : 's'}`),
+        paint(c, 'dim', settingsOnly ? `  ${file.client}` : `  ${file.client}, ${active} server${active === 1 ? '' : 's'}`),
     );
     for (const note of file.warnings) out.push(...wrap(`Note: ${note}`, w, 2));
 

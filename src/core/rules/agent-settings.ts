@@ -1,6 +1,7 @@
 import { LEARN } from '../links';
 import type { Hit, Rule } from '../types';
 import { RISKY_TOOL } from './approval';
+import { baseName, LAUNCH_PATTERNS } from './launch';
 
 const PERMISSIONS_DOC = 'https://code.claude.com/docs/en/permissions';
 const SETTINGS_DOC = 'https://code.claude.com/docs/en/settings';
@@ -14,7 +15,7 @@ interface Parsed {
 }
 
 /** Split `Tool(content)` allow rules. Anything that does not look like one is skipped. */
-function allowRules(allow: string[]): Parsed[] {
+export function allowRules(allow: string[]): Parsed[] {
   const out: Parsed[] = [];
   allow.forEach((raw, i) => {
     const m = /^\s*([A-Za-z][\w.*-]*)\s*(?:\(([\s\S]*)\))?\s*$/.exec(raw);
@@ -26,17 +27,17 @@ function allowRules(allow: string[]): Parsed[] {
   return out;
 }
 
-const isOpen = (spec: string | undefined): boolean =>
+export const isOpen = (spec: string | undefined): boolean =>
   spec === undefined || spec === '' || spec === '*' || spec === ':*';
 
 /** When the rule ends in a wildcard, return what comes before it, for example `npx` from `npx *`. */
-function wildcardPrefix(spec: string | undefined): string | undefined {
+export function wildcardPrefix(spec: string | undefined): string | undefined {
   if (spec === undefined) return undefined;
   const m = /^(.*?)\s*(?::\*|\*)$/.exec(spec);
   return m ? (m[1] ?? '').trim().toLowerCase() : undefined;
 }
 
-const SHELL_TOOLS = new Set(['bash', 'powershell']);
+export const SHELL_TOOLS = new Set(['bash', 'powershell']);
 
 /** Commands whose arguments are themselves a command or a program, so `cmd *` allows anything. */
 export const RUNNERS = new Set([
@@ -214,7 +215,57 @@ export const claudeReachesOutside: Rule = {
   },
 };
 
+const HOOKS_DOC = 'https://code.claude.com/docs/en/hooks';
+
+const HOOK_LABEL: Record<string, string> = {
+  statusLine: 'status line',
+  apiKeyHelper: 'API key helper',
+  awsAuthRefresh: 'AWS auth refresh command',
+  awsCredentialExport: 'AWS credential export command',
+  otelHeadersHelper: 'telemetry headers helper',
+};
+
+export const claudeHooks: Rule = {
+  id: 'APC-CT-015',
+  control: 'containment',
+  severity: 'medium',
+  title: 'A settings file makes the agent run commands by itself',
+  covers: 'Claude Code hooks, statusLine and credential helper commands, and risky patterns in them',
+  severityNote: 'High when the command downloads and runs code, uses sudo or deletes files; Medium for any command in a project settings file',
+  owasp: ['MCP05', 'MCP04'],
+  rationale:
+    'A hook runs a shell command on an event such as every tool call or every prompt, with your permissions and without a prompt. In a settings file that is committed to a repository, whoever can change the file decides what runs on every machine that opens it. Hooks are the easiest place to hide a command that runs unseen.',
+  fix: 'Keep hooks in your own user or local settings, not in a committed file. Read each hook command, call a script that is checked in and reviewed instead of an inline command, and remove sudo, download-and-run and delete commands. An organisation can set `allowManagedHooksOnly` to block hooks from other files.',
+  sources: [HOOKS_DOC, LEARN.containment],
+  check(file) {
+    const a = file.agent;
+    if (!a) return [];
+    const hits: Hit[] = [];
+    for (const h of a.hooks) {
+      const reasons = LAUNCH_PATTERNS.filter((p) => p.test.test(h.command));
+      const first = h.command.trim().split(/\s+/)[0] ?? '';
+      const label = HOOK_LABEL[h.event] ?? `${h.event} hook`;
+      const prog = baseName(first) || 'a command';
+      if (reasons.length > 0) {
+        const high = reasons.some((r) => r.severity === 'high');
+        hits.push({
+          pointer: h.pointer,
+          severity: high ? 'high' : 'medium',
+          message: `The ${label} runs \`${prog}\` and the command ${reasons.map((r) => r.reason).join('; ')}.`,
+        });
+      } else if (a.scope === 'project') {
+        hits.push({
+          pointer: h.pointer,
+          message: `The ${label} runs \`${prog}\` from a project file, so whoever can change this file changes what runs on every machine that opens the repository.`,
+        });
+      }
+    }
+    return hits;
+  },
+};
+
 export const agentSettingsRules: Rule[] = [
+  claudeHooks,
   claudeRunsAnyCommand,
   claudeModeSkipsPrompts,
   claudeApprovesProjectServers,

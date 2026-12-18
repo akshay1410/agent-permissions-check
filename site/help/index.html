@@ -126,7 +126,7 @@
 
 <details class="qa">
   <summary>Does a clean result mean my setup is safe?</summary>
-  <p>No. It means none of the 28 rules matched what is in the file. It cannot see what a server does when it runs, what a token may do, or what is recorded.</p>
+  <p>No. It means none of the 36 rules matched what is in the file. It cannot see what a server does when it runs, what a token may do, or what is recorded.</p>
 </details>
 
 <details class="qa">
@@ -151,7 +151,7 @@
   <section class="lane" aria-labelledby="lane-built">
     <h3 id="lane-built"><span class="chip built"><span class="dotc"></span>Available</span></h3>
     <ul>
-      <li><b>Config check</b><span>28 rules over MCP and agent config files, grouped under five controls. Web page and command line.</span></li>
+      <li><b>Config check</b><span>36 rules over MCP and agent config files, grouped under five controls. Web page and command line.</span></li>
       <li id="token"><b>Token check</b><span>Reads the claims of a JWT: who it represents, who is acting, which server, which scopes, how long it lives. 17 checks. Web tab and <code>apc token</code>. Signature not verified.</span></li>
       <li><b>Team settings</b><span><code>.apc.json</code> to ignore rules, change severity, or suppress one finding with a reason and an expiry date.</span></li>
       <li><b>SARIF and a GitHub Action</b><span>Findings in code scanning, a summary on the job, and a build that fails at the level you set.</span></li>
@@ -172,7 +172,7 @@
   <section class="lane" aria-labelledby="lane-planned">
     <h3 id="lane-planned"><span class="chip planned"><span class="dotc"></span>Planned</span></h3>
     <ul>
-      <li id="sources"><b>More config sources</b><span>Claude Code permissions, Codex config, and deployment manifests. Claude, Cursor, VS Code, Windsurf, Gemini CLI, Cline, Kiro, Amazon Q and Roo Code files are read today.</span></li>
+      <li id="sources"><b>More config sources</b><span>Deployment manifests and more clients. Claude, Cursor, VS Code, Windsurf, Gemini CLI, Codex, OpenCode, Zed, Amp, Copilot CLI, Antigravity, Cline, Kiro, Amazon Q and Roo Code files are read today, along with skills and instruction files.</span></li>
       <li><b>Policy playground</b><span>Try a Cedar policy against a sample tool call, for rules that depend on arguments.</span></li>
       <li><b>Public-config survey</b><span>Run the rules over public config files so that only rules with real findings are kept. Needs a decision before it starts.</span></li>
     </ul>
