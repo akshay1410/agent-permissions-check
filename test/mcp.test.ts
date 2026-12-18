@@ -51,7 +51,7 @@ describe('protocol', () => {
     };
     expect(reply.result.protocolVersion).toBe('2025-03-26');
     expect(reply.result.capabilities).toEqual({ tools: {} });
-    expect(reply.result.serverInfo.name).toBe('agent-permissions-check');
+    expect(reply.result.serverInfo.name).toBe('agentgovern');
   });
 
   it('falls back to the latest version it knows', () => {

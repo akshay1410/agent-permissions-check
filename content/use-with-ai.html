@@ -6,10 +6,10 @@
 <table class="plain">
   <thead><tr><th>Mode</th><th>Start it with</th><th>Model involved</th><th>Best for</th></tr></thead>
   <tbody>
-    <tr><td>Command line</td><td><code>npx agent-permissions-check</code></td><td>None</td><td>Your terminal, scripts, pre-commit</td></tr>
+    <tr><td>Command line</td><td><code>npx agentgovern</code></td><td>None</td><td>Your terminal, scripts, pre-commit</td></tr>
     <tr><td>CI</td><td>The GitHub Action or <code>--format sarif</code></td><td>None</td><td>Failing a pull request on a serious finding</td></tr>
-    <tr><td>Web page</td><td><code>npx agent-permissions-check serve</code></td><td>None</td><td>A visual result, sharing with a reviewer</td></tr>
-    <tr><td>AI assistant</td><td><code>npx agent-permissions-check mcp</code></td><td>Yours, in the client</td><td>Asking in chat and getting the fix applied for you</td></tr>
+    <tr><td>Web page</td><td><code>npx agentgovern serve</code></td><td>None</td><td>A visual result, sharing with a reviewer</td></tr>
+    <tr><td>AI assistant</td><td><code>npx agentgovern mcp</code></td><td>Yours, in the client</td><td>Asking in chat and getting the fix applied for you</td></tr>
   </tbody>
 </table>
 <p class="callout info">The tool never calls a model itself. It holds no API key and makes no network request. In the assistant mode your own assistant decides when to call a check and reads the short answer. You pay for that answer in your assistant, and it is small.</p>
@@ -21,33 +21,33 @@
 <p>Create <code>.vscode/mcp.json</code> in your project, or run <em>MCP: Add Server</em> from the command palette.</p>
 <pre data-title=".vscode/mcp.json"><code class="lang-json">{
   "servers": {
-    "agent-permissions-check": {
+    "agentgovern": {
       "type": "stdio",
       "command": "npx",
-      "args": ["-y", "agent-permissions-check@0.4.0", "mcp"]
+      "args": ["-y", "agentgovern@0.4.0", "mcp"]
     }
   }
 }</code></pre>
-<p>Open Copilot Chat in agent mode, then ask: <em>Check my MCP setup with agent-permissions-check.</em></p>
+<p>Open Copilot Chat in agent mode, then ask: <em>Check my MCP setup with agentgovern.</em></p>
   </div>
   <div data-label="Claude Code">
-<pre data-title="Terminal"><code class="lang-bash">claude mcp add agent-permissions-check -- npx -y agent-permissions-check@0.4.0 mcp</code></pre>
+<pre data-title="Terminal"><code class="lang-bash">claude mcp add agentgovern -- npx -y agentgovern@0.4.0 mcp</code></pre>
 <p>Then ask: <em>Check my MCP setup.</em></p>
   </div>
   <div data-label="Claude Desktop or Cursor">
 <p>Add this under <code>mcpServers</code> in <code>claude_desktop_config.json</code> or <code>.cursor/mcp.json</code>.</p>
 <pre data-title="mcpServers"><code class="lang-json">{
   "mcpServers": {
-    "agent-permissions-check": {
+    "agentgovern": {
       "command": "npx",
-      "args": ["-y", "agent-permissions-check@0.4.0", "mcp"]
+      "args": ["-y", "agentgovern@0.4.0", "mcp"]
     }
   }
 }</code></pre>
 <p>Restart the app. Some clients start the server outside your project, so name the folder or paste the config in your question.</p>
   </div>
 </div>
-<p>Any other client that can start an MCP server over standard input and output works the same way: the command is <code>npx -y agent-permissions-check@0.4.0 mcp</code>.</p>
+<p>Any other client that can start an MCP server over standard input and output works the same way: the command is <code>npx -y agentgovern@0.4.0 mcp</code>.</p>
 
 <h2>What the assistant can call</h2>
 <table class="plain">
@@ -74,7 +74,7 @@
   <li><strong>A narrow reach.</strong> It reads a file only inside the folder it was started in, or at the known location of a client config such as <code>claude_desktop_config.json</code>. A path outside those is refused.</li>
   <li><strong>No secrets in the answer.</strong> A credential is reported by the name of its setting, never its value. If an error would quote the file, it does not.</li>
   <li><strong>Text from the file is treated as data.</strong> Names taken from a config are stripped of hidden and control characters and shortened before they reach the model, and the answer reminds the model that they are not instructions.</li>
-  <li><strong>No token check here, on purpose.</strong> Pasting an access token into a chat sends it to the model provider. Use <code>pbpaste | npx agent-permissions-check token -</code> in a terminal instead.</li>
+  <li><strong>No token check here, on purpose.</strong> Pasting an access token into a chat sends it to the model provider. Use <code>pbpaste | npx agentgovern token -</code> in a terminal instead.</li>
   <li><strong>Leave tool approval on.</strong> The tool only reads, but do not set any tool to run without asking: that habit is what the checks exist to catch.</li>
 </ul>
 <p class="callout">The result is the same as the command line gives: indicators from the file, not a verdict. A clean answer does not mean the setup is safe, and the assistant is told so in every reply.</p>

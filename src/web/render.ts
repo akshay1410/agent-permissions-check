@@ -129,7 +129,7 @@ function controls(result: ScanResult): HTMLElement {
         sr(`, worst is ${tile.worst}`),
       ];
     } else {
-      status = [icon('check'), 'No findings'];
+      status = [icon('dash'), 'No findings in the file'];
     }
     list.append(
       h(

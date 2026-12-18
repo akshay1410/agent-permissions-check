@@ -17,7 +17,7 @@ import { resolveTargets, userFiles } from './discover';
 import { runMcp } from './mcp';
 import { createLocalServer, listenLocal } from './serve';
 
-const HELP = `apc ${pkg.version}
+const HELP = `AgentGovern ${pkg.version} (short command: apc)
 Check MCP and agent config files against five governance controls.
 Everything runs on your machine. Nothing is sent anywhere.
 
@@ -27,7 +27,7 @@ Usage
   apc rules                 List every rule
   apc explain <rule-id>     Why a rule exists and how to fix it
   apc init [--ci]           Create a starter .apc.json (and a GitHub workflow with --ci)
-  apc redact [-|file]       Print a config with credentials replaced, safe to share
+  apc redact [-|file]       Print a config with credentials replaced; review before sharing
   apc serve [--port N] [--no-open]
                             Open the web check on this machine (127.0.0.1 only)
   apc mcp                   Serve the checks to an AI client (VS Code, Claude, Cursor) over MCP.
@@ -134,7 +134,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: akshay1410/agent-permissions-check@v0.3.0
+      - uses: akshay1410/agent-permissions-check@v0.4.0
         with:
           path: .
           fail-on: high
@@ -181,7 +181,7 @@ async function runServe(args: string[]): Promise<void> {
   const port = Number(parsed.values.port);
   if (!Number.isInteger(port) || port < 0 || port > 65535) return fail('--port must be a number from 0 to 65535.');
   const root = findSiteDir();
-  if (!root) return fail('the web page is not part of this install. Reinstall: npm install -g agent-permissions-check');
+  if (!root) return fail('the web page is not part of this install. Reinstall: npm install -g agentgovern');
   const server = createLocalServer(root);
   let bound: number;
   try {
@@ -224,7 +224,7 @@ function main(): void {
   }
   if (sub === 'mcp') {
     if (process.stdin.isTTY) {
-      process.stderr.write('apc mcp speaks MCP over standard input and output. Add it to an AI client instead of running it by hand: npx agent-permissions-check mcp\n');
+      process.stderr.write('apc mcp speaks MCP over standard input and output. Add it to an AI client instead of running it by hand: npx agentgovern mcp\n');
     }
     void runMcp(process.stdin, process.stdout, { cwd: process.cwd(), userFiles });
     return;

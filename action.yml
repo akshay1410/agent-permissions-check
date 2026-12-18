@@ -7,8 +7,8 @@ branding:
 
 inputs:
   version:
-    description: Version of the agent-permissions-check package from npm to run.
-    default: '0.3.0'
+    description: Version of the agentgovern package from npm to run.
+    default: '0.4.0'
   path:
     description: File or folder to check.
     default: .
@@ -42,7 +42,7 @@ runs:
         APC_SARIF: ${{ inputs.sarif-file }}
       run: |
         set -u
-        apc() { npx --yes "agent-permissions-check@${APC_VERSION}" "$@"; }
+        apc() { npx --yes "agentgovern@${APC_VERSION}" "$@"; }
         extra=()
         if [ -n "${APC_CONFIG}" ]; then extra+=(--config "${APC_CONFIG}"); fi
         apc "${APC_PATH}" "${extra[@]}" --format sarif > "${APC_SARIF}" || true

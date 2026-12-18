@@ -71,7 +71,7 @@ export function formatSarif(result: ScanResult, version: string, texts: Map<stri
           tool: {
             driver: {
               name: 'apc',
-              fullName: 'agent-permissions-check',
+              fullName: 'agentgovern',
               version,
               informationUri: 'https://github.com/akshay1410/agent-permissions-check',
               rules: driverRules,

@@ -7,7 +7,7 @@ body:
     attributes:
       value: |
         Thank you. A finding that is not real is worse than no check, so these reports matter most.
-        **Do not paste secrets.** Run `npx agent-permissions-check redact your-config.json` and paste that output instead.
+        **Do not paste secrets.** Run `npx agentgovern redact your-config.json` and paste that output instead.
   - type: input
     id: rule
     attributes:
@@ -19,7 +19,7 @@ body:
     id: version
     attributes:
       label: Version
-      description: Run `npx agent-permissions-check --version`.
+      description: Run `npx agentgovern --version`.
     validations:
       required: true
   - type: textarea

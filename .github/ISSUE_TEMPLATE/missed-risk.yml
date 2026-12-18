@@ -7,12 +7,12 @@ body:
     attributes:
       value: |
         A clean result never means a setup is safe, but a risk that is written in the file should be found.
-        **Do not paste secrets.** Use `npx agent-permissions-check redact your-config.json`.
+        **Do not paste secrets.** Use `npx agentgovern redact your-config.json`.
   - type: input
     id: version
     attributes:
       label: Version
-      description: Run `npx agent-permissions-check --version`.
+      description: Run `npx agentgovern --version`.
     validations:
       required: true
   - type: textarea

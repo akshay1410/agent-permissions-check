@@ -122,7 +122,7 @@ describe('report formats', () => {
   it('produces Markdown with a controls table', () => {
     const { result } = load();
     const md = formatMarkdown(result);
-    expect(md).toContain('# Agent permissions check');
+    expect(md).toContain('# AgentGovern');
     expect(md).toContain('| evidence | not assessable from a config file |');
   });
 });

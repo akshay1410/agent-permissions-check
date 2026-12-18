@@ -289,7 +289,7 @@ function callTool(name: unknown, args: unknown, ctx: McpContext): ToolResult | u
     if (name === 'explain_rule') return explainRule(a);
     if (name === 'redact_config') return redact(a, ctx);
   } catch {
-    return bad('The check failed. Run the same check on the command line: npx agent-permissions-check');
+    return bad('The check failed. Run the same check on the command line: npx agentgovern');
   }
   return undefined;
 }
@@ -318,7 +318,7 @@ export function handleMessage(msg: unknown, ctx: McpContext): Reply | null {
       return success(id, {
         protocolVersion: PROTOCOLS.includes(asked) ? asked : (PROTOCOLS[0] as string),
         capabilities: { tools: {} },
-        serverInfo: { name: 'agent-permissions-check', version: pkg.version },
+        serverInfo: { name: 'agentgovern', version: pkg.version },
         instructions: 'Read-only checks of MCP and agent config files against five controls. Local, no network, no model calls. A clean result is not proof of safety.',
       });
     }

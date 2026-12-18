@@ -39,7 +39,7 @@ const AUTHOR_SITE = 'https://akshay1410.github.io/';
 const STRUCTURED_DATA = {
   '@context': 'https://schema.org',
   '@type': 'SoftwareApplication',
-  name: 'Agent permissions check',
+  name: 'AgentGovern',
   alternateName: 'apc',
   url: ORIGIN,
   applicationCategory: 'SecurityApplication',
@@ -83,7 +83,7 @@ function runExample(name: string): string {
   const path = `examples/${name}/.mcp.json`;
   const result = scan([parseConfig(path, readFileSync(path, 'utf8'))]);
   const text = formatText(result, { color: false, verbose: false, width: 96 });
-  return `<pre data-title="npx agent-permissions-check examples/${name}"><code class="lang-output">${escape(text)}</code></pre>`;
+  return `<pre data-title="npx agentgovern examples/${name}"><code class="lang-output">${escape(text)}</code></pre>`;
 }
 
 /** The output for a made-up token. The token itself is never printed. */
@@ -187,9 +187,9 @@ function header(current: string, base: string): string {
   }).join('');
   return `<header class="top">
     <div class="top-in">
-      <a class="brand" href="${base || './'}" aria-label="Agent permissions check, home">
+      <a class="brand" href="${base || './'}" aria-label="AgentGovern, home">
         <span class="brand-mark">${glyphSvg('shield')}</span>
-        <span class="brand-name">Agent permissions check</span>
+        <span class="brand-name">AgentGovern</span>
       </a>
       <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Menu">${glyphSvg('menu')}</button>
       <nav class="nav" id="site-nav" aria-label="Main"><ul>${items}<li><a class="ext" href="${ARTICLES}" rel="noopener noreferrer">Articles${glyphSvg('external', 'glyph ext-ico')}</a></li><li><a class="ext" href="${REPO}" rel="noopener noreferrer">GitHub${glyphSvg('external', 'glyph ext-ico')}</a></li></ul></nav>
@@ -205,7 +205,7 @@ function footer(base: string): string {
   return `<footer class="foot">
     <div class="foot-in">
       <div>
-        <a class="brand" href="${base || './'}"><span class="brand-mark">${glyphSvg('shield')}</span><span class="brand-name">Agent permissions check</span></a>
+        <a class="brand" href="${base || './'}"><span class="brand-mark">${glyphSvg('shield')}</span><span class="brand-name">AgentGovern</span></a>
         <p class="about">An open-source check for AI agent identity and permissions. It runs on your machine and sends nothing anywhere.</p>
       </div>
       <div><h4>Use it</h4><ul>${link('Check a config', `${base}check/`)}${link('Check a token', `${base}check/#token`)}${link('Run it locally', `${base}run-locally/`)}${link('Use with AI', `${base}use-with-ai/`)}${link('Command line', `${base}cli/`)}${link('Examples', `${base}examples/`)}</ul></div>
@@ -231,7 +231,7 @@ function shell(opts: {
   path: string | null; // page path under the site root, or null to keep it out of search
 }): string {
   const { name, base, title, description, body, script, skipTarget, path } = opts;
-  const full = name === 'home' ? 'Agent permissions check: see what your AI agents are allowed to do' : `${title} | Agent permissions check`;
+  const full = name === 'home' ? 'AgentGovern: see what your AI agents are allowed to do' : `${title} | AgentGovern`;
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -247,14 +247,14 @@ function shell(opts: {
       : `
   <link rel="canonical" href="${ORIGIN}${path}">
   <meta property="og:type" content="website">
-  <meta property="og:site_name" content="Agent permissions check">
+  <meta property="og:site_name" content="AgentGovern">
   <meta property="og:title" content="${escape(full)}">
   <meta property="og:description" content="${escape(description)}">
   <meta property="og:url" content="${ORIGIN}${path}">
   <meta property="og:image" content="${ORIGIN}og.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Agent permissions check: see what your AI agents are allowed to do">
+  <meta property="og:image:alt" content="AgentGovern: see what your AI agents are allowed to do">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="${ORIGIN}og.png">`
   }

@@ -1,4 +1,4 @@
-# agent-permissions-check
+# AgentGovern
 
 A local-first check of MCP and AI agent configuration. It reads the config files your agent client already uses and reports where the setup falls short of five governance controls: identity, authorisation, approval, containment and evidence.
 
@@ -19,11 +19,11 @@ Docs on the site: [how it works](https://agentgovern.org/how-it-works/), [run it
 ## Use it
 
 ```
-npx agent-permissions-check            # check the current folder
-npx agent-permissions-check --user     # also check configs in your home folder
+npx agentgovern            # check the current folder
+npx agentgovern --user     # also check configs in your home folder
 ```
 
-Needs Node 20 or later. To install the short command `apc` globally: `npm install -g agent-permissions-check`. To work from source: `npm install`, `npm run build:cli`, `node dist/cli.js examples/risky`.
+Needs Node 20 or later. To install it globally: `npm install -g agentgovern`, which gives you `agentgovern` and the short command `apc`. To work from source: `npm install`, `npm run build:cli`, `node dist/cli.js examples/risky`.
 
 ```
 apc [paths...] [--user] [--format text|json|markdown|sarif] [--verbose] [--fail-on high|medium|low|none]
@@ -38,19 +38,19 @@ apc rules | explain <id> | init [--ci] | redact [file] | token <file|->
 - `--format sarif`: SARIF 2.1.0 for GitHub code scanning and other tools.
 - `--fail-on high`: exit code 1 when a finding is at least that severe, for CI.
 - `.apc.json` in the current folder is read automatically: `ignore`, `severity`, `failOn`, and `suppress` entries that need a reason and can expire. `apc init` writes a starter.
-- `apc redact file`: prints the config with credentials replaced, safe to paste into an issue.
+- `apc redact file`: prints the config with credentials replaced. Look it over before you paste it anywhere.
 - Also reads Kiro, Amazon Q, Roo Code, Cline and VS Code user config files.
 
 GitHub Action (runs the npm package on the runner, nothing is sent anywhere):
 
 ```yaml
-- uses: akshay1410/agent-permissions-check@v0.3.0
+- uses: akshay1410/agent-permissions-check@v0.4.0
   with:
     fail-on: high
     upload-sarif: true
 ```
 
-The `version` input picks which npm release runs (default `0.3.0`).
+The `version` input picks which npm release runs (default `0.4.0`).
 
 Check an access token (who it is for, who is acting, audience, scopes, lifetime). It reads claims only: no signature check, no network, and the token is never printed. Pipe it in so it stays out of shell history:
 
@@ -59,17 +59,17 @@ pbpaste | apc token -
 apc token token.txt --format json --fail-on high
 ```
 
-Web version, locally: `npx agent-permissions-check serve` opens it at `http://localhost:8080/check/` (loopback only; `--port` and `--no-open` are available). From a source clone, `npm run build:site` and open `site/check/index.html`. The site has a light and a dark theme (toggle in the header, or `?theme=dark`). It makes no network requests; the page policy blocks them. It shows a severity bar, the five controls as a strip with a status each, a table of what every server can reach, findings grouped by control with copyable fixes, and an annotated copy of your config with the flagged servers marked. Findings can be filtered by severity and copied as a checklist. Reports can be downloaded as Markdown, JSON or SARIF, and a config that contains credentials can be copied with the secrets removed.
+Web version, locally: `npx agentgovern serve` opens it at `http://localhost:8080/check/` (loopback only; `--port` and `--no-open` are available). From a source clone, `npm run build:site` and open `site/check/index.html`. The site has a light and a dark theme (toggle in the header, or `?theme=dark`). It makes no network requests; the page policy blocks them. It shows a severity bar, the five controls as a strip with a status each, a table of what every server can reach, findings grouped by control with copyable fixes, and an annotated copy of your config with the flagged servers marked. Findings can be filtered by severity and copied as a checklist. Reports can be downloaded as Markdown, JSON or SARIF, and a config that contains credentials can be copied with the secrets removed.
 
 ## Use it with an AI assistant, or without one
 
 The command line, the CI action and the web page use no model. `apc mcp` serves the same checks to an MCP client (VS Code Copilot, Claude, Cursor) so you can ask in chat. The tool never calls a model, holds no key and makes no network request; it is read-only and reads files only inside the folder it starts in or at a known client config path. Answers are short by default (about 300 tokens for a two-server config), capped at 25 findings, and a clean result is never called safe.
 
 ```json
-{ "servers": { "agent-permissions-check": { "type": "stdio", "command": "npx", "args": ["-y", "agent-permissions-check@0.4.0", "mcp"] } } }
+{ "servers": { "agentgovern": { "type": "stdio", "command": "npx", "args": ["-y", "agentgovern@0.4.0", "mcp"] } } }
 ```
 
-That is `.vscode/mcp.json`; use `mcpServers` for Claude Desktop and Cursor, or `claude mcp add agent-permissions-check -- npx -y agent-permissions-check@0.4.0 mcp` for Claude Code. Tools: `check_config`, `explain_rule`, `redact_config`. There is no token tool, because pasting a token into a chat sends it to the model provider. More on the [Use with AI](https://agentgovern.org/use-with-ai/) page.
+That is `.vscode/mcp.json`; use `mcpServers` for Claude Desktop and Cursor, or `claude mcp add agentgovern -- npx -y agentgovern@0.4.0 mcp` for Claude Code. Tools: `check_config`, `explain_rule`, `redact_config`. There is no token tool, because pasting a token into a chat sends it to the model provider. More on the [Use with AI](https://agentgovern.org/use-with-ai/) page.
 
 ## Rules
 

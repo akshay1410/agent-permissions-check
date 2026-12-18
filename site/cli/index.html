@@ -7,17 +7,17 @@
   <meta name="referrer" content="no-referrer">
   <meta name="color-scheme" content="light dark">
   <meta name="description" content="Install, run, options, output formats, exit codes, token checks and a CI example for the apc command line tool.">
-  <title>Use the CLI | Agent permissions check</title>
+  <title>Use the CLI | AgentGovern</title>
   <link rel="canonical" href="https://agentgovern.org/cli/">
   <meta property="og:type" content="website">
-  <meta property="og:site_name" content="Agent permissions check">
-  <meta property="og:title" content="Use the CLI | Agent permissions check">
+  <meta property="og:site_name" content="AgentGovern">
+  <meta property="og:title" content="Use the CLI | AgentGovern">
   <meta property="og:description" content="Install, run, options, output formats, exit codes, token checks and a CI example for the apc command line tool.">
   <meta property="og:url" content="https://agentgovern.org/cli/">
   <meta property="og:image" content="https://agentgovern.org/og.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Agent permissions check: see what your AI agents are allowed to do">
+  <meta property="og:image:alt" content="AgentGovern: see what your AI agents are allowed to do">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://agentgovern.org/og.png">
   <meta name="theme-color" content="#0b7285">
@@ -30,9 +30,9 @@
   <a class="skip" href="#content">Skip to the content</a>
   <header class="top">
     <div class="top-in">
-      <a class="brand" href="../" aria-label="Agent permissions check, home">
+      <a class="brand" href="../" aria-label="AgentGovern, home">
         <span class="brand-mark"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M12 2.5l8 3v6c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10v-6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></span>
-        <span class="brand-name">Agent permissions check</span>
+        <span class="brand-name">AgentGovern</span>
       </a>
       <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Menu"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg></button>
       <nav class="nav" id="site-nav" aria-label="Main"><ul><li><a href="../check/">Check</a></li><li><a href="../how-it-works/">How it works</a></li><li><a href="../examples/">Examples</a></li><li><a href="../run-locally/">Run locally</a></li><li><a href="../use-with-ai/">Use with AI</a></li><li><a href="../cli/" aria-current="page">CLI</a></li><li><a href="../rules/">Rules</a></li><li><a class="ext" href="https://akshay1410.github.io/writing/" rel="noopener noreferrer">Articles<svg class="glyph ext-ico" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M7 17L17 7"/><path d="M8.5 7H17v8.5"/></svg></a></li><li><a class="ext" href="https://github.com/akshay1410/agent-permissions-check" rel="noopener noreferrer">GitHub<svg class="glyph ext-ico" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M7 17L17 7"/><path d="M8.5 7H17v8.5"/></svg></a></li></ul></nav>
@@ -45,14 +45,14 @@
 <h2>Quick start</h2>
 <p>You need Node 20 or later. There is nothing to clone or build: <code>npx</code> fetches the package from npm and runs it. For a step-by-step guide on macOS, Linux and Windows, or to run it from source, see <a href="../run-locally/">Run it locally</a>.</p>
 <div class="codeblock" data-lang="bash"><div class="codeblock-bar"><span class="codeblock-label"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M3.5 5h17v14h-17z"/><path d="M7 10l3 2.5L7 15"/><path d="M12.5 15h4.5"/></svg>Terminal</span><button class="copy" type="button" data-copy aria-label="Copy this code"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M8.5 8.5h11v11h-11z"/><path d="M5 15.5V4.5h11"/></svg><span class="copy-label">Copy</span></button></div><pre><code><span class="tk-comment"># check the current folder</span>
-<span class="tk-cmd">npx</span> agent-permissions-check
+<span class="tk-cmd">npx</span> agentgovern
 
 <span class="tk-comment"># check your own configs in your home folder (Claude, Cursor, Windsurf, Gemini)</span>
-<span class="tk-cmd">npx</span> agent-permissions-check <span class="tk-flag">--user</span>
+<span class="tk-cmd">npx</span> agentgovern <span class="tk-flag">--user</span>
 
 <span class="tk-comment"># check one file</span>
-<span class="tk-cmd">npx</span> agent-permissions-check path/to/mcp.json</code></pre></div>
-<p>To get the short command <code>apc</code> everywhere, install it once: <code>npm install -g agent-permissions-check</code>. The rest of this page writes <code>apc</code>.</p>
+<span class="tk-cmd">npx</span> agentgovern path/to/mcp.json</code></pre></div>
+<p>Install once with <code>npm install -g agentgovern</code> to get <code>agentgovern</code> and the short command <code>apc</code>. The rest of this page writes <code>apc</code>.</p>
 
 <h2>Which files it looks at</h2>
 <p>With no path it checks the current folder. Give it a file or a folder: a folder means the well-known config files inside it.</p>
@@ -98,7 +98,7 @@
 
 <h2>Reading the output</h2>
 <p>This is the real output for the risky example. It is produced by the tool when this page is built, so it never drifts from what you get.</p>
-<div class="codeblock" data-lang="output"><div class="codeblock-bar"><span class="codeblock-label"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M3.5 5h17v14h-17z"/><path d="M7 10l3 2.5L7 15"/><path d="M12.5 15h4.5"/></svg>npx agent-permissions-check examples/risky</span><button class="copy" type="button" data-copy aria-label="Copy this code"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M8.5 8.5h11v11h-11z"/><path d="M5 15.5V4.5h11"/></svg><span class="copy-label">Copy</span></button></div><pre><code><span class="tk-head">examples/risky/.mcp.json  Claude Code (project), 4 servers</span>
+<div class="codeblock" data-lang="output"><div class="codeblock-bar"><span class="codeblock-label"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M3.5 5h17v14h-17z"/><path d="M7 10l3 2.5L7 15"/><path d="M12.5 15h4.5"/></svg>npx agentgovern examples/risky</span><button class="copy" type="button" data-copy aria-label="Copy this code"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M8.5 8.5h11v11h-11z"/><path d="M5 15.5V4.5h11"/></svg><span class="copy-label">Copy</span></button></div><pre><code><span class="tk-head">examples/risky/.mcp.json  Claude Code (project), 4 servers</span>
 
 <span class="tk-head">  What this setup lets an agent do</span>
     files (Filesystem): read, write, move and delete files in the folders it is given
@@ -258,7 +258,7 @@ LOW    APC-TK-006  User token with a client, but no actor recorded
     <span class="tk-key">runs-on</span>: <span class="tk-str">ubuntu-latest</span>
     <span class="tk-key">steps</span>:
       - <span class="tk-key">uses</span>: <span class="tk-str">actions/checkout@v4</span>
-      - <span class="tk-key">uses</span>: <span class="tk-str">akshay1410/agent-permissions-check@v0.3.0</span>
+      - <span class="tk-key">uses</span>: <span class="tk-str">akshay1410/agent-permissions-check@v0.4.0</span>
         <span class="tk-key">with</span>:
           <span class="tk-key">fail-on</span>: <span class="tk-str">high</span>
           <span class="tk-key">upload-sarif</span>: <span class="tk-str">true</span></code></pre></div>
@@ -277,7 +277,7 @@ LOW    APC-TK-006  User token with a client, but no actor recorded
   <footer class="foot">
     <div class="foot-in">
       <div>
-        <a class="brand" href="../"><span class="brand-mark"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M12 2.5l8 3v6c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10v-6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></span><span class="brand-name">Agent permissions check</span></a>
+        <a class="brand" href="../"><span class="brand-mark"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M12 2.5l8 3v6c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10v-6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></span><span class="brand-name">AgentGovern</span></a>
         <p class="about">An open-source check for AI agent identity and permissions. It runs on your machine and sends nothing anywhere.</p>
       </div>
       <div><h4>Use it</h4><ul><li><a href="../check/">Check a config</a></li><li><a href="../check/#token">Check a token</a></li><li><a href="../run-locally/">Run it locally</a></li><li><a href="../use-with-ai/">Use with AI</a></li><li><a href="../cli/">Command line</a></li><li><a href="../examples/">Examples</a></li></ul></div>

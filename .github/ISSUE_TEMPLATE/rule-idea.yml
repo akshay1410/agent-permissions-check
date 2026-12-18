@@ -7,7 +7,7 @@ body:
     id: version
     attributes:
       label: Version
-      description: Run `npx agent-permissions-check --version`.
+      description: Run `npx agentgovern --version`.
   - type: textarea
     id: what
     attributes:

@@ -34,22 +34,22 @@ winget install Git.Git</code></pre>
 <h2>2. Run the command line tool</h2>
 <p>No clone, no build. The same on every system.</p>
 <pre data-title="Terminal"><code class="lang-bash"># the folder you are in
-npx agent-permissions-check
+npx agentgovern
 
 # your own configs in your home folder (Claude, Cursor, Windsurf, Gemini)
-npx agent-permissions-check --user
+npx agentgovern --user
 
 # one file
-npx agent-permissions-check path/to/mcp.json</code></pre>
-<p>Want the short command <code>apc</code> everywhere? Install it once:</p>
-<pre data-title="Terminal"><code class="lang-bash">npm install -g agent-permissions-check
+npx agentgovern path/to/mcp.json</code></pre>
+<p>Want the commands <code>agentgovern</code> and <code>apc</code> everywhere? Install once:</p>
+<pre data-title="Terminal"><code class="lang-bash">npm install -g agentgovern
 apc --user --fail-on high</code></pre>
 
 <h2>3. Pick what else you want</h2>
 
 <h3>The web page</h3>
 <p>The web page ships inside the same package, so there is nothing to clone or build. One command starts it and opens your browser:</p>
-<pre data-title="Terminal"><code class="lang-bash">npx agent-permissions-check serve</code></pre>
+<pre data-title="Terminal"><code class="lang-bash">npx agentgovern serve</code></pre>
 <p>It runs at <code>http://localhost:8080/check/</code> and listens on your machine only. It refuses requests addressed to any other host name. If the port is busy it uses the next free one, or pick one with <code>--port 9000</code>. Add <code>--no-open</code> to skip opening the browser. Stop it with Ctrl+C.</p>
 <p>The page makes no network requests, and the version you run is the version of the package, so it is always the same rules as the command line. The hosted copy at agentgovern.org is the same page.</p>
 
@@ -57,49 +57,49 @@ apc --user --fail-on high</code></pre>
 <p>Copy the token, then pipe it in. Do not paste the token into the command itself: shell history would keep it. You can copy a whole token response or an <code>Authorization</code> header too, and the tool finds the token inside it.</p>
 <div class="tabgroup">
   <div data-label="macOS" data-os="mac">
-<pre><code class="lang-bash">pbpaste | npx agent-permissions-check token -</code></pre>
+<pre><code class="lang-bash">pbpaste | npx agentgovern token -</code></pre>
   </div>
   <div data-label="Linux" data-os="linux">
 <pre><code class="lang-bash"># X11
-xclip -o -selection clipboard | npx agent-permissions-check token -
+xclip -o -selection clipboard | npx agentgovern token -
 
 # Wayland
-wl-paste | npx agent-permissions-check token -</code></pre>
+wl-paste | npx agentgovern token -</code></pre>
   </div>
   <div data-label="Windows" data-os="windows">
-<pre><code class="lang-bash">Get-Clipboard | npx agent-permissions-check token -</code></pre>
+<pre><code class="lang-bash">Get-Clipboard | npx agentgovern token -</code></pre>
   </div>
 </div>
 <p>Or save it to a file and point at the file:</p>
-<pre data-title="Terminal"><code class="lang-bash">npx agent-permissions-check token token.txt --fail-on high</code></pre>
+<pre data-title="Terminal"><code class="lang-bash">npx agentgovern token token.txt --fail-on high</code></pre>
 <p>The token is decoded on your machine and never printed. The signature is not checked, because the tool does not have the issuer's keys.</p>
 
 <h2>4. Use it in your own pipeline</h2>
 <pre data-title="Terminal"><code class="lang-bash"># fail the build on a high-severity finding
-npx agent-permissions-check . --fail-on high
+npx agentgovern . --fail-on high
 
 # a Markdown report to paste into a pull request
-npx agent-permissions-check . --format markdown
+npx agentgovern . --format markdown
 
 # machine-readable, for scripts
-npx agent-permissions-check . --format json | jq '.findings[] | .ruleId'</code></pre>
+npx agentgovern . --format json | jq '.findings[] | .ruleId'</code></pre>
 <p>More options and a CI job are on the <a href="../cli/">command line page</a>.</p>
 
 <h2>Keep it up to date</h2>
-<p><code>npx</code> uses the latest release each time you run it. If you installed it globally, run <code>npm update -g agent-permissions-check</code>. To work on the source, clone the repository and build it:</p>
+<p><code>npx</code> uses the latest release each time you run it. If you installed it globally, run <code>npm update -g agentgovern</code>. To work on the source, clone the repository and build it:</p>
 <pre data-title="Terminal"><code class="lang-bash">git pull
 npm install
 npm run build:site</code></pre>
-<p>To remove a global install, run <code>npm uninstall -g agent-permissions-check</code>. To remove a clone, delete the folder.</p>
+<p>To remove a global install, run <code>npm uninstall -g agentgovern</code>. To remove a clone, delete the folder.</p>
 
 <h2>If something fails</h2>
 <table class="plain">
   <thead><tr><th scope="col">You see</th><th scope="col">Do this</th></tr></thead>
   <tbody>
     <tr><th scope="row"><code>command not found: node</code></th><td>Install Node 20 or later (step 1) and open a new terminal.</td></tr>
-    <tr><th scope="row"><code>command not found: apc</code></th><td>Run it as <code>npx agent-permissions-check</code>, or install it with <code>npm install -g agent-permissions-check</code>. Inside a clone of the repository, <code>npx</code> may not find it: run from another folder.</td></tr>
+    <tr><th scope="row"><code>command not found: apc</code></th><td>Run it as <code>npx agentgovern</code>, or install it with <code>npm install -g agentgovern</code>. Inside a clone of the repository, <code>npx</code> may not find it: run from another folder.</td></tr>
     <tr><th scope="row">The page does not open by itself</th><td>Open the address that <code>serve</code> printed. Some systems without a desktop cannot open a browser.</td></tr>
-    <tr><th scope="row"><code>serve</code> says the web page is not part of this install</th><td>You are running a source clone that is not built. Run <code>npm run build:site</code>, or use <code>npx agent-permissions-check serve</code> from another folder.</td></tr>
+    <tr><th scope="row"><code>serve</code> says the web page is not part of this install</th><td>You are running a source clone that is not built. Run <code>npm run build:site</code>, or use <code>npx agentgovern serve</code> from another folder.</td></tr>
     <tr><th scope="row">The tool says it cannot read a token</th><td>See <a href="../troubleshooting/">Help</a>: opaque and encrypted tokens cannot be read.</td></tr>
   </tbody>
 </table>

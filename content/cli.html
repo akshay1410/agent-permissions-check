@@ -5,14 +5,14 @@
 <h2>Quick start</h2>
 <p>You need Node 20 or later. There is nothing to clone or build: <code>npx</code> fetches the package from npm and runs it. For a step-by-step guide on macOS, Linux and Windows, or to run it from source, see <a href="../run-locally/">Run it locally</a>.</p>
 <pre data-title="Terminal"><code class="lang-bash"># check the current folder
-npx agent-permissions-check
+npx agentgovern
 
 # check your own configs in your home folder (Claude, Cursor, Windsurf, Gemini)
-npx agent-permissions-check --user
+npx agentgovern --user
 
 # check one file
-npx agent-permissions-check path/to/mcp.json</code></pre>
-<p>To get the short command <code>apc</code> everywhere, install it once: <code>npm install -g agent-permissions-check</code>. The rest of this page writes <code>apc</code>.</p>
+npx agentgovern path/to/mcp.json</code></pre>
+<p>Install once with <code>npm install -g agentgovern</code> to get <code>agentgovern</code> and the short command <code>apc</code>. The rest of this page writes <code>apc</code>.</p>
 
 <h2>Which files it looks at</h2>
 <p>With no path it checks the current folder. Give it a file or a folder: a folder means the well-known config files inside it.</p>
@@ -104,7 +104,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: akshay1410/agent-permissions-check@v0.3.0
+      - uses: akshay1410/agent-permissions-check@v0.4.0
         with:
           fail-on: high
           upload-sarif: true</code></pre>

@@ -7,17 +7,17 @@
   <meta name="referrer" content="no-referrer">
   <meta name="color-scheme" content="light dark">
   <meta name="description" content="A risky config, a careful one and a made-up token, with screenshots of the web check and the real output of the command line tool.">
-  <title>Examples | Agent permissions check</title>
+  <title>Examples | AgentGovern</title>
   <link rel="canonical" href="https://agentgovern.org/examples/">
   <meta property="og:type" content="website">
-  <meta property="og:site_name" content="Agent permissions check">
-  <meta property="og:title" content="Examples | Agent permissions check">
+  <meta property="og:site_name" content="AgentGovern">
+  <meta property="og:title" content="Examples | AgentGovern">
   <meta property="og:description" content="A risky config, a careful one and a made-up token, with screenshots of the web check and the real output of the command line tool.">
   <meta property="og:url" content="https://agentgovern.org/examples/">
   <meta property="og:image" content="https://agentgovern.org/og.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Agent permissions check: see what your AI agents are allowed to do">
+  <meta property="og:image:alt" content="AgentGovern: see what your AI agents are allowed to do">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://agentgovern.org/og.png">
   <meta name="theme-color" content="#0b7285">
@@ -30,9 +30,9 @@
   <a class="skip" href="#content">Skip to the content</a>
   <header class="top">
     <div class="top-in">
-      <a class="brand" href="../" aria-label="Agent permissions check, home">
+      <a class="brand" href="../" aria-label="AgentGovern, home">
         <span class="brand-mark"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M12 2.5l8 3v6c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10v-6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></span>
-        <span class="brand-name">Agent permissions check</span>
+        <span class="brand-name">AgentGovern</span>
       </a>
       <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Menu"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg></button>
       <nav class="nav" id="site-nav" aria-label="Main"><ul><li><a href="../check/">Check</a></li><li><a href="../how-it-works/">How it works</a></li><li><a href="../examples/" aria-current="page">Examples</a></li><li><a href="../run-locally/">Run locally</a></li><li><a href="../use-with-ai/">Use with AI</a></li><li><a href="../cli/">CLI</a></li><li><a href="../rules/">Rules</a></li><li><a class="ext" href="https://akshay1410.github.io/writing/" rel="noopener noreferrer">Articles<svg class="glyph ext-ico" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M7 17L17 7"/><path d="M8.5 7H17v8.5"/></svg></a></li><li><a class="ext" href="https://github.com/akshay1410/agent-permissions-check" rel="noopener noreferrer">GitHub<svg class="glyph ext-ico" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M7 17L17 7"/><path d="M8.5 7H17v8.5"/></svg></a></li></ul></nav>
@@ -88,7 +88,7 @@
 <p>This is the <code>examples/risky/.mcp.json</code> file from the repository.</p>
 
 <figure class="snap">
-  <div class="snap-chrome"><i></i><i></i><i></i><span>agent-permissions-check / check</span></div>
+  <div class="snap-chrome"><i></i><i></i><i></i><span>agentgovern / check</span></div>
   <img class="snap-light" src="../img/check-risky-light.png" width="1200" height="1180" loading="lazy" alt="The web check showing 10 findings for the risky config: 5 high, 4 medium and 1 low. The five controls are shown, four of them red, and the table of what each server can reach.">
   <img class="snap-dark" src="../img/check-risky-dark.png" width="1200" height="1180" loading="lazy" alt="The web check in dark mode showing 10 findings for the risky config: 5 high, 4 medium and 1 low. The five controls are shown, four of them red, and the table of what each server can reach.">
   <figcaption>The result at a glance: a count by severity, the five controls, and a table of what each server can reach. The bottom row, "Together", lights up when all three risky capabilities are present.</figcaption>
@@ -132,15 +132,15 @@
 <h3>Find the line that caused it</h3>
 <p>The Annotated tab shows the config with each finding placed beside the line that caused it, so you do not have to hunt for it. "Show in config" on any finding jumps to the exact server block.</p>
 <figure class="snap">
-  <div class="snap-chrome"><i></i><i></i><i></i><span>agent-permissions-check / check, Annotated</span></div>
+  <div class="snap-chrome"><i></i><i></i><i></i><span>agentgovern / check, Annotated</span></div>
   <img class="snap-light" src="../img/check-annotated-light.png" width="1200" height="1180" loading="lazy" alt="The Annotated tab: the risky config with each line that caused a finding marked, and the finding list beside it.">
   <img class="snap-dark" src="../img/check-annotated-dark.png" width="1200" height="1180" loading="lazy" alt="The Annotated tab in dark mode: the risky config with each line that caused a finding marked, and the finding list beside it.">
   <figcaption>The Annotated tab marks the lines that caused findings.</figcaption>
 </figure>
 
 <h3>The same thing in a terminal</h3>
-<p>Run <code>npx agent-permissions-check examples/risky</code> from a clone of the repository. This is the real output.</p>
-<div class="codeblock" data-lang="output"><div class="codeblock-bar"><span class="codeblock-label"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M3.5 5h17v14h-17z"/><path d="M7 10l3 2.5L7 15"/><path d="M12.5 15h4.5"/></svg>npx agent-permissions-check examples/risky</span><button class="copy" type="button" data-copy aria-label="Copy this code"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M8.5 8.5h11v11h-11z"/><path d="M5 15.5V4.5h11"/></svg><span class="copy-label">Copy</span></button></div><pre><code><span class="tk-head">examples/risky/.mcp.json  Claude Code (project), 4 servers</span>
+<p>Run <code>npx agentgovern examples/risky</code> from a clone of the repository. This is the real output.</p>
+<div class="codeblock" data-lang="output"><div class="codeblock-bar"><span class="codeblock-label"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M3.5 5h17v14h-17z"/><path d="M7 10l3 2.5L7 15"/><path d="M12.5 15h4.5"/></svg>npx agentgovern examples/risky</span><button class="copy" type="button" data-copy aria-label="Copy this code"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M8.5 8.5h11v11h-11z"/><path d="M5 15.5V4.5h11"/></svg><span class="copy-label">Copy</span></button></div><pre><code><span class="tk-head">examples/risky/.mcp.json  Claude Code (project), 4 servers</span>
 
 <span class="tk-head">  What this setup lets an agent do</span>
     files (Filesystem): read, write, move and delete files in the folders it is given
@@ -234,7 +234,7 @@
 <p>The <code>examples/careful/.mcp.json</code> file. The tools are the same; the choices are not.</p>
 
 <figure class="snap">
-  <div class="snap-chrome"><i></i><i></i><i></i><span>agent-permissions-check / check</span></div>
+  <div class="snap-chrome"><i></i><i></i><i></i><span>agentgovern / check</span></div>
   <img class="snap-light" src="../img/check-careful-light.png" width="1200" height="1180" loading="lazy" alt="The web check showing one medium finding for the careful config. Three of the five controls are green, Containment is amber and Evidence is marked not assessable.">
   <img class="snap-dark" src="../img/check-careful-dark.png" width="1200" height="1180" loading="lazy" alt="The web check in dark mode showing one medium finding for the careful config. Three of the five controls are green, Containment is amber and Evidence is marked not assessable.">
   <figcaption>One finding left. Evidence is still "not assessable", because no config file can show what is recorded.</figcaption>
@@ -256,7 +256,7 @@
 }</code></pre></div>
 
 <p>One finding remains, at medium severity: <strong>APC-CT-004</strong>. The GitHub server reads content others write (issues, pull requests), holds access to private repositories, and can write back. Together with the file server, that is all three. This is a real trade-off, not a mistake, and the tool says so plainly: the fix is to split the setup or require approval for outbound actions.</p>
-<div class="codeblock" data-lang="output"><div class="codeblock-bar"><span class="codeblock-label"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M3.5 5h17v14h-17z"/><path d="M7 10l3 2.5L7 15"/><path d="M12.5 15h4.5"/></svg>npx agent-permissions-check examples/careful</span><button class="copy" type="button" data-copy aria-label="Copy this code"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M8.5 8.5h11v11h-11z"/><path d="M5 15.5V4.5h11"/></svg><span class="copy-label">Copy</span></button></div><pre><code><span class="tk-head">examples/careful/.mcp.json  Claude Code (project), 2 servers</span>
+<div class="codeblock" data-lang="output"><div class="codeblock-bar"><span class="codeblock-label"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M3.5 5h17v14h-17z"/><path d="M7 10l3 2.5L7 15"/><path d="M12.5 15h4.5"/></svg>npx agentgovern examples/careful</span><button class="copy" type="button" data-copy aria-label="Copy this code"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M8.5 8.5h11v11h-11z"/><path d="M5 15.5V4.5h11"/></svg><span class="copy-label">Copy</span></button></div><pre><code><span class="tk-head">examples/careful/.mcp.json  Claude Code (project), 2 servers</span>
 
 <span class="tk-head">  What this setup lets an agent do</span>
     files (Filesystem): read, write, move and delete files in the folders it is given
@@ -302,7 +302,7 @@
 <p>A config shows how an agent is set up to sign in. A token shows what it actually got. This is a made-up token, built in your browser when you click the sample button. It is not a real credential.</p>
 
 <figure class="snap">
-  <div class="snap-chrome"><i></i><i></i><i></i><span>agent-permissions-check / check, Token</span></div>
+  <div class="snap-chrome"><i></i><i></i><i></i><span>agentgovern / check, Token</span></div>
   <img class="snap-light" src="../img/check-token-light.png" width="1200" height="1180" loading="lazy" alt="The Token tab showing 5 things to look at in a sample token: who it is on behalf of, that no acting party is recorded, that it is valid at any server, and a seven day lifetime.">
   <img class="snap-dark" src="../img/check-token-dark.png" width="1200" height="1180" loading="lazy" alt="The Token tab in dark mode showing 5 things to look at in a sample token: who it is on behalf of, that no acting party is recorded, that it is valid at any server, and a seven day lifetime.">
   <figcaption>On behalf of, acting party, and the server it is valid at, as a short chain. Below it: the claims, the scopes (broad ones are marked), and how long the token lives.</figcaption>
@@ -349,7 +349,7 @@ LOW    APC-TK-006  User token with a client, but no actor recorded
   <footer class="foot">
     <div class="foot-in">
       <div>
-        <a class="brand" href="../"><span class="brand-mark"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M12 2.5l8 3v6c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10v-6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></span><span class="brand-name">Agent permissions check</span></a>
+        <a class="brand" href="../"><span class="brand-mark"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M12 2.5l8 3v6c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10v-6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></span><span class="brand-name">AgentGovern</span></a>
         <p class="about">An open-source check for AI agent identity and permissions. It runs on your machine and sends nothing anywhere.</p>
       </div>
       <div><h4>Use it</h4><ul><li><a href="../check/">Check a config</a></li><li><a href="../check/#token">Check a token</a></li><li><a href="../run-locally/">Run it locally</a></li><li><a href="../use-with-ai/">Use with AI</a></li><li><a href="../cli/">Command line</a></li><li><a href="../examples/">Examples</a></li></ul></div>

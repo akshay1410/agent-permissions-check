@@ -1,6 +1,6 @@
 {
-  "name": "agent-permissions-check",
-  "version": "0.3.0",
+  "name": "agentgovern",
+  "version": "0.4.0",
   "description": "Local-first check of MCP and AI agent configuration against five governance controls: identity, authorisation, approval, containment and evidence.",
   "license": "Apache-2.0",
   "author": "Akshay Kumar",
@@ -10,6 +10,7 @@
   },
   "type": "module",
   "bin": {
+    "agentgovern": "dist/cli.js",
     "apc": "dist/cli.js"
   },
   "files": [

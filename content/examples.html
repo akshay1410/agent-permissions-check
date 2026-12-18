@@ -48,7 +48,7 @@
 <p>This is the <code>examples/risky/.mcp.json</code> file from the repository.</p>
 
 <figure class="snap">
-  <div class="snap-chrome"><i></i><i></i><i></i><span>agent-permissions-check / check</span></div>
+  <div class="snap-chrome"><i></i><i></i><i></i><span>agentgovern / check</span></div>
   <img class="snap-light" src="../img/check-risky-light.png" width="1200" height="1180" loading="lazy" alt="The web check showing 10 findings for the risky config: 5 high, 4 medium and 1 low. The five controls are shown, four of them red, and the table of what each server can reach.">
   <img class="snap-dark" src="../img/check-risky-dark.png" width="1200" height="1180" loading="lazy" alt="The web check in dark mode showing 10 findings for the risky config: 5 high, 4 medium and 1 low. The five controls are shown, four of them red, and the table of what each server can reach.">
   <figcaption>The result at a glance: a count by severity, the five controls, and a table of what each server can reach. The bottom row, "Together", lights up when all three risky capabilities are present.</figcaption>
@@ -92,21 +92,21 @@
 <h3>Find the line that caused it</h3>
 <p>The Annotated tab shows the config with each finding placed beside the line that caused it, so you do not have to hunt for it. "Show in config" on any finding jumps to the exact server block.</p>
 <figure class="snap">
-  <div class="snap-chrome"><i></i><i></i><i></i><span>agent-permissions-check / check, Annotated</span></div>
+  <div class="snap-chrome"><i></i><i></i><i></i><span>agentgovern / check, Annotated</span></div>
   <img class="snap-light" src="../img/check-annotated-light.png" width="1200" height="1180" loading="lazy" alt="The Annotated tab: the risky config with each line that caused a finding marked, and the finding list beside it.">
   <img class="snap-dark" src="../img/check-annotated-dark.png" width="1200" height="1180" loading="lazy" alt="The Annotated tab in dark mode: the risky config with each line that caused a finding marked, and the finding list beside it.">
   <figcaption>The Annotated tab marks the lines that caused findings.</figcaption>
 </figure>
 
 <h3>The same thing in a terminal</h3>
-<p>Run <code>npx agent-permissions-check examples/risky</code> from a clone of the repository. This is the real output.</p>
+<p>Run <code>npx agentgovern examples/risky</code> from a clone of the repository. This is the real output.</p>
 {{run:risky}}
 
 <h2 id="careful">A careful setup</h2>
 <p>The <code>examples/careful/.mcp.json</code> file. The tools are the same; the choices are not.</p>
 
 <figure class="snap">
-  <div class="snap-chrome"><i></i><i></i><i></i><span>agent-permissions-check / check</span></div>
+  <div class="snap-chrome"><i></i><i></i><i></i><span>agentgovern / check</span></div>
   <img class="snap-light" src="../img/check-careful-light.png" width="1200" height="1180" loading="lazy" alt="The web check showing one medium finding for the careful config. Three of the five controls are green, Containment is amber and Evidence is marked not assessable.">
   <img class="snap-dark" src="../img/check-careful-dark.png" width="1200" height="1180" loading="lazy" alt="The web check in dark mode showing one medium finding for the careful config. Three of the five controls are green, Containment is amber and Evidence is marked not assessable.">
   <figcaption>One finding left. Evidence is still "not assessable", because no config file can show what is recorded.</figcaption>
@@ -148,7 +148,7 @@
 <p>A config shows how an agent is set up to sign in. A token shows what it actually got. This is a made-up token, built in your browser when you click the sample button. It is not a real credential.</p>
 
 <figure class="snap">
-  <div class="snap-chrome"><i></i><i></i><i></i><span>agent-permissions-check / check, Token</span></div>
+  <div class="snap-chrome"><i></i><i></i><i></i><span>agentgovern / check, Token</span></div>
   <img class="snap-light" src="../img/check-token-light.png" width="1200" height="1180" loading="lazy" alt="The Token tab showing 5 things to look at in a sample token: who it is on behalf of, that no acting party is recorded, that it is valid at any server, and a seven day lifetime.">
   <img class="snap-dark" src="../img/check-token-dark.png" width="1200" height="1180" loading="lazy" alt="The Token tab in dark mode showing 5 things to look at in a sample token: who it is on behalf of, that no acting party is recorded, that it is valid at any server, and a seven day lifetime.">
   <figcaption>On behalf of, acting party, and the server it is valid at, as a short chain. Below it: the claims, the scopes (broad ones are marked), and how long the token lives.</figcaption>

@@ -7,17 +7,17 @@
   <meta name="referrer" content="no-referrer">
   <meta name="color-scheme" content="light dark">
   <meta name="description" content="Run the checks from VS Code Copilot, Claude, Cursor or any MCP client, or keep to the command line with no model at all. How the modes differ and how little it costs in tokens.">
-  <title>Use it with an AI assistant | Agent permissions check</title>
+  <title>Use it with an AI assistant | AgentGovern</title>
   <link rel="canonical" href="https://agentgovern.org/use-with-ai/">
   <meta property="og:type" content="website">
-  <meta property="og:site_name" content="Agent permissions check">
-  <meta property="og:title" content="Use it with an AI assistant | Agent permissions check">
+  <meta property="og:site_name" content="AgentGovern">
+  <meta property="og:title" content="Use it with an AI assistant | AgentGovern">
   <meta property="og:description" content="Run the checks from VS Code Copilot, Claude, Cursor or any MCP client, or keep to the command line with no model at all. How the modes differ and how little it costs in tokens.">
   <meta property="og:url" content="https://agentgovern.org/use-with-ai/">
   <meta property="og:image" content="https://agentgovern.org/og.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Agent permissions check: see what your AI agents are allowed to do">
+  <meta property="og:image:alt" content="AgentGovern: see what your AI agents are allowed to do">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://agentgovern.org/og.png">
   <meta name="theme-color" content="#0b7285">
@@ -30,9 +30,9 @@
   <a class="skip" href="#content">Skip to the content</a>
   <header class="top">
     <div class="top-in">
-      <a class="brand" href="../" aria-label="Agent permissions check, home">
+      <a class="brand" href="../" aria-label="AgentGovern, home">
         <span class="brand-mark"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M12 2.5l8 3v6c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10v-6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></span>
-        <span class="brand-name">Agent permissions check</span>
+        <span class="brand-name">AgentGovern</span>
       </a>
       <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Menu"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg></button>
       <nav class="nav" id="site-nav" aria-label="Main"><ul><li><a href="../check/">Check</a></li><li><a href="../how-it-works/">How it works</a></li><li><a href="../examples/">Examples</a></li><li><a href="../run-locally/">Run locally</a></li><li><a href="../use-with-ai/" aria-current="page">Use with AI</a></li><li><a href="../cli/">CLI</a></li><li><a href="../rules/">Rules</a></li><li><a class="ext" href="https://akshay1410.github.io/writing/" rel="noopener noreferrer">Articles<svg class="glyph ext-ico" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M7 17L17 7"/><path d="M8.5 7H17v8.5"/></svg></a></li><li><a class="ext" href="https://github.com/akshay1410/agent-permissions-check" rel="noopener noreferrer">GitHub<svg class="glyph ext-ico" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M7 17L17 7"/><path d="M8.5 7H17v8.5"/></svg></a></li></ul></nav>
@@ -46,10 +46,10 @@
 <table class="plain">
   <thead><tr><th>Mode</th><th>Start it with</th><th>Model involved</th><th>Best for</th></tr></thead>
   <tbody>
-    <tr><td>Command line</td><td><code>npx agent-permissions-check</code></td><td>None</td><td>Your terminal, scripts, pre-commit</td></tr>
+    <tr><td>Command line</td><td><code>npx agentgovern</code></td><td>None</td><td>Your terminal, scripts, pre-commit</td></tr>
     <tr><td>CI</td><td>The GitHub Action or <code>--format sarif</code></td><td>None</td><td>Failing a pull request on a serious finding</td></tr>
-    <tr><td>Web page</td><td><code>npx agent-permissions-check serve</code></td><td>None</td><td>A visual result, sharing with a reviewer</td></tr>
-    <tr><td>AI assistant</td><td><code>npx agent-permissions-check mcp</code></td><td>Yours, in the client</td><td>Asking in chat and getting the fix applied for you</td></tr>
+    <tr><td>Web page</td><td><code>npx agentgovern serve</code></td><td>None</td><td>A visual result, sharing with a reviewer</td></tr>
+    <tr><td>AI assistant</td><td><code>npx agentgovern mcp</code></td><td>Yours, in the client</td><td>Asking in chat and getting the fix applied for you</td></tr>
   </tbody>
 </table>
 <p class="callout info">The tool never calls a model itself. It holds no API key and makes no network request. In the assistant mode your own assistant decides when to call a check and reads the short answer. You pay for that answer in your assistant, and it is small.</p>
@@ -61,33 +61,33 @@
 <p>Create <code>.vscode/mcp.json</code> in your project, or run <em>MCP: Add Server</em> from the command palette.</p>
 <div class="codeblock" data-lang="json"><div class="codeblock-bar"><span class="codeblock-label"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M8.5 4C6.5 4 6 5 6 6.5v2C6 10 5 11.5 3.5 12 5 12.5 6 14 6 15.5v2C6 19 6.5 20 8.5 20"/><path d="M15.5 4c2 0 2.5 1 2.5 2.5v2c0 1.5 1 3 2.5 3.5-1.5.5-2.5 2-2.5 3.5v2c0 1.5-.5 2.5-2.5 2.5"/></svg>.vscode/mcp.json</span><button class="copy" type="button" data-copy aria-label="Copy this code"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M8.5 8.5h11v11h-11z"/><path d="M5 15.5V4.5h11"/></svg><span class="copy-label">Copy</span></button></div><pre><code>{
   <span class="tk-key">"servers"</span>: {
-    <span class="tk-key">"agent-permissions-check"</span>: {
+    <span class="tk-key">"agentgovern"</span>: {
       <span class="tk-key">"type"</span>: <span class="tk-str">"stdio"</span>,
       <span class="tk-key">"command"</span>: <span class="tk-str">"npx"</span>,
-      <span class="tk-key">"args"</span>: [<span class="tk-str">"-y"</span>, <span class="tk-str">"agent-permissions-check@0.4.0"</span>, <span class="tk-str">"mcp"</span>]
+      <span class="tk-key">"args"</span>: [<span class="tk-str">"-y"</span>, <span class="tk-str">"agentgovern@0.4.0"</span>, <span class="tk-str">"mcp"</span>]
     }
   }
 }</code></pre></div>
-<p>Open Copilot Chat in agent mode, then ask: <em>Check my MCP setup with agent-permissions-check.</em></p>
+<p>Open Copilot Chat in agent mode, then ask: <em>Check my MCP setup with agentgovern.</em></p>
   </div>
   <div data-label="Claude Code">
-<div class="codeblock" data-lang="bash"><div class="codeblock-bar"><span class="codeblock-label"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M3.5 5h17v14h-17z"/><path d="M7 10l3 2.5L7 15"/><path d="M12.5 15h4.5"/></svg>Terminal</span><button class="copy" type="button" data-copy aria-label="Copy this code"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M8.5 8.5h11v11h-11z"/><path d="M5 15.5V4.5h11"/></svg><span class="copy-label">Copy</span></button></div><pre><code><span class="tk-cmd">claude</span> mcp add agent-permissions-check -- npx <span class="tk-flag">-y</span> agent-permissions-check@0.4.0 mcp</code></pre></div>
+<div class="codeblock" data-lang="bash"><div class="codeblock-bar"><span class="codeblock-label"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M3.5 5h17v14h-17z"/><path d="M7 10l3 2.5L7 15"/><path d="M12.5 15h4.5"/></svg>Terminal</span><button class="copy" type="button" data-copy aria-label="Copy this code"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M8.5 8.5h11v11h-11z"/><path d="M5 15.5V4.5h11"/></svg><span class="copy-label">Copy</span></button></div><pre><code><span class="tk-cmd">claude</span> mcp add agentgovern -- npx <span class="tk-flag">-y</span> agentgovern@0.4.0 mcp</code></pre></div>
 <p>Then ask: <em>Check my MCP setup.</em></p>
   </div>
   <div data-label="Claude Desktop or Cursor">
 <p>Add this under <code>mcpServers</code> in <code>claude_desktop_config.json</code> or <code>.cursor/mcp.json</code>.</p>
 <div class="codeblock" data-lang="json"><div class="codeblock-bar"><span class="codeblock-label"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M8.5 4C6.5 4 6 5 6 6.5v2C6 10 5 11.5 3.5 12 5 12.5 6 14 6 15.5v2C6 19 6.5 20 8.5 20"/><path d="M15.5 4c2 0 2.5 1 2.5 2.5v2c0 1.5 1 3 2.5 3.5-1.5.5-2.5 2-2.5 3.5v2c0 1.5-.5 2.5-2.5 2.5"/></svg>mcpServers</span><button class="copy" type="button" data-copy aria-label="Copy this code"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M8.5 8.5h11v11h-11z"/><path d="M5 15.5V4.5h11"/></svg><span class="copy-label">Copy</span></button></div><pre><code>{
   <span class="tk-key">"mcpServers"</span>: {
-    <span class="tk-key">"agent-permissions-check"</span>: {
+    <span class="tk-key">"agentgovern"</span>: {
       <span class="tk-key">"command"</span>: <span class="tk-str">"npx"</span>,
-      <span class="tk-key">"args"</span>: [<span class="tk-str">"-y"</span>, <span class="tk-str">"agent-permissions-check@0.4.0"</span>, <span class="tk-str">"mcp"</span>]
+      <span class="tk-key">"args"</span>: [<span class="tk-str">"-y"</span>, <span class="tk-str">"agentgovern@0.4.0"</span>, <span class="tk-str">"mcp"</span>]
     }
   }
 }</code></pre></div>
 <p>Restart the app. Some clients start the server outside your project, so name the folder or paste the config in your question.</p>
   </div>
 </div>
-<p>Any other client that can start an MCP server over standard input and output works the same way: the command is <code>npx -y agent-permissions-check@0.4.0 mcp</code>.</p>
+<p>Any other client that can start an MCP server over standard input and output works the same way: the command is <code>npx -y agentgovern@0.4.0 mcp</code>.</p>
 
 <h2>What the assistant can call</h2>
 <table class="plain">
@@ -114,7 +114,7 @@
   <li><strong>A narrow reach.</strong> It reads a file only inside the folder it was started in, or at the known location of a client config such as <code>claude_desktop_config.json</code>. A path outside those is refused.</li>
   <li><strong>No secrets in the answer.</strong> A credential is reported by the name of its setting, never its value. If an error would quote the file, it does not.</li>
   <li><strong>Text from the file is treated as data.</strong> Names taken from a config are stripped of hidden and control characters and shortened before they reach the model, and the answer reminds the model that they are not instructions.</li>
-  <li><strong>No token check here, on purpose.</strong> Pasting an access token into a chat sends it to the model provider. Use <code>pbpaste | npx agent-permissions-check token -</code> in a terminal instead.</li>
+  <li><strong>No token check here, on purpose.</strong> Pasting an access token into a chat sends it to the model provider. Use <code>pbpaste | npx agentgovern token -</code> in a terminal instead.</li>
   <li><strong>Leave tool approval on.</strong> The tool only reads, but do not set any tool to run without asking: that habit is what the checks exist to catch.</li>
 </ul>
 <p class="callout">The result is the same as the command line gives: indicators from the file, not a verdict. A clean answer does not mean the setup is safe, and the assistant is told so in every reply.</p>
@@ -128,7 +128,7 @@
   <footer class="foot">
     <div class="foot-in">
       <div>
-        <a class="brand" href="../"><span class="brand-mark"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M12 2.5l8 3v6c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10v-6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></span><span class="brand-name">Agent permissions check</span></a>
+        <a class="brand" href="../"><span class="brand-mark"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M12 2.5l8 3v6c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10v-6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></span><span class="brand-name">AgentGovern</span></a>
         <p class="about">An open-source check for AI agent identity and permissions. It runs on your machine and sends nothing anywhere.</p>
       </div>
       <div><h4>Use it</h4><ul><li><a href="../check/">Check a config</a></li><li><a href="../check/#token">Check a token</a></li><li><a href="../run-locally/">Run it locally</a></li><li><a href="../use-with-ai/">Use with AI</a></li><li><a href="../cli/">Command line</a></li><li><a href="../examples/">Examples</a></li></ul></div>

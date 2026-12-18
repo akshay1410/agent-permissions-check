@@ -133,7 +133,7 @@ export function formatJson(result: ScanResult): string {
 }
 
 export function formatMarkdown(result: ScanResult): string {
-  const out: string[] = ['# Agent permissions check', ''];
+  const out: string[] = ['# AgentGovern', ''];
   for (const file of result.files) {
     out.push(`## ${file.path}`, '', `${file.client}`, '');
     const summary = summarise(file);
