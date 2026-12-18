@@ -40,7 +40,7 @@
       <a class="btn primary small top-cta" href="../check/">Check a config</a>
     </div>
   </header>
-  <div class="doc-hero"><div class="doc-hero-in"><div class="wrap"><h1>Run it locally</h1><p class="lead">Everything runs on your machine. Clone the repository, build once, then use the web page or the <code>apc</code> command. Nothing is uploaded, and the tool has no runtime dependencies.</p></div></div></div>
+  <div class="doc-hero"><div class="doc-hero-in"><div class="wrap"><h1>Run it locally</h1><p class="lead">Everything runs on your machine. The command line tool needs nothing but Node: <code>npx</code> fetches it from npm. The web page runs from a clone of the repository. Nothing is uploaded, and the tool has no runtime dependencies.</p></div></div></div>
   <main id="content" class="doc">
 <div class="req">
   <span><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M3.5 5h17v14h-17z"/><path d="M7 10l3 2.5L7 15"/><path d="M12.5 15h4.5"/></svg> Node 20 or later</span>
@@ -71,18 +71,29 @@
   </div>
 </div>
 
-<h2>2. Get it and build it</h2>
-<p>The same on every system. It takes a moment and builds both the command line tool and the web page.</p>
+<h2>2. Run the command line tool</h2>
+<p>No clone, no build. The same on every system.</p>
+<div class="codeblock" data-lang="bash"><div class="codeblock-bar"><span class="codeblock-label"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M3.5 5h17v14h-17z"/><path d="M7 10l3 2.5L7 15"/><path d="M12.5 15h4.5"/></svg>Terminal</span><button class="copy" type="button" data-copy aria-label="Copy this code"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M8.5 8.5h11v11h-11z"/><path d="M5 15.5V4.5h11"/></svg><span class="copy-label">Copy</span></button></div><pre><code><span class="tk-comment"># the folder you are in</span>
+<span class="tk-cmd">npx</span> agent-permissions-check
+
+<span class="tk-comment"># your own configs in your home folder (Claude, Cursor, Windsurf, Gemini)</span>
+<span class="tk-cmd">npx</span> agent-permissions-check <span class="tk-flag">--user</span>
+
+<span class="tk-comment"># one file</span>
+<span class="tk-cmd">npx</span> agent-permissions-check path/to/mcp.json</code></pre></div>
+<p>Want the short command <code>apc</code> everywhere? Install it once:</p>
+<div class="codeblock" data-lang="bash"><div class="codeblock-bar"><span class="codeblock-label"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M3.5 5h17v14h-17z"/><path d="M7 10l3 2.5L7 15"/><path d="M12.5 15h4.5"/></svg>Terminal</span><button class="copy" type="button" data-copy aria-label="Copy this code"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M8.5 8.5h11v11h-11z"/><path d="M5 15.5V4.5h11"/></svg><span class="copy-label">Copy</span></button></div><pre><code><span class="tk-cmd">npm</span> install <span class="tk-flag">-g</span> agent-permissions-check
+<span class="tk-cmd">apc</span> <span class="tk-flag">--user</span> <span class="tk-flag">--fail-on</span> high</code></pre></div>
+
+<h2>3. Pick what else you want</h2>
+
+<h3>The web page</h3>
+<p>The web page is built from the repository. Clone it and build once:</p>
 <div class="codeblock" data-lang="bash"><div class="codeblock-bar"><span class="codeblock-label"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M3.5 5h17v14h-17z"/><path d="M7 10l3 2.5L7 15"/><path d="M12.5 15h4.5"/></svg>Terminal</span><button class="copy" type="button" data-copy aria-label="Copy this code"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M8.5 8.5h11v11h-11z"/><path d="M5 15.5V4.5h11"/></svg><span class="copy-label">Copy</span></button></div><pre><code><span class="tk-cmd">git</span> clone https://github.com/akshay1410/agent-permissions-check.git
 <span class="tk-cmd">cd</span> agent-permissions-check
 <span class="tk-cmd">npm</span> install
-<span class="tk-cmd">npm</span> run build:cli
 <span class="tk-cmd">npm</span> run build:site</code></pre></div>
-
-<h2>3. Pick how you want to use it</h2>
-
-<h3>The web page</h3>
-<p>Serve the <code>site</code> folder and open it in a browser. Any static server works. These need nothing extra installed:</p>
+<p>Then serve the <code>site</code> folder and open it in a browser. Any static server works. These need nothing extra installed:</p>
 <div class="tabgroup">
   <div data-label="macOS" data-os="mac">
 <div class="codeblock" data-lang="bash"><div class="codeblock-bar"><span class="codeblock-label"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M3.5 5h17v14h-17z"/><path d="M7 10l3 2.5L7 15"/><path d="M12.5 15h4.5"/></svg>Terminal</span><button class="copy" type="button" data-copy aria-label="Copy this code"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M8.5 8.5h11v11h-11z"/><path d="M5 15.5V4.5h11"/></svg><span class="copy-label">Copy</span></button></div><pre><code><span class="tk-cmd">python3</span> <span class="tk-flag">-m</span> http.server 8080 <span class="tk-flag">--directory</span> site
@@ -97,68 +108,53 @@
 <span class="tk-cmd">start</span> http://localhost:8080/check/</code></pre></div>
   </div>
 </div>
-<p>Stop the server with Ctrl+C. The page makes no network requests, so you can also save it and use it offline.</p>
-
-<h3>The command line tool</h3>
-<div class="codeblock" data-lang="bash"><div class="codeblock-bar"><span class="codeblock-label"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M3.5 5h17v14h-17z"/><path d="M7 10l3 2.5L7 15"/><path d="M12.5 15h4.5"/></svg>Terminal</span><button class="copy" type="button" data-copy aria-label="Copy this code"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M8.5 8.5h11v11h-11z"/><path d="M5 15.5V4.5h11"/></svg><span class="copy-label">Copy</span></button></div><pre><code><span class="tk-comment"># the two example configs that ship with the repository</span>
-<span class="tk-cmd">node</span> dist/cli.js examples/risky
-<span class="tk-cmd">node</span> dist/cli.js examples/careful
-
-<span class="tk-comment"># the folder you are in</span>
-<span class="tk-cmd">node</span> dist/cli.js
-
-<span class="tk-comment"># your own configs in your home folder (Claude, Cursor, Windsurf, Gemini)</span>
-<span class="tk-cmd">node</span> dist/cli.js <span class="tk-flag">--user</span></code></pre></div>
-<p>Want the short command <code>apc</code> everywhere? Link it once:</p>
-<div class="codeblock" data-lang="bash"><div class="codeblock-bar"><span class="codeblock-label"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M3.5 5h17v14h-17z"/><path d="M7 10l3 2.5L7 15"/><path d="M12.5 15h4.5"/></svg>Terminal</span><button class="copy" type="button" data-copy aria-label="Copy this code"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M8.5 8.5h11v11h-11z"/><path d="M5 15.5V4.5h11"/></svg><span class="copy-label">Copy</span></button></div><pre><code><span class="tk-cmd">npm</span> link
-<span class="tk-cmd">apc</span> examples/risky
-<span class="tk-cmd">apc</span> <span class="tk-flag">--user</span> <span class="tk-flag">--fail-on</span> high</code></pre></div>
+<p>Stop the server with Ctrl+C. The page makes no network requests, so you can also save it and use it offline. The hosted copy at agentgovern.org is the same page.</p>
 
 <h3>Check an access token</h3>
 <p>Copy the token, then pipe it in. Do not paste the token into the command itself: shell history would keep it. You can copy a whole token response or an <code>Authorization</code> header too, and the tool finds the token inside it.</p>
 <div class="tabgroup">
   <div data-label="macOS" data-os="mac">
-<div class="codeblock" data-lang="bash"><div class="codeblock-bar"><span class="codeblock-label"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M3.5 5h17v14h-17z"/><path d="M7 10l3 2.5L7 15"/><path d="M12.5 15h4.5"/></svg>Terminal</span><button class="copy" type="button" data-copy aria-label="Copy this code"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M8.5 8.5h11v11h-11z"/><path d="M5 15.5V4.5h11"/></svg><span class="copy-label">Copy</span></button></div><pre><code><span class="tk-cmd">pbpaste</span> <span class="tk-op">|</span> <span class="tk-cmd">node</span> dist/cli.js token -</code></pre></div>
+<div class="codeblock" data-lang="bash"><div class="codeblock-bar"><span class="codeblock-label"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M3.5 5h17v14h-17z"/><path d="M7 10l3 2.5L7 15"/><path d="M12.5 15h4.5"/></svg>Terminal</span><button class="copy" type="button" data-copy aria-label="Copy this code"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M8.5 8.5h11v11h-11z"/><path d="M5 15.5V4.5h11"/></svg><span class="copy-label">Copy</span></button></div><pre><code><span class="tk-cmd">pbpaste</span> <span class="tk-op">|</span> <span class="tk-cmd">npx</span> agent-permissions-check token -</code></pre></div>
   </div>
   <div data-label="Linux" data-os="linux">
 <div class="codeblock" data-lang="bash"><div class="codeblock-bar"><span class="codeblock-label"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M3.5 5h17v14h-17z"/><path d="M7 10l3 2.5L7 15"/><path d="M12.5 15h4.5"/></svg>Terminal</span><button class="copy" type="button" data-copy aria-label="Copy this code"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M8.5 8.5h11v11h-11z"/><path d="M5 15.5V4.5h11"/></svg><span class="copy-label">Copy</span></button></div><pre><code><span class="tk-comment"># X11</span>
-<span class="tk-cmd">xclip</span> <span class="tk-flag">-o</span> <span class="tk-flag">-selection</span> clipboard <span class="tk-op">|</span> <span class="tk-cmd">node</span> dist/cli.js token -
+<span class="tk-cmd">xclip</span> <span class="tk-flag">-o</span> <span class="tk-flag">-selection</span> clipboard <span class="tk-op">|</span> <span class="tk-cmd">npx</span> agent-permissions-check token -
 
 <span class="tk-comment"># Wayland</span>
-<span class="tk-cmd">wl-paste</span> <span class="tk-op">|</span> <span class="tk-cmd">node</span> dist/cli.js token -</code></pre></div>
+<span class="tk-cmd">wl-paste</span> <span class="tk-op">|</span> <span class="tk-cmd">npx</span> agent-permissions-check token -</code></pre></div>
   </div>
   <div data-label="Windows" data-os="windows">
-<div class="codeblock" data-lang="bash"><div class="codeblock-bar"><span class="codeblock-label"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M3.5 5h17v14h-17z"/><path d="M7 10l3 2.5L7 15"/><path d="M12.5 15h4.5"/></svg>Terminal</span><button class="copy" type="button" data-copy aria-label="Copy this code"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M8.5 8.5h11v11h-11z"/><path d="M5 15.5V4.5h11"/></svg><span class="copy-label">Copy</span></button></div><pre><code><span class="tk-cmd">Get-Clipboard</span> <span class="tk-op">|</span> <span class="tk-cmd">node</span> dist/cli.js token -</code></pre></div>
+<div class="codeblock" data-lang="bash"><div class="codeblock-bar"><span class="codeblock-label"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M3.5 5h17v14h-17z"/><path d="M7 10l3 2.5L7 15"/><path d="M12.5 15h4.5"/></svg>Terminal</span><button class="copy" type="button" data-copy aria-label="Copy this code"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M8.5 8.5h11v11h-11z"/><path d="M5 15.5V4.5h11"/></svg><span class="copy-label">Copy</span></button></div><pre><code><span class="tk-cmd">Get-Clipboard</span> <span class="tk-op">|</span> <span class="tk-cmd">npx</span> agent-permissions-check token -</code></pre></div>
   </div>
 </div>
 <p>Or save it to a file and point at the file:</p>
-<div class="codeblock" data-lang="bash"><div class="codeblock-bar"><span class="codeblock-label"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M3.5 5h17v14h-17z"/><path d="M7 10l3 2.5L7 15"/><path d="M12.5 15h4.5"/></svg>Terminal</span><button class="copy" type="button" data-copy aria-label="Copy this code"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M8.5 8.5h11v11h-11z"/><path d="M5 15.5V4.5h11"/></svg><span class="copy-label">Copy</span></button></div><pre><code><span class="tk-cmd">node</span> dist/cli.js token token.txt <span class="tk-flag">--fail-on</span> high</code></pre></div>
+<div class="codeblock" data-lang="bash"><div class="codeblock-bar"><span class="codeblock-label"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M3.5 5h17v14h-17z"/><path d="M7 10l3 2.5L7 15"/><path d="M12.5 15h4.5"/></svg>Terminal</span><button class="copy" type="button" data-copy aria-label="Copy this code"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M8.5 8.5h11v11h-11z"/><path d="M5 15.5V4.5h11"/></svg><span class="copy-label">Copy</span></button></div><pre><code><span class="tk-cmd">npx</span> agent-permissions-check token token.txt <span class="tk-flag">--fail-on</span> high</code></pre></div>
 <p>The token is decoded on your machine and never printed. The signature is not checked, because the tool does not have the issuer's keys.</p>
 
 <h2>4. Use it in your own pipeline</h2>
 <div class="codeblock" data-lang="bash"><div class="codeblock-bar"><span class="codeblock-label"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M3.5 5h17v14h-17z"/><path d="M7 10l3 2.5L7 15"/><path d="M12.5 15h4.5"/></svg>Terminal</span><button class="copy" type="button" data-copy aria-label="Copy this code"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M8.5 8.5h11v11h-11z"/><path d="M5 15.5V4.5h11"/></svg><span class="copy-label">Copy</span></button></div><pre><code><span class="tk-comment"># fail the build on a high-severity finding</span>
-<span class="tk-cmd">node</span> dist/cli.js . <span class="tk-flag">--fail-on</span> high
+<span class="tk-cmd">npx</span> agent-permissions-check . <span class="tk-flag">--fail-on</span> high
 
 <span class="tk-comment"># a Markdown report to paste into a pull request</span>
-<span class="tk-cmd">node</span> dist/cli.js . <span class="tk-flag">--format</span> markdown
+<span class="tk-cmd">npx</span> agent-permissions-check . <span class="tk-flag">--format</span> markdown
 
 <span class="tk-comment"># machine-readable, for scripts</span>
-<span class="tk-cmd">node</span> dist/cli.js . <span class="tk-flag">--format</span> json <span class="tk-op">|</span> <span class="tk-cmd">jq</span> <span class="tk-str">'.findings[] | .ruleId'</span></code></pre></div>
+<span class="tk-cmd">npx</span> agent-permissions-check . <span class="tk-flag">--format</span> json <span class="tk-op">|</span> <span class="tk-cmd">jq</span> <span class="tk-str">'.findings[] | .ruleId'</span></code></pre></div>
 <p>More options and a CI job are on the <a href="../cli/">command line page</a>.</p>
 
 <h2>Keep it up to date</h2>
+<p><code>npx</code> uses the latest release each time you run it. If you installed it globally, run <code>npm update -g agent-permissions-check</code>. For a clone of the repository:</p>
 <div class="codeblock" data-lang="bash"><div class="codeblock-bar"><span class="codeblock-label"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M3.5 5h17v14h-17z"/><path d="M7 10l3 2.5L7 15"/><path d="M12.5 15h4.5"/></svg>Terminal</span><button class="copy" type="button" data-copy aria-label="Copy this code"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M8.5 8.5h11v11h-11z"/><path d="M5 15.5V4.5h11"/></svg><span class="copy-label">Copy</span></button></div><pre><code><span class="tk-cmd">git</span> pull
 <span class="tk-cmd">npm</span> install
-<span class="tk-cmd">npm</span> run build:cli
 <span class="tk-cmd">npm</span> run build:site</code></pre></div>
-<p>To remove it, delete the folder. If you ran <code>npm link</code>, run <code>npm unlink -g agent-permissions-check</code> first.</p>
+<p>To remove a global install, run <code>npm uninstall -g agent-permissions-check</code>. To remove a clone, delete the folder.</p>
 
 <h2>If something fails</h2>
 <table class="plain">
   <thead><tr><th scope="col">You see</th><th scope="col">Do this</th></tr></thead>
   <tbody>
     <tr><th scope="row"><code>command not found: node</code></th><td>Install Node 20 or later (step 1) and open a new terminal.</td></tr>
-    <tr><th scope="row"><code>Cannot find module dist/cli.js</code></th><td>Run <code>npm run build:cli</code> from inside the project folder.</td></tr>
+    <tr><th scope="row"><code>command not found: apc</code></th><td>Run it as <code>npx agent-permissions-check</code>, or install it with <code>npm install -g agent-permissions-check</code>. Inside a clone of the repository, <code>npx</code> may not find it: run from another folder.</td></tr>
     <tr><th scope="row">The web page loads but has no styling or buttons do nothing</th><td>Run <code>npm run build:site</code>, then reload. The scripts are built, not committed.</td></tr>
     <tr><th scope="row">The port is already in use</th><td>Change <code>8080</code> to another number, for example <code>8090</code>.</td></tr>
     <tr><th scope="row">The tool says it cannot read a token</th><td>See <a href="../troubleshooting/">Help</a>: opaque and encrypted tokens cannot be read.</td></tr>
