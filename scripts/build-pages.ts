@@ -51,6 +51,9 @@ const STRUCTURED_DATA = {
   offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
   author: { '@type': 'Person', name: 'Akshay Kumar', url: AUTHOR_SITE },
   codeRepository: 'https://github.com/akshay1410/agent-permissions-check',
+  downloadUrl: 'https://www.npmjs.com/package/agentgovern',
+  sameAs: ['https://github.com/akshay1410/agent-permissions-check', 'https://www.npmjs.com/package/agentgovern'],
+  keywords: 'MCP security, MCP config scanner, AI agent permissions, AGENTS.md, SKILL.md, Claude Code, Codex, Cursor, OWASP MCP Top 10',
 };
 const SITE_PATH = '/'; // used only by the 404 page, which can be served from any depth
 
@@ -229,6 +232,24 @@ function codeBlocks(html: string): string {
   );
 }
 
+const STAR = '<svg class="glyph star-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3 6.1 20.6l1.3-6.6L2.5 9.4l6.6-.8z" fill="currentColor"/></svg>';
+
+function feedback(path: string | null): string {
+  const page = path === null ? ORIGIN : `${ORIGIN}${path.replace(/^\//, '')}`;
+  const note = encodeURIComponent(`Page: ${page}\n\nWhat I was trying to do:\n\nWhat I saw:\n`);
+  const title = encodeURIComponent(`Feedback: /${path ?? ''}`);
+  return `<aside class="feedback" aria-label="Feedback">
+    <div class="feedback-in">
+      <div><h2>Useful? Help it get better.</h2><p>It is free and open source. A star helps other people find it, and a comment or an issue tells me what to fix next.</p></div>
+      <div class="feedback-actions">
+        <a class="btn primary" href="${REPO}" rel="noopener noreferrer">${STAR}Star on GitHub</a>
+        <a class="btn" href="${REPO}/issues/new?labels=feedback&amp;title=${title}&amp;body=${note}" rel="noopener noreferrer">Comment on this page</a>
+        <a class="btn" href="${REPO}/issues/new/choose" rel="noopener noreferrer">Report a bug</a>
+      </div>
+    </div>
+  </aside>`;
+}
+
 function header(current: string, base: string): string {
   const items = NAV.map((item) => {
     const here = item.page === current ? ' aria-current="page"' : '';
@@ -246,7 +267,7 @@ function header(current: string, base: string): string {
         <span class="brand-name">AgentGovern</span>
       </a>
       <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Menu">${glyphSvg('menu')}</button>
-      <nav class="nav" id="site-nav" aria-label="Main"><ul>${items}<li><a class="ext" href="${ARTICLES}" rel="noopener noreferrer">Articles${glyphSvg('external', 'glyph ext-ico')}</a></li><li><a class="ext" href="${REPO}" rel="noopener noreferrer">GitHub${glyphSvg('external', 'glyph ext-ico')}</a></li></ul></nav>
+      <nav class="nav" id="site-nav" aria-label="Main"><ul>${items}<li><a class="ext" href="${ARTICLES}" rel="noopener noreferrer">Articles${glyphSvg('external', 'glyph ext-ico')}</a></li><li><a class="ext star-link" href="${REPO}" rel="noopener noreferrer">${STAR}Star on GitHub</a></li></ul></nav>
       <button class="theme-toggle" type="button" aria-label="Switch to dark mode" title="Switch to dark mode"><span class="i-moon">${glyphSvg('moon')}</span><span class="i-sun">${glyphSvg('sun')}</span></button>
       <a class="btn primary small top-cta" href="${base}check/">Check a config</a>
     </div>
@@ -285,7 +306,7 @@ function shell(opts: {
   path: string | null; // page path under the site root, or null to keep it out of search
 }): string {
   const { name, base, title, description, body, script, skipTarget, path } = opts;
-  const full = name === 'home' ? 'AgentGovern: see what your AI agents are allowed to do' : `${title} | AgentGovern`;
+  const full = name === 'home' ? 'AgentGovern: security checker for MCP configs, skills and AI agent permissions' : `${title} | AgentGovern`;
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -322,6 +343,7 @@ function shell(opts: {
   <a class="skip" href="#${skipTarget}">Skip to the content</a>
   ${header(name, base)}
 ${body}
+  ${name === '404' ? '' : feedback(path)}
   ${footer(base)}${script ? `\n  <script src="${base}app.js"></script>` : ''}
 </body>
 </html>
@@ -403,7 +425,7 @@ writeFileSync(
   join(SITE, 'sitemap.xml'),
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${paths
     .sort()
-    .map((p) => `  <url><loc>${ORIGIN}${p}</loc></url>\n`)
+    .map((p) => `  <url><loc>${ORIGIN}${p}</loc><lastmod>${new Date().toISOString().slice(0, 10)}</lastmod></url>\n`)
     .join('')}</urlset>\n`,
 );
 process.stdout.write(`built ${count} pages\n`);

@@ -6,6 +6,8 @@ A local-first check of MCP and AI agent configuration. It reads the config files
 - Runs on your machine. No server, no account, no telemetry. Nothing is uploaded.
 - Every finding says why it matters, how to fix it, and links to the framework behind it.
 
+If it is useful, a star on GitHub helps others find it. Questions, comments and bugs: [open an issue](https://github.com/akshay1410/agent-permissions-check/issues/new/choose).
+
 Status: pre-1.0 (0.x), so rules and output may change. The rule set is small on purpose, and each rule is tested.
 
 Try it in the browser: [agentgovern.org](https://agentgovern.org/). The [check page](https://agentgovern.org/check/) has a Config tab and a Token tab. Add `#example` (config) or `#token-example` (token) to the address to see a result straight away.

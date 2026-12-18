@@ -1127,3 +1127,22 @@ details.rule > summary b { font-family: var(--mono); font-size: 0.85rem; }
 .covers b { font-size: 0.85rem; color: var(--muted); }
 .covers ul { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 8px; }
 .covers li { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 5px 12px; font-size: 0.85rem; }
+
+/* feedback band, star link */
+.star-ico { width: 15px; height: 15px; vertical-align: -2px; margin-right: 6px; color: #e3a008; }
+.feedback { border-top: 1px solid var(--line); background: var(--surface-2); margin-top: 48px; }
+.feedback-in { max-width: 1120px; margin: 0 auto; padding: 28px 24px; display: flex; flex-wrap: wrap; gap: 16px 32px; align-items: center; justify-content: space-between; }
+.feedback h2 { font-size: 1.15rem; margin: 0 0 4px; }
+.feedback p { margin: 0; color: var(--muted); max-width: 56ch; }
+.feedback-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.feedback-actions .btn { display: inline-flex; align-items: center; }
+
+/* narrow screens: nothing may push the page wider than the phone */
+.layout > *, .card, .tabgroup, .tabgroup > * { min-width: 0; }
+.doc code, .doc td, .doc th, table.plain code { overflow-wrap: anywhere; }
+.doc table { display: block; max-width: 100%; overflow-x: auto; }
+@media (max-width: 520px) {
+  .feedback-in { padding: 22px 16px; }
+  .feedback-actions .btn { flex: 1 1 100%; justify-content: center; min-height: 44px; }
+  .btn, .tab, .mode, summary { min-height: 44px; }
+}
