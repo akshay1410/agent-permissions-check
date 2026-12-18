@@ -9,6 +9,7 @@ import pkg from '../package.json';
 import { applyConfig, EMPTY_CONFIG, parseApcConfig, type ApcConfig } from './core/config';
 import { meetsThreshold, scan } from './core/engine';
 import { findRule, formatRuleExplain, formatRuleList } from './core/explain';
+import { formatFixes, formatFixesJson, suggestFixes } from './core/fixes';
 import { parseConfig } from './core/parse';
 import { formatJson, formatMarkdown, formatText } from './core/report';
 import { applyBaseline, formatGitlab, formatJunit, makeBaseline, parseBaseline } from './core/ci-formats';
@@ -33,6 +34,9 @@ Usage
   apc redact [-|file]       Print a config with credentials replaced; review before sharing
   apc serve [--port N] [--no-open]
                             Open the web check on this machine (127.0.0.1 only)
+  apc fix [paths] [--user] [--format text|json]
+                            Print the exact change for each finding, as before and after lines.
+                            Never edits a file.
   apc lock [paths] [--user]   Save a hash of every server's launch command and every
                             permission list to apc.lock.json
   apc verify [paths] [--user] Exit 1 if any of them changed, was added or was removed
@@ -274,8 +278,49 @@ function runLock(mode: 'lock' | 'verify', args: string[]): void {
   process.exitCode = 1;
 }
 
+function runFix(args: string[]): void {
+  let parsed;
+  try {
+    parsed = parseArgs({
+      args,
+      allowPositionals: true,
+      options: {
+        user: { type: 'boolean', default: false },
+        format: { type: 'string', default: 'text' },
+        config: { type: 'string' },
+        'no-config': { type: 'boolean', default: false },
+        'no-color': { type: 'boolean', default: false },
+      },
+    });
+  } catch (err) {
+    return fail((err as Error).message);
+  }
+  if (parsed.values.format !== 'text' && parsed.values.format !== 'json') return fail('--format must be "text" or "json".');
+  const cwd = process.cwd();
+  const targets = resolveTargets(parsed.positionals, { user: parsed.values.user, cwd });
+  if (targets.missing.length > 0) fail(`not found: ${targets.missing.join(', ')}`);
+  if (targets.files.length === 0) fail('no config files found. Pass a path, or use --user.');
+  const files: ConfigFile[] = [];
+  for (const abs of targets.files) {
+    const shown = relative(cwd, abs) || abs;
+    const path = shown.startsWith('..') ? abs : shown;
+    try {
+      files.push(parseConfig(path, readFileSync(abs, 'utf8'), { user: abs.startsWith(join(homedir(), '.claude')) }));
+    } catch (err) {
+      fail(`could not read ${shown}: ${(err as Error).message}`);
+    }
+  }
+  const result = applyConfig(scan(files), loadConfig(parsed.values.config, parsed.values['no-config']), []);
+  const fixes = suggestFixes(result);
+  process.stdout.write(`${parsed.values.format === 'json' ? formatFixesJson(fixes) : formatFixes(fixes, useColor(parsed.values['no-color']))}\n`);
+}
+
 function main(): void {
   const sub = process.argv[2];
+  if (sub === 'fix') {
+    runFix(process.argv.slice(3));
+    return;
+  }
   if (sub === 'lock' || sub === 'verify') {
     runLock(sub, process.argv.slice(3));
     return;

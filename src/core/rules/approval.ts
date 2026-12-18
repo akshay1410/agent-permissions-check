@@ -45,7 +45,7 @@ export const autoApproval: Rule = {
   },
 };
 
-const SKIP_FLAG =
+export const SKIP_FLAG =
   /^--?(dangerously-[\w-]+|yolo|auto-?approve(-all)?|no-?confirm(ation)?|skip-?confirm(ation)?|skip-?permissions?|allow-all(-tools)?|allow-dangerous[\w-]*|unsafe(-[\w-]+)?|no-?sandbox|disable-?sandbox|trust-all[\w-]*|no-?prompt|always-?allow)(=.*)?$/i;
 
 export const skipSwitch: Rule = {

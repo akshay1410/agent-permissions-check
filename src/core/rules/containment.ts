@@ -10,7 +10,7 @@ function baseName(command: string): string {
 
 // ---------------------------------------------------------------- unpinned packages
 
-interface PackageSpec {
+export interface PackageSpec {
   runner: string;
   spec: string;
   kind: 'npm' | 'python' | 'image';
@@ -46,7 +46,7 @@ function flagValue(args: string[], names: string[]): string | undefined {
   return undefined;
 }
 
-function packageSpec(server: ServerEntry): PackageSpec | undefined {
+export function packageSpec(server: ServerEntry): PackageSpec | undefined {
   if (!server.command) return undefined;
   const cmd = baseName(server.command);
   const args = server.args;

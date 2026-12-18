@@ -339,6 +339,7 @@ npx agentgovern verify</code></pre>
   <thead><tr><th scope="col">Command</th><th scope="col">What it does</th></tr></thead>
   <tbody>
     <tr><th scope="row"><code>apc rules</code></th><td>List every rule with its control, severity and OWASP MCP Top 10 id.</td></tr>
+    <tr><th scope="row"><code>apc fix</code></th><td>The exact change for each finding, as <code>-</code> and <code>+</code> lines. It never edits a file, and says when a change needs your decision, such as which version to pin.</td></tr>
     <tr><th scope="row"><code>apc explain APC-AZ-001</code></th><td>Why one rule exists, how to fix it, and the lines to add to <code>.apc.json</code> to silence it.</td></tr>
     <tr><th scope="row"><code>apc init</code></th><td>Write a starter <code>.apc.json</code>. With <code>--ci</code> it also writes a GitHub workflow. Never overwrites a file.</td></tr>
     <tr><th scope="row"><code>apc redact file</code></th><td>Print a config with credentials replaced by a marker, so you can share it. Use <code>-</code> to read from standard input. Comments are not kept.</td></tr>

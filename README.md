@@ -38,6 +38,7 @@ apc rules | explain <id> | init [--ci] | redact [file] | token <file|->
 - `--format sarif`: SARIF 2.1.0 for GitHub code scanning and other tools.
 - `--format junit`: JUnit XML for Jenkins, Azure Pipelines, CircleCI and CodeBuild. `--format gitlab`: GitLab Code Quality report.
 - `--write-baseline file`, `--baseline file`: save today's findings, then report only new ones.
+- `apc fix`: print the exact change for each finding as `-` and `+` lines (a shorter auto-approve list, an `https` address, an allow rule moved to `ask`). Where the right answer needs your choice, such as a version to pin, it says so. It never edits a file.
 - `apc lock`, `apc verify`: save hashes of each server's launch command and each permission list to `apc.lock.json`, then exit 1 if any changed, was added or was removed. Stores no values; runs nothing.
 - `--fail-on high`: exit code 1 when a finding is at least that severe, for CI.
 - `.apc.json` in the current folder is read automatically: `ignore`, `severity`, `failOn`, and `suppress` entries that need a reason and can expire. `apc init` writes a starter.
