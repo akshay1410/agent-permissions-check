@@ -31,7 +31,7 @@ apc [paths...] [--user] [--format text|json|markdown|sarif|junit|gitlab] [--verb
 apc rules | explain <id> | init [--ci] | redact [file] | token <file|->
 ```
 
-- No path: checks the current directory for `.mcp.json`, `.cursor/mcp.json`, `.vscode/mcp.json`, `.gemini/settings.json`, and the Claude Code permission files `.claude/settings.json` and `.claude/settings.local.json`.
+- No path: checks the current directory for `.mcp.json`, `.cursor/mcp.json`, `.vscode/mcp.json`, `.gemini/settings.json`, the Claude Code permission files `.claude/settings.json` and `.claude/settings.local.json`, and `.vscode/settings.json` (the chat approval settings).
 - `--user`: also checks your home-folder configs (Claude Desktop, Cursor, Claude Code, Windsurf, Gemini CLI).
 - `--verbose`: adds the reasoning and a reference link to each finding. The default output is compact.
 - `--format markdown`: a report you can paste into a pull request or ticket.
@@ -104,6 +104,9 @@ That is `.vscode/mcp.json`; use `mcpServers` for Claude Desktop and Cursor, or `
 | APC-AP-003 | approval | High in user settings, Medium in project files | Claude Code `defaultMode` set to `bypassPermissions` | MCP02 |
 | APC-AP-004 | approval | High in project settings, Medium elsewhere | Claude Code `enableAllProjectMcpServers` | MCP06 |
 | APC-CT-011 | containment | medium | An allow rule for any website, for file changes with no path, or for `curl *`, or a home folder as working directory | - |
+| APC-AP-005 | approval | High in user settings, Medium in a workspace file | VS Code `chat.tools.global.autoApprove` | MCP02 |
+| APC-AZ-008 | authorisation | High, Medium for `ignoreDefaultAutoApproveRules` | A VS Code terminal auto-approve entry for every command or a runner such as `sudo`, or the default block rules turned off | - |
+| APC-CT-012 | containment | medium | A VS Code URL auto-approve pattern that matches every address | - |
 
 The rules page on the site is generated from the same definitions, and `apc rules` and `apc explain <id>` print them in the terminal. Findings carry the matching [OWASP MCP Top 10](https://owasp.org/www-project-mcp-top-10/) (beta) ids where the match is clear.
 

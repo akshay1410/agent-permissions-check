@@ -1,5 +1,5 @@
 import { parseJsonc } from './jsonc';
-import type { AgentSettings, ConfigFile, ServerEntry } from './types';
+import type { AgentSettings, ConfigFile, ServerEntry, VsCodeSettings } from './types';
 
 type Rec = Record<string, unknown>;
 
@@ -18,10 +18,13 @@ const strMap = (v: unknown): Record<string, string> =>
     : {};
 
 const CLAUDE_SETTINGS = /(^|\/)\.claude\/settings(\.local)?\.json$/;
+const VSCODE_WORKSPACE_SETTINGS = /(^|\/)\.vscode\/settings\.json$/;
+const VSCODE_USER_SETTINGS = /(^|\/)code( - insiders)?\/user\/settings\.json$/;
 
 export function detectClient(path: string): string {
   const p = path.replace(/\\/g, '/').toLowerCase();
   if (CLAUDE_SETTINGS.test(p)) return 'Claude Code (settings)';
+  if (VSCODE_WORKSPACE_SETTINGS.test(p) || VSCODE_USER_SETTINGS.test(p)) return 'VS Code (settings)';
   if (p.includes('claude_desktop_config')) return 'Claude Desktop';
   if (p.endsWith('/.claude.json') || p === '.claude.json') return 'Claude Code (user)';
   if (p.endsWith('.mcp.json')) return 'Claude Code (project)';
@@ -106,6 +109,21 @@ function looksLikeClaudeSettings(root: Rec): boolean {
   );
 }
 
+/** A pasted settings.json has no file name to go by, so recognise it by the chat approval keys. */
+function looksLikeVsCodeSettings(root: Rec): boolean {
+  return Object.keys(root).some((k) => k.startsWith('chat.tools.'));
+}
+
+function parseVsCodeSettings(root: Rec, workspace: boolean): VsCodeSettings {
+  return {
+    scope: workspace ? 'workspace' : 'user',
+    globalAutoApprove: root['chat.tools.global.autoApprove'] === true,
+    terminalAutoApprove: isRec(root['chat.tools.terminal.autoApprove']) ? root['chat.tools.terminal.autoApprove'] : {},
+    ignoreDefaultTerminalRules: root['chat.tools.terminal.ignoreDefaultAutoApproveRules'] === true,
+    urlAutoApprove: isRec(root['chat.tools.urls.autoApprove']) ? root['chat.tools.urls.autoApprove'] : {},
+  };
+}
+
 function parseClaudeSettings(path: string, root: Rec, user: boolean): AgentSettings {
   const perms = isRec(root.permissions) ? root.permissions : {};
   const p = path.replace(/\\/g, '/').toLowerCase();
@@ -139,6 +157,11 @@ export function parseConfig(path: string, text: string, opts: { user?: boolean }
     if (file.client !== 'Claude Code (settings)') file.client = 'Claude Code (settings)';
     return file;
   }
+  const norm = path.replace(/\\/g, '/').toLowerCase();
+  if (VSCODE_WORKSPACE_SETTINGS.test(norm) || VSCODE_USER_SETTINGS.test(norm) || looksLikeVsCodeSettings(root)) {
+    file.vscode = parseVsCodeSettings(root, VSCODE_WORKSPACE_SETTINGS.test(norm));
+    file.client = 'VS Code (settings)';
+  }
   for (const [prefix, group] of serverGroups(root)) {
     for (const [name, raw] of Object.entries(group)) {
       if (!isRec(raw)) {
@@ -148,6 +171,6 @@ export function parseConfig(path: string, text: string, opts: { user?: boolean }
       file.servers.push(normaliseServer(name, `${prefix}.${name}`, raw));
     }
   }
-  if (file.servers.length === 0) file.warnings.push('No MCP servers found in this file.');
+  if (file.servers.length === 0 && !file.vscode) file.warnings.push('No MCP servers found in this file.');
   return file;
 }

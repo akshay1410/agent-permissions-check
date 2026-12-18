@@ -39,7 +39,7 @@ function wildcardPrefix(spec: string | undefined): string | undefined {
 const SHELL_TOOLS = new Set(['bash', 'powershell']);
 
 /** Commands whose arguments are themselves a command or a program, so `cmd *` allows anything. */
-const RUNNERS = new Set([
+export const RUNNERS = new Set([
   'sh', 'bash', 'zsh', 'dash', 'ksh', 'fish', 'sh -c', 'bash -c', 'zsh -c',
   'env', 'sudo', 'su', 'doas', 'xargs', 'eval', 'exec', 'nohup', 'time', 'timeout',
   'python', 'python3', 'node', 'deno', 'bun', 'perl', 'ruby', 'php', 'osascript',
@@ -49,7 +49,7 @@ const RUNNERS = new Set([
   'pwsh', 'powershell', 'cmd', 'cmd /c',
 ]);
 
-const NETWORK_COMMANDS = new Set(['curl', 'wget', 'nc', 'ncat', 'netcat', 'ssh', 'scp', 'rsync', 'sftp', 'ftp']);
+export const NETWORK_COMMANDS = new Set(['curl', 'wget', 'nc', 'ncat', 'netcat', 'ssh', 'scp', 'rsync', 'sftp', 'ftp']);
 
 export const claudeRunsAnyCommand: Rule = {
   id: 'APC-AZ-006',

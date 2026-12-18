@@ -4,6 +4,7 @@ import { containmentRules } from './containment';
 import { launchRules } from './launch';
 import { exposureRules } from './exposure';
 import { agentSettingsRules } from './agent-settings';
+import { vscodeSettingsRules } from './vscode-settings';
 import { identityRules } from './identity';
 import { CONTROLS, type Rule } from '../types';
 
@@ -16,4 +17,5 @@ export const rules: Rule[] = [
   ...launchRules,
   ...exposureRules,
   ...agentSettingsRules,
+  ...vscodeSettingsRules,
 ].sort((a, b) => CONTROLS.indexOf(a.control) - CONTROLS.indexOf(b.control) || a.id.localeCompare(b.id));

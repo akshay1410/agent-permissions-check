@@ -165,7 +165,7 @@ function ruleTable(): string {
     .map((c) => chip(cap(c), `control:${c}`))
     .join('')}${['high', 'medium', 'low']
     .map((c) => chip(`${cap(c)} severity`, `severity:${c}`))
-    .join('')}${chip('Claude Code settings', 'claude')}</div>`;
+    .join('')}${chip('Claude Code settings', 'claude')}${chip('VS Code settings', 'vs code')}</div>`;
   return `<div class="filter"><label for="rule-filter">Filter the rules</label><input id="rule-filter" type="search" autocomplete="off" placeholder="For example: approval, high, APC-CT" data-filter=".rule-row, details.rule"><span class="muted small" id="rule-filter-count" aria-live="polite"></span></div>${chips}<div class="table-wrap"><table class="plain"><thead><tr><th scope="col">Id</th><th scope="col">Control</th><th scope="col">Severity</th><th scope="col">Checks for</th></tr></thead><tbody>${rules
     .map(row)
     .join('')}</tbody></table></div>`;

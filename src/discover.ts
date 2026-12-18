@@ -6,6 +6,7 @@ export const PROJECT_FILES = [
   '.mcp.json',
   '.cursor/mcp.json',
   '.vscode/mcp.json',
+  '.vscode/settings.json',
   '.gemini/settings.json',
   '.kiro/settings/mcp.json',
   '.amazonq/mcp.json',
@@ -36,6 +37,7 @@ export function userFiles(): string[] {
   files.push(
     join(appData, 'Claude', 'claude_desktop_config.json'),
     join(appData, 'Code', 'User', 'mcp.json'),
+    join(appData, 'Code', 'User', 'settings.json'),
     join(appData, 'Code', 'User', 'globalStorage', 'saoudrizwan.claude-dev', 'settings', 'cline_mcp_settings.json'),
   );
   return files.filter((f) => existsSync(f));

@@ -94,6 +94,45 @@ const FIXERS: Record<string, Fixer> = {
     decision: false,
   }),
 
+  'APC-AP-005': () => ({
+    change: 'Turn it off. Approve single commands with "chat.tools.terminal.autoApprove" instead.',
+    before: '"chat.tools.global.autoApprove": true',
+    after: '"chat.tools.global.autoApprove": false',
+    decision: false,
+  }),
+
+  'APC-AZ-008': ({ finding }) => {
+    const key = /^chat\.tools\.terminal\.autoApprove\[("(?:[^"\\]|\\.)*")\]$/.exec(finding.pointer ?? '');
+    if (key) {
+      return {
+        change: 'Remove the entry. Approve only exact commands, for example "git diff": true.',
+        before: `${key[1]}: true`,
+        after: '(removed)',
+        decision: false,
+      };
+    }
+    if (finding.pointer === 'chat.tools.terminal.ignoreDefaultAutoApproveRules') {
+      return {
+        change: 'Turn it off so the built-in rules that block risky commands apply again.',
+        before: '"chat.tools.terminal.ignoreDefaultAutoApproveRules": true',
+        after: '"chat.tools.terminal.ignoreDefaultAutoApproveRules": false',
+        decision: false,
+      };
+    }
+    return undefined;
+  },
+
+  'APC-CT-012': ({ finding }) => {
+    const key = /^chat\.tools\.urls\.autoApprove\[("(?:[^"\\]|\\.)*")\]$/.exec(finding.pointer ?? '');
+    if (!key) return undefined;
+    return {
+      change: 'Remove the catch-all pattern and approve the sites you trust, for example "https://docs.example.com/**".',
+      before: `${key[1]}: true`,
+      after: '(removed)',
+      decision: true,
+    };
+  },
+
   'APC-AZ-006': moveToAsk,
   'APC-AZ-007': moveToAsk,
 

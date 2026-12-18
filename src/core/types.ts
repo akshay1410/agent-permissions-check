@@ -46,6 +46,20 @@ export interface AgentSettings {
   enableAllProjectMcpServers: boolean;
 }
 
+/** The chat and agent approval settings in a VS Code `settings.json`. */
+export interface VsCodeSettings {
+  /** `user` is the file in your user settings folder. `workspace` is `.vscode/settings.json` in a repository. */
+  scope: 'user' | 'workspace';
+  /** `chat.tools.global.autoApprove`: approve every tool call. */
+  globalAutoApprove: boolean;
+  /** `chat.tools.terminal.autoApprove`: command patterns, each `true`, `false`, `null` or an object with `approve`. */
+  terminalAutoApprove: Record<string, unknown>;
+  /** `chat.tools.terminal.ignoreDefaultAutoApproveRules`: drop the built-in rules, including the ones that deny. */
+  ignoreDefaultTerminalRules: boolean;
+  /** `chat.tools.urls.autoApprove`: URL patterns the agent may fetch without asking. */
+  urlAutoApprove: Record<string, unknown>;
+}
+
 export interface ConfigFile {
   path: string;
   client: string;
@@ -53,6 +67,8 @@ export interface ConfigFile {
   warnings: string[];
   /** Set when the file is an agent settings file rather than an MCP server list. */
   agent?: AgentSettings;
+  /** Set when the file is a VS Code `settings.json` that carries chat approval settings. */
+  vscode?: VsCodeSettings;
 }
 
 export interface Hit {
