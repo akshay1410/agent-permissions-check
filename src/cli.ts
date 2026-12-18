@@ -4,6 +4,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
+import { compareLock, makeLock, parseLock } from './core/lock';
 import pkg from '../package.json';
 import { applyConfig, EMPTY_CONFIG, parseApcConfig, type ApcConfig } from './core/config';
 import { meetsThreshold, scan } from './core/engine';
@@ -32,6 +33,10 @@ Usage
   apc redact [-|file]       Print a config with credentials replaced; review before sharing
   apc serve [--port N] [--no-open]
                             Open the web check on this machine (127.0.0.1 only)
+  apc lock [paths] [--user]   Save a hash of every server's launch command and every
+                            permission list to apc.lock.json
+  apc verify [paths] [--user] Exit 1 if any of them changed, was added or was removed
+                            since the lock was written (reads files only, runs nothing)
   apc mcp                   Serve the checks to an AI client (VS Code, Claude, Cursor) over MCP.
                             Read-only, no network, never calls a model. See the Use with AI page.
 
@@ -218,8 +223,63 @@ function loadConfig(explicit: string | undefined, disabled: boolean): ApcConfig 
   }
 }
 
+function runLock(mode: 'lock' | 'verify', args: string[]): void {
+  let parsed;
+  try {
+    parsed = parseArgs({
+      args,
+      allowPositionals: true,
+      options: { user: { type: 'boolean', default: false }, file: { type: 'string', default: 'apc.lock.json' } },
+    });
+  } catch (err) {
+    return fail((err as Error).message);
+  }
+  const cwd = process.cwd();
+  const targets = resolveTargets(parsed.positionals, { user: parsed.values.user, cwd });
+  if (targets.missing.length > 0) fail(`not found: ${targets.missing.join(', ')}`);
+  if (targets.files.length === 0) fail('no config files found. Pass a path, or use --user.');
+  const files: ConfigFile[] = [];
+  for (const abs of targets.files) {
+    const shown = relative(cwd, abs) || abs;
+    const path = shown.startsWith('..') ? abs : shown;
+    try {
+      files.push(parseConfig(path, readFileSync(abs, 'utf8'), { user: abs.startsWith(join(homedir(), '.claude')) }));
+    } catch (err) {
+      fail(`could not read ${shown}: ${(err as Error).message}`);
+    }
+  }
+  const current = makeLock(files);
+  const lockPath = resolve(cwd, parsed.values.file as string);
+  if (mode === 'lock') {
+    writeFileSync(lockPath, `${JSON.stringify(current, null, 2)}\n`);
+    process.stderr.write(`apc: locked ${Object.keys(current.entries).length} entries in ${relative(cwd, lockPath) || lockPath}\n`);
+    return;
+  }
+  let lock;
+  try {
+    lock = parseLock(readFileSync(lockPath, 'utf8'));
+  } catch (err) {
+    return fail(`could not read the lock file ${parsed.values.file}: ${(err as Error).message}. Run "apc lock" first.`);
+  }
+  const diff = compareLock(lock, current);
+  const total = diff.changed.length + diff.added.length + diff.removed.length;
+  if (total === 0) {
+    process.stdout.write(`apc: ${Object.keys(current.entries).length} entries match the lock.\n`);
+    return;
+  }
+  for (const k of diff.changed) process.stdout.write(`changed  ${k}\n`);
+  for (const k of diff.added) process.stdout.write(`added    ${k}\n`);
+  for (const k of diff.removed) process.stdout.write(`removed  ${k}\n`);
+  process.stdout.write('\nReview the change, then run "apc lock" to accept it.\n');
+  process.exitCode = 1;
+}
+
 function main(): void {
   const sub = process.argv[2];
+  if (sub === 'lock' || sub === 'verify') {
+    runLock(sub, process.argv.slice(3));
+    return;
+  }
   if (sub === 'token') {
     runToken(process.argv.slice(3));
     return;

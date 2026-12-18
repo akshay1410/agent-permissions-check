@@ -216,6 +216,11 @@ docker run --rm -v "$PWD:/work:ro" agentgovern . --fail-on high</code></pre>
 <pre data-title="Terminal"><code class="lang-bash">npx agentgovern . --write-baseline .apc-baseline.json
 npx agentgovern . --baseline .apc-baseline.json --fail-on high</code></pre>
 <p>The report says how many findings the baseline hid. A baseline is not a fix. For one finding you have accepted, a reasoned suppression in <a href="#config"><code>.apc.json</code></a> is better, because it carries a reason and can expire.</p>
+<h2 id="lock">Notice when a server or a permission changes</h2>
+<p>A server that was safe when you added it can change later: a new version, a different launch command, a wider allow list. Lock the current state, commit the file, and verify it in CI or before you start work. Only hashes of the launch command, the names of the environment variables and the permission lists are stored. No values, no credentials. Nothing is run.</p>
+<pre data-title="Terminal"><code class="lang-bash">npx agentgovern lock
+npx agentgovern verify</code></pre>
+<p><code>verify</code> lists what changed, was added or was removed, and exits 1 if anything did. Review the change, then run <code>lock</code> again to accept it. A server whose version is not pinned will not show a change here, because its config does not change when the package does; that is what <code>APC-CT-001</code> is for.</p>
 <p>More options are on the <a href="#reference">reference</a>.</p>
 
   </div>
@@ -318,6 +323,7 @@ npx agentgovern . --baseline .apc-baseline.json --fail-on high</code></pre>
   <tbody>
     <tr><th scope="row"><code>--user</code></th><td>Also check the config files in your home folder.</td></tr>
     <tr><th scope="row"><code>--format text|json|markdown|sarif|junit|gitlab</code></th><td>Choose the output. Text is the default. Markdown is a report you can paste into a pull request or ticket. JSON is for scripts. SARIF 2.1.0 is for code scanning tools such as GitHub. JUnit XML is read by Jenkins, Azure Pipelines, CircleCI and CodeBuild. <code>gitlab</code> is the GitLab Code Quality report.</td></tr>
+    <tr><th scope="row"><code>lock</code>, <code>verify</code></th><td>Save hashes of every server launch definition and permission list to <code>apc.lock.json</code>, then exit 1 if any changed. See <a href="#lock">Notice when a server or a permission changes</a>.</td></tr>
     <tr><th scope="row"><code>--write-baseline file</code>, <code>--baseline file</code></th><td>Save the current findings and exit 0, or report only findings that are not in the saved file. See <a href="#baseline">Adopt it on an existing project</a>.</td></tr>
     <tr><th scope="row"><code>--ignore ids</code></th><td>Skip rules by id, for example <code>--ignore APC-CT-001,APC-AZ-003</code>. Can be repeated.</td></tr>
     <tr><th scope="row"><code>--config file</code>, <code>--no-config</code></th><td>Use another settings file than <code>.apc.json</code> in the current folder, or none at all.</td></tr>

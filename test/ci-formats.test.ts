@@ -79,3 +79,26 @@ describe('gitlab code quality', () => {
     expect(new Set(list.map((x) => x.fingerprint)).size).toBe(list.length);
   });
 });
+
+describe('lock', () => {
+  const file = (args: string[]) =>
+    parseConfig('.mcp.json', JSON.stringify({ mcpServers: { a: { command: 'npx', args, env: { TOKEN: 'secret-1' } } } }));
+
+  it('detects a changed launch command, and never stores values', async () => {
+    const { makeLock, compareLock, parseLock } = await import('../src/core/lock');
+    const lock = makeLock([file(['-y', 'pkg@1.0.0'])]);
+    expect(JSON.stringify(lock)).not.toContain('secret-1');
+    const same = compareLock(parseLock(JSON.stringify(lock)), makeLock([file(['-y', 'pkg@1.0.0'])]));
+    expect(same).toEqual({ changed: [], added: [], removed: [] });
+    const moved = compareLock(lock, makeLock([file(['-y', 'pkg@1.0.1'])]));
+    expect(moved.changed).toEqual(['.mcp.json#a']);
+  });
+
+  it('detects widened permissions in a settings file', async () => {
+    const { makeLock, compareLock } = await import('../src/core/lock');
+    const s = (allow: string[]) => parseConfig('.claude/settings.json', JSON.stringify({ permissions: { allow } }));
+    expect(compareLock(makeLock([s(['Bash(git diff *)'])]), makeLock([s(['Bash(git diff *)', 'Bash'])])).changed).toEqual([
+      '.claude/settings.json#permissions',
+    ]);
+  });
+});
