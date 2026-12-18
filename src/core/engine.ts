@@ -4,10 +4,16 @@ import type { ConfigFile, ControlSummary, Finding, ScanResult, Severity } from '
 
 export const SEVERITY_RANK: Record<Severity, number> = { high: 0, medium: 1, low: 2, info: 3 };
 
-export function summariseControls(findings: Finding[]): ControlSummary[] {
+export function summariseControls(findings: Finding[], files: ConfigFile[] = []): ControlSummary[] {
+  // Identity rules look at servers and their credentials. A settings file has none, so a green
+  // "no findings" for identity would claim more than was checked.
+  const noServers = files.length > 0 && files.every((f) => f.servers.length === 0);
   return CONTROLS.map((control) => {
     // A config file cannot show whether actions are recorded, so "evidence" is never assessed here.
     if (control === 'evidence') return { control, status: 'not-assessable', count: 0 };
+    if (control === 'identity' && noServers && !findings.some((f) => f.control === control)) {
+      return { control, status: 'not-assessable', count: 0 };
+    }
     const count = findings.filter((f) => f.control === control).length;
     return { control, status: count > 0 ? 'findings' : 'no-findings', count };
   });
@@ -50,7 +56,7 @@ export function scan(files: ConfigFile[]): ScanResult {
       a.ruleId.localeCompare(b.ruleId),
   );
 
-  const controls = summariseControls(findings);
+  const controls = summariseControls(findings, files);
 
   return { files, findings, controls };
 }

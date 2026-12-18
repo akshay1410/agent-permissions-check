@@ -36,6 +36,20 @@ export const CAREFUL = `{
   }
 }`;
 
+/** A VS Code settings.json with chat approval settings. */
+export const VSCODE = `{
+  "editor.formatOnSave": true,
+  "chat.tools.global.autoApprove": true,
+  "chat.tools.terminal.autoApprove": {
+    "git diff": true,
+    "npm run test": true,
+    "/.*/": true,
+    "sudo": { "approve": true }
+  },
+  "chat.tools.terminal.ignoreDefaultAutoApproveRules": true,
+  "chat.tools.urls.autoApprove": { "https://*": true }
+}`;
+
 /** A Claude Code settings file, to show the permission rules. */
 export const SETTINGS = `{
   "permissions": {

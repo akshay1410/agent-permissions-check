@@ -134,7 +134,7 @@ export function applyConfig(
   return {
     ...result,
     findings: kept,
-    controls: summariseControls(kept),
+    controls: summariseControls(kept, result.files),
     ...(suppressed.length > 0 ? { suppressed } : {}),
     ...(notes.length > 0 ? { notes } : {}),
   };

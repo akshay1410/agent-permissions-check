@@ -191,6 +191,42 @@ function permissionsCard(file: ConfigFile): HTMLElement | null {
   );
 }
 
+/** What a VS Code settings.json lets the chat agent do without asking. */
+function vscodeCard(file: ConfigFile): HTMLElement | null {
+  const v = file.vscode;
+  if (!v) return null;
+  const approved = (rules: Record<string, unknown>, field: string): string[] =>
+    Object.entries(rules)
+      .filter(([, value]) => value === true || (typeof value === 'object' && value !== null && (value as Record<string, unknown>)[field] === true))
+      .map(([key]) => key);
+  const row = (label: string, items: string[]): HTMLElement =>
+    h(
+      'div',
+      { class: 'perm-row' },
+      h('h3', {}, label, h('span', { class: 'count' }, String(items.length))),
+      items.length === 0
+        ? h('p', { class: 'muted small' }, 'None.')
+        : h('ul', { class: 'perm-list' }, ...items.map((i) => h('li', {}, h('code', {}, i)))),
+    );
+  return h(
+    'section',
+    { class: 'card', 'aria-labelledby': 'vscode-title' },
+    h('h2', { id: 'vscode-title' }, 'What this file lets the agent do'),
+    h('p', { class: 'muted' }, `VS Code ${v.scope} settings. Approved terminal commands and addresses skip the prompt.`),
+    h(
+      'p',
+      {},
+      h('strong', {}, 'Every tool call approved '),
+      h('code', {}, v.globalAutoApprove ? 'on' : 'off'),
+      ' ',
+      h('strong', {}, 'Default terminal block rules '),
+      h('code', {}, v.ignoreDefaultTerminalRules ? 'turned off' : 'in place'),
+    ),
+    row('Terminal commands approved without asking', approved(v.terminalAutoApprove, 'approve')),
+    row('Addresses approved without asking', approved(v.urlAutoApprove, 'approveRequest')),
+  );
+}
+
 // ---------------------------------------------------------------- control strip
 
 function controls(result: ScanResult): HTMLElement {
@@ -566,7 +602,11 @@ export function renderResults(container: HTMLElement, ctx: RenderContext): void 
     ...notes,
     ...[shareSafe(ctx)].filter((n): n is HTMLElement => n !== null),
     controls(ctx.result),
-    ...[ctx.file.agent ? permissionsCard(ctx.file) : matrix(ctx.file)].filter((n): n is HTMLElement => n !== null),
+    ...[
+      ctx.file.agent ? permissionsCard(ctx.file) : null,
+      vscodeCard(ctx.file),
+      !ctx.file.agent && (ctx.file.servers.length > 0 || !ctx.file.vscode) ? matrix(ctx.file) : null,
+    ].filter((n): n is HTMLElement => n !== null),
     findings(ctx),
     exportBar(ctx.result, ctx.text),
   );

@@ -102,15 +102,21 @@
 <section class="section ways" id="ways">
   <div class="wrap">
     <div class="section-head">
-      <p class="kicker">Use it where you work</p>
-      <h2>One check, four places to run it.</h2>
-      <p>The same rules run in the browser, in your terminal, inside your AI assistant, and in your pipeline. Pick the one that fits, or use all four.</p>
+      <p class="kicker">Agent governance checks</p>
+      <h2>Govern the agents you already run, wherever you work.</h2>
+      <p>One rule set runs in the browser, your terminal, your AI assistant and your pipeline. It reads what your agents are configured to do, and tells you what to change.</p>
     </div>
     <div class="ways-grid">
       <div class="way-card">{{icon:braces}}<h3>In the browser</h3><p>Paste a config, a settings file or a token and read the result. The page cannot make network requests.</p><code class="way-cmd">agentgovern.org/check</code><a class="more" href="check/">Open the check {{icon:arrow}}</a></div>
       <div class="way-card">{{icon:terminal}}<h3>In your terminal</h3><p>Scan a project or your home folder, print the exact fix, and list the tools each server offers.</p><code class="way-cmd">npx agentgovern .</code><a class="more" href="use/#terminal">Read the CLI guide {{icon:arrow}}</a></div>
       <div class="way-card">{{icon:eye}}<h3>In your AI assistant</h3><p>Ask Copilot Chat, Claude or Cursor to check your setup. Your assistant calls the checks and reads the short answer.</p><code class="way-cmd">npx agentgovern mcp</code><a class="more" href="use/#ai">Add it to your assistant {{icon:arrow}}</a></div>
       <div class="way-card">{{icon:layers}}<h3>In your pipeline</h3><p>Fail a pull request on a high finding. Works with GitHub Actions, GitLab, Jenkins, Azure Pipelines and CircleCI.</p><code class="way-cmd">npx agentgovern . --fail-on high</code><a class="more" href="use/#ci-agents">Set up CI {{icon:arrow}}</a></div>
+    </div>
+    <div class="covers" aria-label="What it checks">
+      <b>What it checks</b>
+      <ul>
+        <li>MCP server configs</li><li>Claude Code permission files</li><li>VS Code chat approvals</li><li>Access tokens</li><li>What a server offers</li><li>Changes over time</li>
+      </ul>
     </div>
   </div>
 </section>

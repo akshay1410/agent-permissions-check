@@ -1123,3 +1123,7 @@ details.rule > summary b { font-family: var(--mono); font-size: 0.85rem; }
 }
 .way-card .more { font-weight: 600; font-size: 0.9rem; display: inline-flex; align-items: center; gap: 6px; margin-top: 4px; }
 .way-card .more .glyph { width: 15px; height: 15px; }
+.covers { margin-top: 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+.covers b { font-size: 0.85rem; color: var(--muted); }
+.covers ul { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 8px; }
+.covers li { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 5px 12px; font-size: 0.85rem; }

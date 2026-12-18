@@ -73,3 +73,16 @@ describe('VS Code settings', () => {
     expect(userFiles().some((p) => /Code[\\/]User[\\/]settings\.json$/.test(p))).toBe(true);
   });
 });
+
+describe('controls for a settings file', () => {
+  it('does not call identity clean when the file has no servers to look at', () => {
+    const r = run('.vscode/settings.json', { 'chat.tools.global.autoApprove': true });
+    expect(r.controls.find((c) => c.control === 'identity')?.status).toBe('not-assessable');
+    expect(r.controls.find((c) => c.control === 'approval')?.status).toBe('findings');
+  });
+
+  it('still reports identity as clean when servers were checked', () => {
+    const r = run('.mcp.json', { mcpServers: { s: { command: 'node', args: ['a.js'] } } });
+    expect(r.controls.find((c) => c.control === 'identity')?.status).toBe('no-findings');
+  });
+});

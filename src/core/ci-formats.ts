@@ -46,7 +46,7 @@ export function applyBaseline(result: ScanResult, baseline: Baseline): ScanResul
   return {
     ...result,
     findings: kept,
-    controls: summariseControls(kept),
+    controls: summariseControls(kept, result.files),
     suppressed: [...(result.suppressed ?? []), ...hidden],
     notes: [...(result.notes ?? []), `${hidden.length} finding${hidden.length === 1 ? ' is' : 's are'} in the baseline and hidden. Only new findings are reported.`],
   };

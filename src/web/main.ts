@@ -2,7 +2,7 @@ import { scan } from '../core/engine';
 import type { LineRange } from '../core/locate';
 import { parseConfig } from '../core/parse';
 import { renderAnnotated, renderMessage, renderResults } from './render';
-import { CAREFUL, RISKY, SETTINGS } from './samples';
+import { CAREFUL, RISKY, SETTINGS, VSCODE } from './samples';
 import { initTokenView, sampleToken } from './token-view';
 import { annotate, type Annotations } from './viewmodel';
 
@@ -118,6 +118,7 @@ for (const id of ['sample', 'sample-empty']) {
   document.getElementById(id)?.addEventListener('click', () => loadText(SAMPLE));
 }
 document.getElementById('sample-settings')?.addEventListener('click', () => loadText(SETTINGS));
+document.getElementById('sample-vscode')?.addEventListener('click', () => loadText(VSCODE));
 $('clear').addEventListener('click', () => {
   input.value = '';
   selectTab('edit');
@@ -209,6 +210,9 @@ function applyHash(): void {
   } else if (hash === '#settings') {
     selectMode('config');
     loadText(SETTINGS);
+  } else if (hash === '#vscode') {
+    selectMode('config');
+    loadText(VSCODE);
   } else if (hash === '#risky' || hash === '#careful') {
     selectMode('config');
     loadText(hash === '#risky' ? RISKY : CAREFUL);
