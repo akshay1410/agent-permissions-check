@@ -146,6 +146,7 @@
       <ul class="points">
         <li>{{icon:terminal}}<span><strong>Exit codes for CI</strong>Use <code>--fail-on high</code> to block risky changes.</span></li>
         <li>{{icon:code}}<span><strong>Text, JSON or Markdown</strong>Paste a report into a pull request or a ticket.</span></li>
+        <li>{{icon:check}}<span><strong>The exact change, not just the problem</strong><code>apc fix</code> prints before and after lines. It never edits a file.</span></li>
         <li>{{icon:key}}<span><strong>Tokens stay private</strong>Piped in, read locally, never printed.</span></li>
       </ul>
       <p class="mt"><a class="btn" href="use/#reference">Read the CLI guide {{icon:arrow}}</a></p>
@@ -166,6 +167,12 @@
     <span class="hi">HIGH</span>    Access to a whole home folder     <span class="c">APC-AZ-001</span>
     <span class="hi">HIGH</span>    Credential written in the config  <span class="c">APC-ID-001</span>
     <span class="md">MEDIUM</span>  Server code is not pinned         <span class="c">APC-CT-001</span>
+
+<span class="p">$</span> npx agentgovern fix examples/risky
+  <span class="c">Keep only the tools that look read-only.</span>
+  <span class="hi">- ["read_file","write_file"]</span>
+  <span class="lo">+ ["read_file"]</span>
+  <span class="c">Prints the change. Never edits a file.</span>
 
 <span class="p">$</span> pbpaste | npx agentgovern token -
   <span class="c">Reads claims only. No signature check. Not printed.</span>

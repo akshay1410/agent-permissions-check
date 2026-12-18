@@ -188,6 +188,7 @@
       <ul class="points">
         <li><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M3.5 5h17v14h-17z"/><path d="M7 10l3 2.5L7 15"/><path d="M12.5 15h4.5"/></svg><span><strong>Exit codes for CI</strong>Use <code>--fail-on high</code> to block risky changes.</span></li>
         <li><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M8 7l-5 5 5 5"/><path d="M16 7l5 5-5 5"/><path d="M13.5 5l-3 14"/></svg><span><strong>Text, JSON or Markdown</strong>Paste a report into a pull request or a ticket.</span></li>
+        <li><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span><strong>The exact change, not just the problem</strong><code>apc fix</code> prints before and after lines. It never edits a file.</span></li>
         <li><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M8 18.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/><path d="M10.5 13l8-8"/><path d="M15.5 8l2.5 2.5"/><path d="M18 5.5l1.8 1.8"/></svg><span><strong>Tokens stay private</strong>Piped in, read locally, never printed.</span></li>
       </ul>
       <p class="mt"><a class="btn" href="use/#reference">Read the CLI guide <svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M4 12h15"/><path d="M13.5 6.5L19 12l-5.5 5.5"/></svg></a></p>
@@ -208,6 +209,12 @@
     <span class="hi">HIGH</span>    Access to a whole home folder     <span class="c">APC-AZ-001</span>
     <span class="hi">HIGH</span>    Credential written in the config  <span class="c">APC-ID-001</span>
     <span class="md">MEDIUM</span>  Server code is not pinned         <span class="c">APC-CT-001</span>
+
+<span class="p">$</span> npx agentgovern fix examples/risky
+  <span class="c">Keep only the tools that look read-only.</span>
+  <span class="hi">- ["read_file","write_file"]</span>
+  <span class="lo">+ ["read_file"]</span>
+  <span class="c">Prints the change. Never edits a file.</span>
 
 <span class="p">$</span> pbpaste | npx agentgovern token -
   <span class="c">Reads claims only. No signature check. Not printed.</span>
