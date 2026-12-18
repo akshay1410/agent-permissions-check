@@ -44,13 +44,13 @@ apc rules | explain <id> | init [--ci] | redact [file] | token <file|->
 GitHub Action (runs the npm package on the runner, nothing is sent anywhere):
 
 ```yaml
-- uses: akshay1410/agent-permissions-check@v0.2.0
+- uses: akshay1410/agent-permissions-check@v0.3.0
   with:
     fail-on: high
     upload-sarif: true
 ```
 
-The `version` input picks which npm release runs (default `0.2.0`).
+The `version` input picks which npm release runs (default `0.3.0`).
 
 Check an access token (who it is for, who is acting, audience, scopes, lifetime). It reads claims only: no signature check, no network, and the token is never printed. Pipe it in so it stays out of shell history:
 
