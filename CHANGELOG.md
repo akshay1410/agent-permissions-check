@@ -1,0 +1,56 @@
+# Changelog
+
+All notable changes. The project is pre-1.0, so rules and output may change between 0.x releases. Dates are all 2026-12-18 up to 0.9.1, because the first nine versions were published on the first day.
+
+## 0.9.2
+
+- Added a comparison with Snyk Agent Scan and Cisco MCP Scanner (README and the Learn page).
+- More npm keywords and a plainer README opening, so the tool is easier to find.
+- Added this changelog.
+
+## 0.9.1
+
+- Privacy wording now says nothing leaves the device unless you opt in (`probe`, `packages`, `--judge`).
+- The evidence control is no longer described as tested.
+- Home page: a concrete threat line, the `npx` command, a files-and-packages band, and a section on limits.
+
+## 0.9.0
+
+- Instruction and skill file rules measured against a labelled corpus (`npm run corpus`); 39 rules in total.
+- `review_instructions` MCP tool.
+- `apc packages`: opt-in lookups of published packages against OSV and the registry.
+- Optional `--judge` model review of instruction files.
+
+## 0.8.0
+
+- Versioned JSON output with a published schema.
+- Pre-commit hook.
+- Release workflow with npm provenance (needs a trusted publisher or `NPM_TOKEN` to run).
+
+## 0.7.0
+
+- Scans skill files and instruction files (`AGENTS.md`, `SKILL.md`, rules files).
+- Claude Code hooks, Codex, OpenCode, Zed and Amp configs; line-level findings.
+
+## 0.6.x
+
+- `apc probe`: opt-in tool listing and token size, confirmed per server.
+- VS Code chat approval settings (APC-AP-005, APC-AZ-008, APC-CT-012).
+- `apc fix`: prints the exact change for each finding and never edits a file.
+
+## 0.5.0
+
+- Claude Code permission files: allow rules, permission mode, project MCP approval.
+- `apc lock` and `apc verify`.
+- Baseline file, JUnit and GitLab Code Quality output.
+
+## 0.4.0
+
+- Renamed to AgentGovern (the old package `agent-permissions-check` is deprecated).
+- `apc mcp`: serve the checks to AI clients over MCP, read-only.
+
+## 0.3.0 and earlier
+
+- `apc serve`: the web check from the npm package.
+- More rules, OWASP MCP mapping, SARIF output, GitHub Action, `.apc.json`, `apc redact`.
+- Token check, CLI, rules and browser report.

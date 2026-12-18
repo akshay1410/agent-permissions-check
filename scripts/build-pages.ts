@@ -87,6 +87,7 @@ const NAV: NavItem[] = [
       { label: 'The five controls', href: 'learn/#controls' },
       { label: 'Checking a token', href: 'learn/#token' },
       { label: 'What a clean result means', href: 'learn/#what-a-clean-result-means' },
+      { label: 'Compared with others', href: 'learn/#compare' },
       { label: 'Examples', href: 'learn/#examples' },
       { label: 'Privacy', href: 'learn/#privacy' },
     ],

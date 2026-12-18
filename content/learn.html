@@ -130,6 +130,19 @@
   </div>
 </div>
 
+<h2 id="compare">How it compares with other scanners</h2>
+<p>Other free tools also check MCP setups. They look at a different layer, so they work well together. The summary below comes from each project's own documentation and may change.</p>
+<table class="plain">
+  <thead><tr><th></th><th>AgentGovern</th><th>Snyk Agent Scan</th><th>Cisco MCP Scanner</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">Main focus</th><td>How the agent is set up: approvals, scopes, access, secrets, instruction files</td><td>What servers and skills say and do: tool descriptions, prompt injection, toxic flows</td><td>Server content and code: tool descriptions, source behaviour, packages</td></tr>
+    <tr><th scope="row">Account or key</th><td>None</td><td>A Snyk token</td><td>Optional keys for its model and cloud engines</td></tr>
+    <tr><th scope="row">Where analysis runs</th><td>On your machine</td><td>Content is sent to Snyk for analysis</td><td>Local rules, plus optional model and cloud analysis</td></tr>
+    <tr><th scope="row">Installed with</th><td>npm (<code>npx agentgovern</code>)</td><td>Python (<code>uvx</code>)</td><td>Python (<code>uv</code>)</td></tr>
+  </tbody>
+</table>
+<p>Use AgentGovern when you want a free, offline check of how your agents are configured, in the terminal, pre-commit or CI. Add a scanner that analyses server content when you also install servers you did not write. They are larger, older projects with stronger detection of hostile server content. This tool does not try to match that, and its own measured accuracy is on the <a href="https://github.com/akshay1410/agent-permissions-check#how-accurate-is-it">README</a>.</p>
+
 <h2 id="identity-signals">Is a config file the only way to check agent identity?</h2>
 <p>No, and for identity it is the weakest signal. A config file shows <em>how an agent is set up to authenticate</em>. It cannot show <em>who is actually acting</em> when a call is made. That needs evidence from the running system. These are the sources, and what each one can answer:</p>
 <table class="plain">

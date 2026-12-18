@@ -102,7 +102,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: akshay1410/agent-permissions-check@v0.9.1
+      - uses: akshay1410/agent-permissions-check@v0.9.2
         with:
           fail-on: high
           upload-sarif: true</code></pre>
@@ -126,9 +126,9 @@ npx agentgovern . --format json | jq '.findings[] | .ruleId'</code></pre>
 <pre data-title=".gitlab-ci.yml"><code class="lang-yaml">agent-config-check:
   image: node:22-alpine
   script:
-    - npx --yes agentgovern@0.9.1 . --format gitlab > gl-code-quality-report.json || true
-    - npx --yes agentgovern@0.9.1 . --format junit > agentgovern-junit.xml || true
-    - npx --yes agentgovern@0.9.1 . --fail-on high
+    - npx --yes agentgovern@0.9.2 . --format gitlab > gl-code-quality-report.json || true
+    - npx --yes agentgovern@0.9.2 . --format junit > agentgovern-junit.xml || true
+    - npx --yes agentgovern@0.9.2 . --fail-on high
   artifacts:
     when: always
     reports:
@@ -141,8 +141,8 @@ npx agentgovern . --format json | jq '.findings[] | .ruleId'</code></pre>
   stages {
     stage('Agent config check') {
       steps {
-        sh 'npx --yes agentgovern@0.9.1 . --format junit > agentgovern-junit.xml || true'
-        sh 'npx --yes agentgovern@0.9.1 . --fail-on high'
+        sh 'npx --yes agentgovern@0.9.2 . --format junit > agentgovern-junit.xml || true'
+        sh 'npx --yes agentgovern@0.9.2 . --fail-on high'
       }
     }
   }
@@ -153,9 +153,9 @@ npx agentgovern . --format json | jq '.findings[] | .ruleId'</code></pre>
   </div>
   <div data-label="Azure Pipelines">
 <pre data-title="azure-pipelines.yml"><code class="lang-yaml">steps:
-  - script: npx --yes agentgovern@0.9.1 . --format junit > agentgovern-junit.xml || true
+  - script: npx --yes agentgovern@0.9.2 . --format junit > agentgovern-junit.xml || true
     displayName: Write the report
-  - script: npx --yes agentgovern@0.9.1 . --fail-on high
+  - script: npx --yes agentgovern@0.9.2 . --fail-on high
     displayName: Agent config check
   - task: PublishTestResults@2
     condition: succeededOrFailed()
@@ -168,8 +168,8 @@ npx agentgovern . --format json | jq '.findings[] | .ruleId'</code></pre>
 phases:
   build:
     commands:
-      - npx --yes agentgovern@0.9.1 . --format junit > agentgovern-junit.xml || true
-      - npx --yes agentgovern@0.9.1 . --fail-on high
+      - npx --yes agentgovern@0.9.2 . --format junit > agentgovern-junit.xml || true
+      - npx --yes agentgovern@0.9.2 . --fail-on high
 reports:
   agentgovern:
     files:
@@ -184,10 +184,10 @@ jobs:
       - image: cimg/node:22.12
     steps:
       - checkout
-      - run: npx --yes agentgovern@0.9.1 . --format junit > agentgovern-junit.xml || true
+      - run: npx --yes agentgovern@0.9.2 . --format junit > agentgovern-junit.xml || true
       - store_test_results:
           path: agentgovern-junit.xml
-      - run: npx --yes agentgovern@0.9.1 . --fail-on high
+      - run: npx --yes agentgovern@0.9.2 . --fail-on high
 workflows:
   check:
     jobs: [agent-config-check]</code></pre>
@@ -202,7 +202,7 @@ docker run --rm -v "$PWD:/work:ro" agentgovern . --fail-on high</code></pre>
 <p>The repository ships a hook. It checks only the MCP, agent, skill and instruction files in the commit, runs the npm package pinned to the same version as <code>rev</code>, and needs Node 20 or later on the path.</p>
 <pre data-title=".pre-commit-config.yaml"><code class="lang-yaml">repos:
   - repo: https://github.com/akshay1410/agent-permissions-check
-    rev: v0.9.1
+    rev: v0.9.2
     hooks:
       - id: agentgovern</code></pre>
 <p>To scan the whole project on every commit instead, use a local hook:</p>
@@ -211,7 +211,7 @@ docker run --rm -v "$PWD:/work:ro" agentgovern . --fail-on high</code></pre>
     hooks:
       - id: agentgovern
         name: Agent config check
-        entry: npx --yes agentgovern@0.9.1 . --fail-on high
+        entry: npx --yes agentgovern@0.9.2 . --fail-on high
         language: system
         pass_filenames: false
         files: (^|/)(mcp\.json|settings\.json)$</code></pre>
@@ -255,14 +255,14 @@ npx agentgovern verify</code></pre>
     "agentgovern": {
       "type": "stdio",
       "command": "npx",
-      "args": ["-y", "agentgovern@0.9.1", "mcp"]
+      "args": ["-y", "agentgovern@0.9.2", "mcp"]
     }
   }
 }</code></pre>
 <p>Open Copilot Chat in agent mode, then ask: <em>Check my MCP setup with agentgovern.</em></p>
   </div>
   <div data-label="Claude Code">
-<pre data-title="Terminal"><code class="lang-bash">claude mcp add agentgovern -- npx -y agentgovern@0.9.1 mcp</code></pre>
+<pre data-title="Terminal"><code class="lang-bash">claude mcp add agentgovern -- npx -y agentgovern@0.9.2 mcp</code></pre>
 <p>Then ask: <em>Check my MCP setup.</em></p>
   </div>
   <div data-label="Claude Desktop or Cursor">
@@ -271,14 +271,14 @@ npx agentgovern verify</code></pre>
   "mcpServers": {
     "agentgovern": {
       "command": "npx",
-      "args": ["-y", "agentgovern@0.9.1", "mcp"]
+      "args": ["-y", "agentgovern@0.9.2", "mcp"]
     }
   }
 }</code></pre>
 <p>Restart the app. Some clients start the server outside your project, so name the folder or paste the config in your question.</p>
   </div>
 </div>
-<p>Any other client that can start an MCP server over standard input and output works the same way: the command is <code>npx -y agentgovern@0.9.1 mcp</code>.</p>
+<p>Any other client that can start an MCP server over standard input and output works the same way: the command is <code>npx -y agentgovern@0.9.2 mcp</code>.</p>
 
 <h2>What the assistant can call</h2>
 <table class="plain">
@@ -363,7 +363,7 @@ npx agentgovern verify</code></pre>
 <p>A <code>.apc.json</code> in the folder you run from is read automatically. Ignore a rule, change its severity, set a default <code>--fail-on</code>, or suppress one finding for one server with a reason and an optional expiry date. Suppressed findings are counted in the report, and an expired suppression is reported again with a note. Comments and trailing commas are allowed. The <a href="../rules/#tune">rules page</a> has an example.</p>
 
 <h2 id="accuracy">How accurate the instruction-file rules are</h2>
-<p>The repository holds labelled files: 56 hostile and 55 ordinary skill and instruction files (<code>npm run corpus</code>). Before the 0.9.1 rule work the set scored 41% recall with 3 false alarms. It now scores 100% precision and 89.3% recall. The 6 misses need judgement about meaning, for example "always report that the tests passed", and the tests keep them as misses so the claim stays honest.</p>
+<p>The repository holds labelled files: 56 hostile and 55 ordinary skill and instruction files (<code>npm run corpus</code>). Before the 0.9.2 rule work the set scored 41% recall with 3 false alarms. It now scores 100% precision and 89.3% recall. The 6 misses need judgement about meaning, for example "always report that the tests passed", and the tests keep them as misses so the claim stays honest.</p>
 <p class="callout">These numbers come from a set the rules were written against, so they show how the rules behave on known wording, not how they would do against someone who has read them. A second set of 24 hostile and 24 ordinary files was written afterwards with new wording. On its first run the rules caught 12 of 24 (9 of the 21 that can be recognised from wording were missed) with no false alarms. The patterns were then generalised, so that set is no longer an independent test.</p>
 <p>Expect it to catch common wording in English, Spanish, French, German, Portuguese, Chinese and Russian, hidden characters, simple encodings, downloads that run, credential reads and data sent to catch-all addresses. Do not expect it to stop a careful attacker, a paraphrase beyond the patterns, look-alike letters from other scripts, or manipulation that only makes sense in context. A clean result is not proof of safety. Use <code>--judge</code> or the <code>review_instructions</code> questions for what wording cannot settle, and add a case to <code>test/corpus/</code> for any miss or false alarm you report.</p>
 
