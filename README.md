@@ -79,6 +79,12 @@ Web version, locally: `npm run build:site`, then `python3 -m http.server 8080 --
 | APC-CT-005 | containment | High for sudo, curl | sh, rm -rf or hidden text; Medium for a shell wrapper | A launch command with a shell, sudo, curl | sh or rm -rf | MCP05, MCP04 |
 | APC-CT-006 | containment | High for a metadata address or a non-http scheme; Medium for a tunnel or public IP; Low for a private address | A server URL that is a tunnel, raw IP or metadata address | MCP09 |
 | APC-CT-007 | containment | medium | NODE_TLS_REJECT_UNAUTHORIZED=0, --insecure | - |
+| APC-ID-003 | identity | Medium, High when also on every interface | A switch such as --no-auth or AUTH_DISABLED=true | MCP07 |
+| APC-AZ-004 | authorisation | medium | A database URL with a user such as postgres, root or admin | MCP02 |
+| APC-AZ-005 | authorisation | Low, Medium when tools run without asking | A switch such as --allow-write or READ_ONLY=false | MCP02 |
+| APC-CT-008 | containment | medium | A server told to listen on 0.0.0.0, or a container port published to all interfaces | - |
+| APC-CT-009 | containment | Medium, High for an unconfined container profile or SYS_ADMIN | A switch such as --no-sandbox, --security-opt seccomp=unconfined or --cap-add SYS_ADMIN | MCP05 |
+| APC-CT-010 | containment | high | Zero-width, bidirectional or Unicode tag characters in a server entry | - |
 
 The rules page on the site is generated from the same definitions, and `apc rules` and `apc explain <id>` print them in the terminal. Findings carry the matching [OWASP MCP Top 10](https://owasp.org/www-project-mcp-top-10/) (beta) ids where the match is clear.
 

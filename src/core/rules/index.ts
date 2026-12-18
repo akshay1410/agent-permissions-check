@@ -2,13 +2,16 @@ import { authorisationRules } from './authorisation';
 import { approvalRules } from './approval';
 import { containmentRules } from './containment';
 import { launchRules } from './launch';
+import { exposureRules } from './exposure';
 import { identityRules } from './identity';
-import type { Rule } from '../types';
+import { CONTROLS, type Rule } from '../types';
 
+/** Listed by control, then by id, so the rule list and the rules page read in order. */
 export const rules: Rule[] = [
   ...identityRules,
   ...authorisationRules,
   ...approvalRules,
   ...containmentRules,
   ...launchRules,
-];
+  ...exposureRules,
+].sort((a, b) => CONTROLS.indexOf(a.control) - CONTROLS.indexOf(b.control) || a.id.localeCompare(b.id));
