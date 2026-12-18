@@ -61,6 +61,16 @@ apc token token.txt --format json --fail-on high
 
 Web version, locally: `npx agent-permissions-check serve` opens it at `http://localhost:8080/check/` (loopback only; `--port` and `--no-open` are available). From a source clone, `npm run build:site` and open `site/check/index.html`. The site has a light and a dark theme (toggle in the header, or `?theme=dark`). It makes no network requests; the page policy blocks them. It shows a severity bar, the five controls as a strip with a status each, a table of what every server can reach, findings grouped by control with copyable fixes, and an annotated copy of your config with the flagged servers marked. Findings can be filtered by severity and copied as a checklist. Reports can be downloaded as Markdown, JSON or SARIF, and a config that contains credentials can be copied with the secrets removed.
 
+## Use it with an AI assistant, or without one
+
+The command line, the CI action and the web page use no model. `apc mcp` serves the same checks to an MCP client (VS Code Copilot, Claude, Cursor) so you can ask in chat. The tool never calls a model, holds no key and makes no network request; it is read-only and reads files only inside the folder it starts in or at a known client config path. Answers are short by default (about 300 tokens for a two-server config), capped at 25 findings, and a clean result is never called safe.
+
+```json
+{ "servers": { "agent-permissions-check": { "type": "stdio", "command": "npx", "args": ["-y", "agent-permissions-check@0.4.0", "mcp"] } } }
+```
+
+That is `.vscode/mcp.json`; use `mcpServers` for Claude Desktop and Cursor, or `claude mcp add agent-permissions-check -- npx -y agent-permissions-check@0.4.0 mcp` for Claude Code. Tools: `check_config`, `explain_rule`, `redact_config`. There is no token tool, because pasting a token into a chat sends it to the model provider. More on the [Use with AI](https://agentgovern.org/use-with-ai/) page.
+
 ## Rules
 
 | Id | Control | Severity | What it looks for | OWASP MCP |

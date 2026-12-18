@@ -13,7 +13,8 @@ import { redactConfig } from './core/redact';
 import { formatSarif } from './core/sarif';
 import { formatTokenJson, formatTokenText, inspectToken, tokenMeetsThreshold } from './core/token';
 import type { ConfigFile, Severity } from './core/types';
-import { resolveTargets } from './discover';
+import { resolveTargets, userFiles } from './discover';
+import { runMcp } from './mcp';
 import { createLocalServer, listenLocal } from './serve';
 
 const HELP = `apc ${pkg.version}
@@ -29,6 +30,8 @@ Usage
   apc redact [-|file]       Print a config with credentials replaced, safe to share
   apc serve [--port N] [--no-open]
                             Open the web check on this machine (127.0.0.1 only)
+  apc mcp                   Serve the checks to an AI client (VS Code, Claude, Cursor) over MCP.
+                            Read-only, no network, never calls a model. See the Use with AI page.
 
   With no path, checks the current directory for .mcp.json, .cursor/mcp.json,
   .vscode/mcp.json, .gemini/settings.json, .kiro/settings/mcp.json,
@@ -217,6 +220,13 @@ function main(): void {
   }
   if (sub === 'serve') {
     void runServe(process.argv.slice(3));
+    return;
+  }
+  if (sub === 'mcp') {
+    if (process.stdin.isTTY) {
+      process.stderr.write('apc mcp speaks MCP over standard input and output. Add it to an AI client instead of running it by hand: npx agent-permissions-check mcp\n');
+    }
+    void runMcp(process.stdin, process.stdout, { cwd: process.cwd(), userFiles });
     return;
   }
   if (sub === 'rules') {

@@ -66,6 +66,7 @@ const NAV: NavItem[] = [
   { label: 'How it works', href: 'how-it-works/', page: 'how-it-works' },
   { label: 'Examples', href: 'examples/', page: 'examples' },
   { label: 'Run locally', href: 'run-locally/', page: 'run-locally' },
+  { label: 'Use with AI', href: 'use-with-ai/', page: 'use-with-ai' },
   { label: 'CLI', href: 'cli/', page: 'cli' },
   { label: 'Rules', href: 'rules/', page: 'rules' },
 ];
@@ -207,7 +208,7 @@ function footer(base: string): string {
         <a class="brand" href="${base || './'}"><span class="brand-mark">${glyphSvg('shield')}</span><span class="brand-name">Agent permissions check</span></a>
         <p class="about">An open-source check for AI agent identity and permissions. It runs on your machine and sends nothing anywhere.</p>
       </div>
-      <div><h4>Use it</h4><ul>${link('Check a config', `${base}check/`)}${link('Check a token', `${base}check/#token`)}${link('Run it locally', `${base}run-locally/`)}${link('Command line', `${base}cli/`)}${link('Examples', `${base}examples/`)}</ul></div>
+      <div><h4>Use it</h4><ul>${link('Check a config', `${base}check/`)}${link('Check a token', `${base}check/#token`)}${link('Run it locally', `${base}run-locally/`)}${link('Use with AI', `${base}use-with-ai/`)}${link('Command line', `${base}cli/`)}${link('Examples', `${base}examples/`)}</ul></div>
       <div><h4>Learn</h4><ul>${link('How it works', `${base}how-it-works/`)}${link('Rules', `${base}rules/`)}${link('Roadmap', `${base}roadmap/`)}${link('Help', `${base}troubleshooting/`)}</ul></div>
       <div><h4>Project</h4><ul>${link('Source and issues', REPO, true)}${link('Report a problem', `${REPO}/issues/new/choose`, true)}${link('The articles', ARTICLES, true)}${link('Author site', AUTHOR_SITE, true)}${link('Five-control framework', FRAMEWORK, true)}${link('Licence: Apache-2.0', `${REPO}/blob/main/LICENSE`, true)}</ul></div>
     </div>
