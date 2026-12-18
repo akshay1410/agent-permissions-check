@@ -328,7 +328,7 @@ export const confinementOffRule: Rule = {
 // ---------------------------------------------------------------- hidden or direction-changing characters
 
 // Zero-width and joiner marks are left out on purpose: they are part of ordinary emoji and some scripts.
-const HIDDEN =
+export const HIDDEN =
   /[\u200B\u200E\u200F\u202A-\u202E\u2060-\u2064\u2066-\u2069\uFEFF\u00AD]|[\u{E0000}-\u{E007F}]/u;
 const HIDDEN_ALL = new RegExp(HIDDEN.source, 'gu');
 

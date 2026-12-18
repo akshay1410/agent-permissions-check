@@ -4,7 +4,7 @@
 
 It reads config files that can contain credentials. Design rules:
 
-- No network calls from the CLI or the web page. The page sets `connect-src 'none'`.
+- No network calls from the web page, which sets `connect-src 'none'`. The CLI makes none either, except `apc probe`: it is opt-in, asks before each server, starts a command or contacts an address only as written in your config, passes no shell secrets to it, only asks for the tool list and never calls a tool or a model. `apc mcp` does not include it.
 - Findings name the location of a credential (for example `env GITHUB_TOKEN`), never its value. Tests check that values do not appear in text or JSON output.
 - The web page builds its output with text nodes, not HTML, so a hostile config cannot inject markup.
 

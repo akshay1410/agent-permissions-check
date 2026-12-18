@@ -406,6 +406,7 @@ LOW    APC-TK-006  User token with a client, but no actor recorded
   <tbody>
     <tr><th scope="row"><code>apc rules</code></th><td>List every rule with its control, severity and OWASP MCP Top 10 id.</td></tr>
     <tr><th scope="row"><code>apc fix</code></th><td>The exact change for each finding, as <code>-</code> and <code>+</code> lines. It never edits a file, and says when a change needs your decision, such as which version to pin.</td></tr>
+    <tr><th scope="row"><code>apc probe</code></th><td>Opt in: lists the tools each server offers, and how many tokens their definitions add to the model's context. It shows the command or address and asks before each server (or use <code>--yes</code>). It starts the command as you, with no secrets from your shell, asks only for the tool list, and never calls a tool or a model. It also flags auto-approved tools that look like they change things, and hidden characters in tool definitions.</td></tr>
     <tr><th scope="row"><code>apc explain APC-AZ-001</code></th><td>Why one rule exists, how to fix it, and the lines to add to <code>.apc.json</code> to silence it.</td></tr>
     <tr><th scope="row"><code>apc init</code></th><td>Write a starter <code>.apc.json</code>. With <code>--ci</code> it also writes a GitHub workflow. Never overwrites a file.</td></tr>
     <tr><th scope="row"><code>apc redact file</code></th><td>Print a config with credentials replaced by a marker, so you can share it. Use <code>-</code> to read from standard input. Comments are not kept.</td></tr>

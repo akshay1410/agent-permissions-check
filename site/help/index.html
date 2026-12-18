@@ -121,7 +121,7 @@
 
 <details class="qa">
   <summary>Does it upload my config?</summary>
-  <p>No. The web page blocks network requests and the command line tool has no network code. You can check the source.</p>
+  <p>No. The web page blocks network requests, and the command line makes none unless you run <code>apc probe</code>. That command is opt-in: it asks before it starts or contacts each server in your config, and it never sends your config anywhere. You can check the source.</p>
 </details>
 
 <details class="qa">

@@ -20,10 +20,13 @@ import type { ConfigFile, Severity } from './core/types';
 import { resolveTargets, userFiles } from './discover';
 import { runMcp } from './mcp';
 import { createLocalServer, listenLocal } from './serve';
+import { cannotProbe, describeAction, formatProbe, probeServer, type ProbeResult } from './probe';
+import { createInterface } from 'node:readline/promises';
 
 const HELP = `AgentGovern ${pkg.version} (short command: apc)
 Check MCP and agent config files against five governance controls.
-Everything runs on your machine. Nothing is sent anywhere.
+Everything runs on your machine. Nothing is sent anywhere, except by apc probe,
+which you must ask for and which asks before it contacts each server.
 
 Usage
   apc [paths...] [options]
@@ -37,6 +40,9 @@ Usage
   apc fix [paths] [--user] [--format text|json]
                             Print the exact change for each finding, as before and after lines.
                             Never edits a file.
+  apc probe [paths] [--user] [--server name] [--yes] [--timeout seconds] [--format text|json]
+                            Opt in: start or contact each MCP server (after you confirm it) and
+                            list its tools and their size in tokens. Never calls a tool or a model.
   apc lock [paths] [--user]   Save a hash of every server's launch command and every
                             permission list to apc.lock.json
   apc verify [paths] [--user] Exit 1 if any of them changed, was added or was removed
@@ -315,8 +321,79 @@ function runFix(args: string[]): void {
   process.stdout.write(`${parsed.values.format === 'json' ? formatFixesJson(fixes) : formatFixes(fixes, useColor(parsed.values['no-color']))}\n`);
 }
 
+async function runProbe(args: string[]): Promise<void> {
+  let parsed;
+  try {
+    parsed = parseArgs({
+      args,
+      allowPositionals: true,
+      options: {
+        user: { type: 'boolean', default: false },
+        yes: { type: 'boolean', default: false },
+        server: { type: 'string', multiple: true },
+        timeout: { type: 'string', default: '20' },
+        format: { type: 'string', default: 'text' },
+      },
+    });
+  } catch (err) {
+    return fail((err as Error).message);
+  }
+  if (parsed.values.format !== 'text' && parsed.values.format !== 'json') return fail('--format must be "text" or "json".');
+  const seconds = Number(parsed.values.timeout);
+  if (!Number.isFinite(seconds) || seconds < 1 || seconds > 300) return fail('--timeout must be between 1 and 300 seconds.');
+  const interactive = Boolean(process.stdin.isTTY && process.stderr.isTTY);
+  if (!parsed.values.yes && !interactive) return fail('probe starts servers, so it asks first. Run it in a terminal, or pass --yes to approve every server.');
+  const cwd = process.cwd();
+  const targets = resolveTargets(parsed.positionals, { user: parsed.values.user, cwd });
+  if (targets.missing.length > 0) fail(`not found: ${targets.missing.join(', ')}`);
+  if (targets.files.length === 0) fail('no config files found. Pass a path, or use --user.');
+  const only = parsed.values.server ?? [];
+  const results: ProbeResult[] = [];
+  const skipped: { file: string; server: string; reason: string }[] = [];
+  const rl = parsed.values.yes ? undefined : createInterface({ input: process.stdin, output: process.stderr });
+  try {
+    for (const abs of targets.files) {
+      const shown = relative(cwd, abs) || abs;
+      const path = shown.startsWith('..') ? abs : shown;
+      let file: ConfigFile;
+      try {
+        file = parseConfig(path, readFileSync(abs, 'utf8'), { user: abs.startsWith(join(homedir(), '.claude')) });
+      } catch (err) {
+        fail(`could not read ${shown}: ${(err as Error).message}`);
+      }
+      for (const server of file.servers) {
+        if (only.length > 0 && !only.includes(server.name)) continue;
+        const reason = cannotProbe(server);
+        if (reason) {
+          skipped.push({ file: path, server: server.name, reason });
+          continue;
+        }
+        if (rl) {
+          const answer = (await rl.question(`${path}: ${server.name}\n  This will ${describeAction(server)}.\n  Run it? [y/N] `)).trim().toLowerCase();
+          if (answer !== 'y' && answer !== 'yes') {
+            skipped.push({ file: path, server: server.name, reason: 'not approved' });
+            continue;
+          }
+        }
+        results.push(await probeServer(path, server, { cwd, timeoutMs: seconds * 1000, version: pkg.version }));
+      }
+    }
+  } finally {
+    rl?.close();
+  }
+  if (parsed.values.format === 'json') {
+    process.stdout.write(`${JSON.stringify({ results, skipped }, null, 2)}\n`);
+    return;
+  }
+  process.stdout.write(`${results.length + skipped.length === 0 ? 'No servers to probe.' : formatProbe(results, skipped)}\n`);
+}
+
 function main(): void {
   const sub = process.argv[2];
+  if (sub === 'probe') {
+    void runProbe(process.argv.slice(3)).catch((err: Error) => fail(err.message));
+    return;
+  }
   if (sub === 'fix') {
     runFix(process.argv.slice(3));
     return;
