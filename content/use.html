@@ -118,7 +118,105 @@ npx agentgovern . --format markdown
 
 # machine-readable, for scripts
 npx agentgovern . --format json | jq '.findings[] | .ruleId'</code></pre>
-<p>More options and a CI job are on the <a href="#reference">reference</a>.</p>
+
+<h2 id="ci-other">GitLab, Jenkins, Azure Pipelines, CodeBuild, CircleCI</h2>
+<p>Each of these reads JUnit XML. GitLab also reads its own Code Quality format, which shows findings in the merge request. In every case the job runs the npm package, writes a report, publishes it even when the check fails, and then fails the build.</p>
+<div class="tabgroup">
+  <div data-label="GitLab">
+<pre data-title=".gitlab-ci.yml"><code class="lang-yaml">agent-config-check:
+  image: node:22-alpine
+  script:
+    - npx --yes agentgovern@0.5.0 . --format gitlab > gl-code-quality-report.json || true
+    - npx --yes agentgovern@0.5.0 . --format junit > agentgovern-junit.xml || true
+    - npx --yes agentgovern@0.5.0 . --fail-on high
+  artifacts:
+    when: always
+    reports:
+      codequality: gl-code-quality-report.json
+      junit: agentgovern-junit.xml</code></pre>
+  </div>
+  <div data-label="Jenkins">
+<pre data-title="Jenkinsfile"><code class="lang-groovy">pipeline {
+  agent { docker { image 'node:22-alpine' } }
+  stages {
+    stage('Agent config check') {
+      steps {
+        sh 'npx --yes agentgovern@0.5.0 . --format junit > agentgovern-junit.xml || true'
+        sh 'npx --yes agentgovern@0.5.0 . --fail-on high'
+      }
+    }
+  }
+  post {
+    always { junit 'agentgovern-junit.xml' }
+  }
+}</code></pre>
+  </div>
+  <div data-label="Azure Pipelines">
+<pre data-title="azure-pipelines.yml"><code class="lang-yaml">steps:
+  - script: npx --yes agentgovern@0.5.0 . --format junit > agentgovern-junit.xml || true
+    displayName: Write the report
+  - script: npx --yes agentgovern@0.5.0 . --fail-on high
+    displayName: Agent config check
+  - task: PublishTestResults@2
+    condition: succeededOrFailed()
+    inputs:
+      testResultsFormat: JUnit
+      testResultsFiles: agentgovern-junit.xml</code></pre>
+  </div>
+  <div data-label="AWS CodeBuild">
+<pre data-title="buildspec.yml"><code class="lang-yaml">version: 0.2
+phases:
+  build:
+    commands:
+      - npx --yes agentgovern@0.5.0 . --format junit > agentgovern-junit.xml || true
+      - npx --yes agentgovern@0.5.0 . --fail-on high
+reports:
+  agentgovern:
+    files:
+      - agentgovern-junit.xml
+    file-format: JUNITXML</code></pre>
+  </div>
+  <div data-label="CircleCI">
+<pre data-title=".circleci/config.yml"><code class="lang-yaml">version: 2.1
+jobs:
+  agent-config-check:
+    docker:
+      - image: cimg/node:22.12
+    steps:
+      - checkout
+      - run: npx --yes agentgovern@0.5.0 . --format junit > agentgovern-junit.xml || true
+      - store_test_results:
+          path: agentgovern-junit.xml
+      - run: npx --yes agentgovern@0.5.0 . --fail-on high
+workflows:
+  check:
+    jobs: [agent-config-check]</code></pre>
+  </div>
+  <div data-label="Docker">
+<p>The repository has a <code>Dockerfile</code> for pipelines that run each step in an image. The bundle has no dependencies, so the image is only Node plus one file.</p>
+<pre data-title="Terminal"><code class="lang-bash">npm run build:cli
+docker build -t agentgovern .
+docker run --rm -v "$PWD:/work:ro" agentgovern . --fail-on high</code></pre>
+  </div>
+  <div data-label="pre-commit">
+<pre data-title=".pre-commit-config.yaml"><code class="lang-yaml">repos:
+  - repo: local
+    hooks:
+      - id: agentgovern
+        name: Agent config check
+        entry: npx --yes agentgovern@0.5.0 . --fail-on high
+        language: system
+        pass_filenames: false
+        files: (^|/)(mcp\.json|settings\.json)$</code></pre>
+  </div>
+</div>
+
+<h2 id="baseline">Adopt it on an existing project</h2>
+<p>A first run on an older repository can list findings nobody has time to fix today. Save them as a baseline, commit the file, and from then on the check reports only findings that are new. Findings are matched by rule, file and server, not by line number, so moving things around does not bring old ones back.</p>
+<pre data-title="Terminal"><code class="lang-bash">npx agentgovern . --write-baseline .apc-baseline.json
+npx agentgovern . --baseline .apc-baseline.json --fail-on high</code></pre>
+<p>The report says how many findings the baseline hid. A baseline is not a fix. For one finding you have accepted, a reasoned suppression in <a href="#config"><code>.apc.json</code></a> is better, because it carries a reason and can expire.</p>
+<p>More options are on the <a href="#reference">reference</a>.</p>
 
   </div>
 
@@ -219,7 +317,8 @@ npx agentgovern . --format json | jq '.findings[] | .ruleId'</code></pre>
   <thead><tr><th scope="col">Option</th><th scope="col">What it does</th></tr></thead>
   <tbody>
     <tr><th scope="row"><code>--user</code></th><td>Also check the config files in your home folder.</td></tr>
-    <tr><th scope="row"><code>--format text|json|markdown|sarif</code></th><td>Choose the output. Text is the default. Markdown is a report you can paste into a pull request or ticket. JSON is for scripts. SARIF 2.1.0 is for code scanning tools such as GitHub.</td></tr>
+    <tr><th scope="row"><code>--format text|json|markdown|sarif|junit|gitlab</code></th><td>Choose the output. Text is the default. Markdown is a report you can paste into a pull request or ticket. JSON is for scripts. SARIF 2.1.0 is for code scanning tools such as GitHub. JUnit XML is read by Jenkins, Azure Pipelines, CircleCI and CodeBuild. <code>gitlab</code> is the GitLab Code Quality report.</td></tr>
+    <tr><th scope="row"><code>--write-baseline file</code>, <code>--baseline file</code></th><td>Save the current findings and exit 0, or report only findings that are not in the saved file. See <a href="#baseline">Adopt it on an existing project</a>.</td></tr>
     <tr><th scope="row"><code>--ignore ids</code></th><td>Skip rules by id, for example <code>--ignore APC-CT-001,APC-AZ-003</code>. Can be repeated.</td></tr>
     <tr><th scope="row"><code>--config file</code>, <code>--no-config</code></th><td>Use another settings file than <code>.apc.json</code> in the current folder, or none at all.</td></tr>
     <tr><th scope="row"><code>--verbose</code></th><td>Add the reasoning and a reference link to each finding. The default output is compact.</td></tr>

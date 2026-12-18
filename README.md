@@ -26,7 +26,7 @@ npx agentgovern --user     # also check configs in your home folder
 Needs Node 20 or later. To install it globally: `npm install -g agentgovern`, which gives you `agentgovern` and the short command `apc`. To work from source: `npm install`, `npm run build:cli`, `node dist/cli.js examples/risky`.
 
 ```
-apc [paths...] [--user] [--format text|json|markdown|sarif] [--verbose] [--fail-on high|medium|low|none]
+apc [paths...] [--user] [--format text|json|markdown|sarif|junit|gitlab] [--verbose] [--fail-on high|medium|low|none]
     [--ignore ids] [--config file | --no-config] [--no-color]
 apc rules | explain <id> | init [--ci] | redact [file] | token <file|->
 ```
@@ -36,6 +36,8 @@ apc rules | explain <id> | init [--ci] | redact [file] | token <file|->
 - `--verbose`: adds the reasoning and a reference link to each finding. The default output is compact.
 - `--format markdown`: a report you can paste into a pull request or ticket.
 - `--format sarif`: SARIF 2.1.0 for GitHub code scanning and other tools.
+- `--format junit`: JUnit XML for Jenkins, Azure Pipelines, CircleCI and CodeBuild. `--format gitlab`: GitLab Code Quality report.
+- `--write-baseline file`, `--baseline file`: save today's findings, then report only new ones.
 - `--fail-on high`: exit code 1 when a finding is at least that severe, for CI.
 - `.apc.json` in the current folder is read automatically: `ignore`, `severity`, `failOn`, and `suppress` entries that need a reason and can expire. `apc init` writes a starter.
 - `apc redact file`: prints the config with credentials replaced. Look it over before you paste it anywhere.

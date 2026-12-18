@@ -9,6 +9,7 @@ import { meetsThreshold, scan } from './core/engine';
 import { findRule, formatRuleExplain, formatRuleList } from './core/explain';
 import { parseConfig } from './core/parse';
 import { formatJson, formatMarkdown, formatText } from './core/report';
+import { applyBaseline, formatGitlab, formatJunit, makeBaseline, parseBaseline } from './core/ci-formats';
 import { redactConfig } from './core/redact';
 import { formatSarif } from './core/sarif';
 import { formatTokenJson, formatTokenText, inspectToken, tokenMeetsThreshold } from './core/token';
@@ -41,9 +42,13 @@ Options
   --user              Also check config files in your home folder (Claude Desktop,
                       Cursor, Claude Code, Windsurf, Gemini CLI, VS Code, Cline,
                       Kiro, Amazon Q)
-  --format <text|json|markdown|sarif>
+  --format <text|json|markdown|sarif|junit|gitlab>
                       Output format (default: text). sarif is for GitHub code
-                      scanning and other CI tools.
+                      scanning, junit for Jenkins, Azure Pipelines and CircleCI,
+                      gitlab for the GitLab Code Quality report.
+  --write-baseline <file>
+                      Save the current findings as a baseline and exit 0.
+  --baseline <file>   Report only findings that are not in the baseline.
   --ignore <ids>      Hide these rules, comma separated (for example APC-CT-001)
   --config <file>     Read settings from this file (default: .apc.json if present)
   --no-config         Do not read .apc.json
@@ -272,6 +277,8 @@ function main(): void {
         user: { type: 'boolean', default: false },
         format: { type: 'string', default: 'text' },
         'fail-on': { type: 'string' },
+        baseline: { type: 'string' },
+        'write-baseline': { type: 'string' },
         ignore: { type: 'string', multiple: true },
         config: { type: 'string' },
         'no-config': { type: 'boolean', default: false },
@@ -296,8 +303,8 @@ function main(): void {
   }
 
   const format = values.format;
-  if (format !== 'text' && format !== 'json' && format !== 'markdown' && format !== 'sarif') {
-    fail('--format must be "text", "json", "markdown" or "sarif".');
+  if (format !== 'text' && format !== 'json' && format !== 'markdown' && format !== 'sarif' && format !== 'junit' && format !== 'gitlab') {
+    fail('--format must be "text", "json", "markdown", "sarif", "junit" or "gitlab".');
   }
   const config = loadConfig(values.config, values['no-config']);
   const failOn = values['fail-on'] ?? config.failOn ?? 'none';
@@ -328,13 +335,34 @@ function main(): void {
     }
   }
 
-  const result = applyConfig(scan(files), config, extraIgnore);
+  let result = applyConfig(scan(files), config, extraIgnore);
+  const writeBaseline = values['write-baseline'];
+  if (writeBaseline) {
+    const base = makeBaseline(result);
+    try {
+      mkdirSync(dirname(resolve(writeBaseline)), { recursive: true });
+      writeFileSync(writeBaseline, `${JSON.stringify(base, null, 2)}\n`);
+    } catch (err) {
+      fail(`could not write ${writeBaseline}: ${(err as Error).message}`);
+    }
+    process.stderr.write(`apc: baseline saved to ${writeBaseline} (${base.findings.length} finding${base.findings.length === 1 ? '' : 's'}).\n`);
+    return;
+  }
+  if (values.baseline) {
+    try {
+      result = applyBaseline(result, parseBaseline(readFileSync(values.baseline, 'utf8')));
+    } catch (err) {
+      fail(`--baseline ${values.baseline}: ${(err as Error).message}`);
+    }
+  }
   const tty = Boolean(process.stdout.isTTY);
   const color = useColor(values['no-color']);
   let output: string;
   if (format === 'json') output = formatJson(result);
   else if (format === 'markdown') output = formatMarkdown(result);
   else if (format === 'sarif') output = formatSarif(result, pkg.version, texts);
+  else if (format === 'junit') output = formatJunit(result);
+  else if (format === 'gitlab') output = formatGitlab(result, texts);
   else {
     output = formatText(result, {
       color,

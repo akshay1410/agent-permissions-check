@@ -184,7 +184,105 @@ LOW    APC-TK-006  User token with a client, but no actor recorded
 
 <span class="tk-comment"># machine-readable, for scripts</span>
 <span class="tk-cmd">npx</span> agentgovern . <span class="tk-flag">--format</span> json <span class="tk-op">|</span> <span class="tk-cmd">jq</span> <span class="tk-str">'.findings[] | .ruleId'</span></code></pre></div>
-<p>More options and a CI job are on the <a href="#reference">reference</a>.</p>
+
+<h2 id="ci-other">GitLab, Jenkins, Azure Pipelines, CodeBuild, CircleCI</h2>
+<p>Each of these reads JUnit XML. GitLab also reads its own Code Quality format, which shows findings in the merge request. In every case the job runs the npm package, writes a report, publishes it even when the check fails, and then fails the build.</p>
+<div class="tabgroup">
+  <div data-label="GitLab">
+<div class="codeblock" data-lang="yaml"><div class="codeblock-bar"><span class="codeblock-label"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M8.5 4C6.5 4 6 5 6 6.5v2C6 10 5 11.5 3.5 12 5 12.5 6 14 6 15.5v2C6 19 6.5 20 8.5 20"/><path d="M15.5 4c2 0 2.5 1 2.5 2.5v2c0 1.5 1 3 2.5 3.5-1.5.5-2.5 2-2.5 3.5v2c0 1.5-.5 2.5-2.5 2.5"/></svg>.gitlab-ci.yml</span><button class="copy" type="button" data-copy aria-label="Copy this code"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M8.5 8.5h11v11h-11z"/><path d="M5 15.5V4.5h11"/></svg><span class="copy-label">Copy</span></button></div><pre><code><span class="tk-key">agent-config-check</span>:
+  <span class="tk-key">image</span>: <span class="tk-str">node:22-alpine</span>
+  <span class="tk-key">script</span>:
+    - npx --yes agentgovern@0.5.0 . --format gitlab &gt; gl-code-quality-report.json || true
+    - npx --yes agentgovern@0.5.0 . --format junit &gt; agentgovern-junit.xml || true
+    - npx --yes agentgovern@0.5.0 . --fail-on high
+  <span class="tk-key">artifacts</span>:
+    <span class="tk-key">when</span>: <span class="tk-str">always</span>
+    <span class="tk-key">reports</span>:
+      <span class="tk-key">codequality</span>: <span class="tk-str">gl-code-quality-report.json</span>
+      <span class="tk-key">junit</span>: <span class="tk-str">agentgovern-junit.xml</span></code></pre></div>
+  </div>
+  <div data-label="Jenkins">
+<div class="codeblock" data-lang="text"><div class="codeblock-bar"><span class="codeblock-label">Jenkinsfile</span><button class="copy" type="button" data-copy aria-label="Copy this code"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M8.5 8.5h11v11h-11z"/><path d="M5 15.5V4.5h11"/></svg><span class="copy-label">Copy</span></button></div><pre><code>pipeline {
+  agent { docker { image 'node:22-alpine' } }
+  stages {
+    stage('Agent config check') {
+      steps {
+        sh 'npx --yes agentgovern@0.5.0 . --format junit &gt; agentgovern-junit.xml || true'
+        sh 'npx --yes agentgovern@0.5.0 . --fail-on high'
+      }
+    }
+  }
+  post {
+    always { junit 'agentgovern-junit.xml' }
+  }
+}</code></pre></div>
+  </div>
+  <div data-label="Azure Pipelines">
+<div class="codeblock" data-lang="yaml"><div class="codeblock-bar"><span class="codeblock-label"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M8.5 4C6.5 4 6 5 6 6.5v2C6 10 5 11.5 3.5 12 5 12.5 6 14 6 15.5v2C6 19 6.5 20 8.5 20"/><path d="M15.5 4c2 0 2.5 1 2.5 2.5v2c0 1.5 1 3 2.5 3.5-1.5.5-2.5 2-2.5 3.5v2c0 1.5-.5 2.5-2.5 2.5"/></svg>azure-pipelines.yml</span><button class="copy" type="button" data-copy aria-label="Copy this code"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M8.5 8.5h11v11h-11z"/><path d="M5 15.5V4.5h11"/></svg><span class="copy-label">Copy</span></button></div><pre><code><span class="tk-key">steps</span>:
+  - <span class="tk-key">script</span>: <span class="tk-str">npx --yes agentgovern@0.5.0 . --format junit &gt; agentgovern-junit.xml || true</span>
+    <span class="tk-key">displayName</span>: <span class="tk-str">Write the report</span>
+  - <span class="tk-key">script</span>: <span class="tk-str">npx --yes agentgovern@0.5.0 . --fail-on high</span>
+    <span class="tk-key">displayName</span>: <span class="tk-str">Agent config check</span>
+  - <span class="tk-key">task</span>: <span class="tk-str">PublishTestResults@2</span>
+    <span class="tk-key">condition</span>: <span class="tk-str">succeededOrFailed()</span>
+    <span class="tk-key">inputs</span>:
+      <span class="tk-key">testResultsFormat</span>: <span class="tk-str">JUnit</span>
+      <span class="tk-key">testResultsFiles</span>: <span class="tk-str">agentgovern-junit.xml</span></code></pre></div>
+  </div>
+  <div data-label="AWS CodeBuild">
+<div class="codeblock" data-lang="yaml"><div class="codeblock-bar"><span class="codeblock-label"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M8.5 4C6.5 4 6 5 6 6.5v2C6 10 5 11.5 3.5 12 5 12.5 6 14 6 15.5v2C6 19 6.5 20 8.5 20"/><path d="M15.5 4c2 0 2.5 1 2.5 2.5v2c0 1.5 1 3 2.5 3.5-1.5.5-2.5 2-2.5 3.5v2c0 1.5-.5 2.5-2.5 2.5"/></svg>buildspec.yml</span><button class="copy" type="button" data-copy aria-label="Copy this code"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M8.5 8.5h11v11h-11z"/><path d="M5 15.5V4.5h11"/></svg><span class="copy-label">Copy</span></button></div><pre><code><span class="tk-key">version</span>: <span class="tk-str">0.2</span>
+<span class="tk-key">phases</span>:
+  <span class="tk-key">build</span>:
+    <span class="tk-key">commands</span>:
+      - npx --yes agentgovern@0.5.0 . --format junit &gt; agentgovern-junit.xml || true
+      - npx --yes agentgovern@0.5.0 . --fail-on high
+<span class="tk-key">reports</span>:
+  <span class="tk-key">agentgovern</span>:
+    <span class="tk-key">files</span>:
+      - agentgovern-junit.xml
+    <span class="tk-key">file-format</span>: <span class="tk-str">JUNITXML</span></code></pre></div>
+  </div>
+  <div data-label="CircleCI">
+<div class="codeblock" data-lang="yaml"><div class="codeblock-bar"><span class="codeblock-label"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M8.5 4C6.5 4 6 5 6 6.5v2C6 10 5 11.5 3.5 12 5 12.5 6 14 6 15.5v2C6 19 6.5 20 8.5 20"/><path d="M15.5 4c2 0 2.5 1 2.5 2.5v2c0 1.5 1 3 2.5 3.5-1.5.5-2.5 2-2.5 3.5v2c0 1.5-.5 2.5-2.5 2.5"/></svg>.circleci/config.yml</span><button class="copy" type="button" data-copy aria-label="Copy this code"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M8.5 8.5h11v11h-11z"/><path d="M5 15.5V4.5h11"/></svg><span class="copy-label">Copy</span></button></div><pre><code><span class="tk-key">version</span>: <span class="tk-str">2.1</span>
+<span class="tk-key">jobs</span>:
+  <span class="tk-key">agent-config-check</span>:
+    <span class="tk-key">docker</span>:
+      - <span class="tk-key">image</span>: <span class="tk-str">cimg/node:22.12</span>
+    <span class="tk-key">steps</span>:
+      - checkout
+      - <span class="tk-key">run</span>: <span class="tk-str">npx --yes agentgovern@0.5.0 . --format junit &gt; agentgovern-junit.xml || true</span>
+      - <span class="tk-key">store_test_results</span>:
+          <span class="tk-key">path</span>: <span class="tk-str">agentgovern-junit.xml</span>
+      - <span class="tk-key">run</span>: <span class="tk-str">npx --yes agentgovern@0.5.0 . --fail-on high</span>
+<span class="tk-key">workflows</span>:
+  <span class="tk-key">check</span>:
+    <span class="tk-key">jobs</span>: <span class="tk-str">[agent-config-check]</span></code></pre></div>
+  </div>
+  <div data-label="Docker">
+<p>The repository has a <code>Dockerfile</code> for pipelines that run each step in an image. The bundle has no dependencies, so the image is only Node plus one file.</p>
+<div class="codeblock" data-lang="bash"><div class="codeblock-bar"><span class="codeblock-label"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M3.5 5h17v14h-17z"/><path d="M7 10l3 2.5L7 15"/><path d="M12.5 15h4.5"/></svg>Terminal</span><button class="copy" type="button" data-copy aria-label="Copy this code"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M8.5 8.5h11v11h-11z"/><path d="M5 15.5V4.5h11"/></svg><span class="copy-label">Copy</span></button></div><pre><code><span class="tk-cmd">npm</span> run build:cli
+<span class="tk-cmd">docker</span> build <span class="tk-flag">-t</span> agentgovern .
+<span class="tk-cmd">docker</span> run <span class="tk-flag">--rm</span> <span class="tk-flag">-v</span> <span class="tk-str">"$PWD:/work:ro"</span> agentgovern . <span class="tk-flag">--fail-on</span> high</code></pre></div>
+  </div>
+  <div data-label="pre-commit">
+<div class="codeblock" data-lang="yaml"><div class="codeblock-bar"><span class="codeblock-label"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M8.5 4C6.5 4 6 5 6 6.5v2C6 10 5 11.5 3.5 12 5 12.5 6 14 6 15.5v2C6 19 6.5 20 8.5 20"/><path d="M15.5 4c2 0 2.5 1 2.5 2.5v2c0 1.5 1 3 2.5 3.5-1.5.5-2.5 2-2.5 3.5v2c0 1.5-.5 2.5-2.5 2.5"/></svg>.pre-commit-config.yaml</span><button class="copy" type="button" data-copy aria-label="Copy this code"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M8.5 8.5h11v11h-11z"/><path d="M5 15.5V4.5h11"/></svg><span class="copy-label">Copy</span></button></div><pre><code><span class="tk-key">repos</span>:
+  - <span class="tk-key">repo</span>: <span class="tk-str">local</span>
+    <span class="tk-key">hooks</span>:
+      - <span class="tk-key">id</span>: <span class="tk-str">agentgovern</span>
+        <span class="tk-key">name</span>: <span class="tk-str">Agent config check</span>
+        <span class="tk-key">entry</span>: <span class="tk-str">npx --yes agentgovern@0.5.0 . --fail-on high</span>
+        <span class="tk-key">language</span>: <span class="tk-str">system</span>
+        <span class="tk-key">pass_filenames</span>: <span class="tk-str">false</span>
+        <span class="tk-key">files</span>: <span class="tk-str">(^|/)(mcp\.json|settings\.json)$</span></code></pre></div>
+  </div>
+</div>
+
+<h2 id="baseline">Adopt it on an existing project</h2>
+<p>A first run on an older repository can list findings nobody has time to fix today. Save them as a baseline, commit the file, and from then on the check reports only findings that are new. Findings are matched by rule, file and server, not by line number, so moving things around does not bring old ones back.</p>
+<div class="codeblock" data-lang="bash"><div class="codeblock-bar"><span class="codeblock-label"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M3.5 5h17v14h-17z"/><path d="M7 10l3 2.5L7 15"/><path d="M12.5 15h4.5"/></svg>Terminal</span><button class="copy" type="button" data-copy aria-label="Copy this code"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M8.5 8.5h11v11h-11z"/><path d="M5 15.5V4.5h11"/></svg><span class="copy-label">Copy</span></button></div><pre><code><span class="tk-cmd">npx</span> agentgovern . <span class="tk-flag">--write-baseline</span> .apc-baseline.json
+<span class="tk-cmd">npx</span> agentgovern . <span class="tk-flag">--baseline</span> .apc-baseline.json <span class="tk-flag">--fail-on</span> high</code></pre></div>
+<p>The report says how many findings the baseline hid. A baseline is not a fix. For one finding you have accepted, a reasoned suppression in <a href="#config"><code>.apc.json</code></a> is better, because it carries a reason and can expire.</p>
+<p>More options are on the <a href="#reference">reference</a>.</p>
 
   </div>
 
@@ -285,7 +383,8 @@ LOW    APC-TK-006  User token with a client, but no actor recorded
   <thead><tr><th scope="col">Option</th><th scope="col">What it does</th></tr></thead>
   <tbody>
     <tr><th scope="row"><code>--user</code></th><td>Also check the config files in your home folder.</td></tr>
-    <tr><th scope="row"><code>--format text|json|markdown|sarif</code></th><td>Choose the output. Text is the default. Markdown is a report you can paste into a pull request or ticket. JSON is for scripts. SARIF 2.1.0 is for code scanning tools such as GitHub.</td></tr>
+    <tr><th scope="row"><code>--format text|json|markdown|sarif|junit|gitlab</code></th><td>Choose the output. Text is the default. Markdown is a report you can paste into a pull request or ticket. JSON is for scripts. SARIF 2.1.0 is for code scanning tools such as GitHub. JUnit XML is read by Jenkins, Azure Pipelines, CircleCI and CodeBuild. <code>gitlab</code> is the GitLab Code Quality report.</td></tr>
+    <tr><th scope="row"><code>--write-baseline file</code>, <code>--baseline file</code></th><td>Save the current findings and exit 0, or report only findings that are not in the saved file. See <a href="#baseline">Adopt it on an existing project</a>.</td></tr>
     <tr><th scope="row"><code>--ignore ids</code></th><td>Skip rules by id, for example <code>--ignore APC-CT-001,APC-AZ-003</code>. Can be repeated.</td></tr>
     <tr><th scope="row"><code>--config file</code>, <code>--no-config</code></th><td>Use another settings file than <code>.apc.json</code> in the current folder, or none at all.</td></tr>
     <tr><th scope="row"><code>--verbose</code></th><td>Add the reasoning and a reference link to each finding. The default output is compact.</td></tr>
