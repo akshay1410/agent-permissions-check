@@ -14,11 +14,18 @@
   <meta property="og:title" content="Agent permissions check: see what your AI agents are allowed to do">
   <meta property="og:description" content="See what your AI agents are allowed to do. Check an MCP config or an access token against five governance controls. Open source, runs on your machine, uploads nothing.">
   <meta property="og:url" content="https://agentgovern.org/">
-  <meta name="twitter:card" content="summary">
+  <meta property="og:image" content="https://agentgovern.org/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Agent permissions check: see what your AI agents are allowed to do">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://agentgovern.org/og.png">
   <meta name="theme-color" content="#0b7285">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="stylesheet" href="style.css">
   <script src="site.js"></script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Agent permissions check","alternateName":"apc","url":"https://agentgovern.org/","applicationCategory":"SecurityApplication","operatingSystem":"Any (browser or Node.js)","description":"A local-first check of MCP and AI agent configuration and access-token claims against five governance controls. Open source, runs on your machine, uploads nothing.","license":"https://www.apache.org/licenses/LICENSE-2.0","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Person","name":"Akshay Kumar","url":"https://akshay1410.github.io/"},"codeRepository":"https://github.com/akshay1410/agent-permissions-check"}</script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to the content</a>
@@ -29,7 +36,7 @@
         <span class="brand-name">Agent permissions check</span>
       </a>
       <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Menu"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg></button>
-      <nav class="nav" id="site-nav" aria-label="Main"><ul><li><a href="check/">Check</a></li><li><a href="how-it-works/">How it works</a></li><li><a href="examples/">Examples</a></li><li><a href="run-locally/">Run locally</a></li><li><a href="cli/">CLI</a></li><li><a href="rules/">Rules</a></li><li><a href="roadmap/">Roadmap</a></li><li><a href="troubleshooting/">Help</a></li><li><a href="https://github.com/akshay1410/agent-permissions-check" rel="noopener noreferrer">GitHub</a></li></ul></nav>
+      <nav class="nav" id="site-nav" aria-label="Main"><ul><li><a href="check/">Check</a></li><li><a href="how-it-works/">How it works</a></li><li><a href="examples/">Examples</a></li><li><a href="run-locally/">Run locally</a></li><li><a href="cli/">CLI</a></li><li><a href="rules/">Rules</a></li><li><a class="ext" href="https://akshay1410.github.io/writing/" rel="noopener noreferrer">Articles<svg class="glyph ext-ico" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M7 17L17 7"/><path d="M8.5 7H17v8.5"/></svg></a></li><li><a class="ext" href="https://github.com/akshay1410/agent-permissions-check" rel="noopener noreferrer">GitHub<svg class="glyph ext-ico" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M7 17L17 7"/><path d="M8.5 7H17v8.5"/></svg></a></li></ul></nav>
       <button class="theme-toggle" type="button" aria-label="Switch to dark mode" title="Switch to dark mode"><span class="i-moon"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg></span><span class="i-sun"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"/><path d="M12 2.5v2"/><path d="M12 19.5v2"/><path d="M2.5 12h2"/><path d="M19.5 12h2"/><path d="M5.3 5.3l1.4 1.4"/><path d="M17.3 17.3l1.4 1.4"/><path d="M5.3 18.7l1.4-1.4"/><path d="M17.3 6.7l1.4-1.4"/></svg></span></button>
       <a class="btn primary small top-cta" href="check/">Check a config</a>
     </div>
@@ -38,6 +45,7 @@
 
 <section class="hero">
   <div class="wrap">
+    <div class="hero-grid">
     <div class="hero-copy">
       <span class="eyebrow"><span class="pulse"></span>Open source. Runs on your machine. No account.</span>
       <h1>See what your AI agents are <span class="grad">allowed to do.</span></h1>
@@ -48,6 +56,27 @@
         <a class="btn ghost lg" href="how-it-works/">How it works</a>
       </div>
       <p class="hero-note">Try it without your own data: <a href="check/#example">load the sample config</a>.</p>
+    </div>
+    <div class="hero-preview">
+    <div class="window hero-window" role="img" aria-label="Preview of a result: 10 findings, 5 high, 4 medium and 1 low, with the five controls and two findings">
+      <div class="window-bar"><i></i><i></i><i></i><span>result</span></div>
+      <div class="window-body">
+        <div class="pv-verdict">
+          <strong>10 findings: 5 high, 4 medium, 1 low</strong>
+          <div class="pv-bar"><i class="s-high"></i><i class="s-medium"></i><i class="s-low"></i></div>
+        </div>
+        <div class="pv-tiles">
+          <div class="pv-tile t-high"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M3.5 6h17v12h-17z"/><path d="M8.5 12a1.8 1.8 0 1 0 0-.01"/><path d="M6 16c.5-1.4 1.5-2 2.5-2s2 .6 2.5 2"/><path d="M14 10h4"/><path d="M14 14h3"/></svg><b>Identity</b><small>3 findings</small></div>
+          <div class="pv-tile t-high"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M5 11h14v9H5z"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/><path d="M12 15v2"/></svg><b>Authorisation</b><small>1 finding</small></div>
+          <div class="pv-tile t-high"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z"/><path d="M8 12.5l3 3 5-6"/></svg><b>Approval</b><small>1 finding</small></div>
+          <div class="pv-tile t-high"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M12 3l8 4v10l-8 4-8-4V7z"/><path d="M4 7l8 4 8-4"/><path d="M12 11v10"/></svg><b>Containment</b><small>5 findings</small></div>
+          <div class="pv-tile t-none"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M6 3.5h9l3 3v14H6z"/><path d="M15 3.5v3h3"/><path d="M9 11h6"/><path d="M9 14.5h6"/><path d="M9 18h3"/></svg><b>Evidence</b><small>not assessable</small></div>
+        </div>
+        <div class="pv-find"><b>Credential written directly in the config</b><span>A secret in a config file is copied into backups, screenshots and chat.</span><span class="pv-tag">github</span></div>
+        <div class="pv-find m"><b>Private data, untrusted content and a way out in one setup</b><span>The combination prompt injection needs.</span><span class="pv-tag">files + web + github</span></div>
+      </div>
+    </div>
+    </div>
     </div>
 
     <figure class="flow-card" aria-labelledby="flow-title">
@@ -124,24 +153,12 @@
         <li><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z"/><path d="M8 12.5l3 3 5-6"/></svg><span><strong>Fixes you can copy</strong>Short, specific changes, in plain words.</span></li>
       </ul>
     </div>
-    <div class="window" role="img" aria-label="Preview of a result: 7 findings, 3 high and 4 medium, with the five controls and two findings">
-      <div class="window-bar"><i></i><i></i><i></i><span>result</span></div>
-      <div class="window-body">
-        <div class="pv-verdict">
-          <strong>7 findings: 3 high, 4 medium</strong>
-          <div class="pv-bar"><i class="s-high"></i><i class="s-medium"></i></div>
-        </div>
-        <div class="pv-tiles">
-          <div class="pv-tile t-high"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M3.5 6h17v12h-17z"/><path d="M8.5 12a1.8 1.8 0 1 0 0-.01"/><path d="M6 16c.5-1.4 1.5-2 2.5-2s2 .6 2.5 2"/><path d="M14 10h4"/><path d="M14 14h3"/></svg><b>Identity</b><small>1 high</small></div>
-          <div class="pv-tile t-high"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M5 11h14v9H5z"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/><path d="M12 15v2"/></svg><b>Authorisation</b><small>1 high</small></div>
-          <div class="pv-tile t-high"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z"/><path d="M8 12.5l3 3 5-6"/></svg><b>Approval</b><small>1 high</small></div>
-          <div class="pv-tile t-medium"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M12 3l8 4v10l-8 4-8-4V7z"/><path d="M4 7l8 4 8-4"/><path d="M12 11v10"/></svg><b>Containment</b><small>4 medium</small></div>
-          <div class="pv-tile t-none"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M6 3.5h9l3 3v14H6z"/><path d="M15 3.5v3h3"/><path d="M9 11h6"/><path d="M9 14.5h6"/><path d="M9 18h3"/></svg><b>Evidence</b><small>not assessable</small></div>
-        </div>
-        <div class="pv-find"><b>Credential written directly in the config</b><span>A secret in a config file is copied into backups, screenshots and chat.</span><span class="pv-tag">github</span></div>
-        <div class="pv-find m"><b>Private data, untrusted content and a way out in one setup</b><span>The combination prompt injection needs.</span><span class="pv-tag">files + web + github</span></div>
-      </div>
-    </div>
+    <figure class="snap result-shot">
+      <div class="snap-chrome"><i></i><i></i><i></i><span>agentgovern.org / check</span></div>
+      <img class="snap-light" src="img/check-risky-light.png" width="1200" height="1180" loading="lazy" alt="The check page showing 10 findings for a risky config: 5 high, 4 medium and 1 low, the five controls with four of them red, and a table of what each server can reach.">
+      <img class="snap-dark" src="img/check-risky-dark.png" width="1200" height="1180" loading="lazy" alt="The check page in dark mode showing 10 findings for a risky config: 5 high, 4 medium and 1 low, the five controls with four of them red, and a table of what each server can reach.">
+      <figcaption>A real result for the risky example. <a href="check/#example">Open it yourself</a>.</figcaption>
+    </figure>
   </div>
 </section>
 
@@ -248,6 +265,22 @@
   </div>
 </section>
 
+<section class="section alt" id="audience">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="kicker">Who it is for</p>
+      <h2>Made for the people who give agents access.</h2>
+      <p>You do not need to be a security specialist. Every result is in plain words, with the fix next to the problem.</p>
+    </div>
+    <div class="aud-grid">
+      <div class="aud-card"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M3.5 5h17v14h-17z"/><path d="M7 10l3 2.5L7 15"/><path d="M12.5 15h4.5"/></svg><h3>Developers using agents</h3><p>Check the MCP config in your project or home folder before you hand an agent more tools, and before you paste it anywhere.</p></div>
+      <div class="aud-card"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg><h3>Platform and security teams</h3><p>Fail a pull request on a high finding, send results to code scanning as SARIF, and tune rules for your team with one file.</p></div>
+      <div class="aud-card"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M6 3.5h9l3 3v14H6z"/><path d="M15 3.5v3h3"/><path d="M9 11h6"/><path d="M9 14.5h6"/><path d="M9 18h3"/></svg><h3>Governance, risk and audit</h3><p>A readout against five named controls, mapped to the OWASP MCP Top 10, that shows what a setup answers and what it cannot see.</p></div>
+      <div class="aud-card"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M8 18.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/><path d="M10.5 13l8-8"/><path d="M15.5 8l2.5 2.5"/><path d="M18 5.5l1.8 1.8"/></svg><h3>Teams building agent services</h3><p>Paste a token your service receives and see who it is for, who is acting, which server it fits, its scopes and its lifetime.</p></div>
+    </div>
+  </div>
+</section>
+
 <section class="section band-dark" id="privacy">
   <div class="wrap">
     <div class="section-head">
@@ -267,13 +300,53 @@
   <div class="wrap">
     <div class="section-head">
       <p class="kicker">Go deeper</p>
-      <h2>Learn the reasoning behind the controls.</h2>
+      <h2>Learn how it decides, and why the controls matter.</h2>
     </div>
     <div class="cards">
       <a class="card linkcard" href="how-it-works/"><h3>How it works</h3><p class="muted">What is read, how it decides, and what a config file cannot show.</p><span class="more">Read the page</span></a>
       <a class="card linkcard" href="examples/"><h3>Examples</h3><p class="muted">A risky config and a careful one, with the findings for each.</p><span class="more">See both</span></a>
       <a class="card linkcard" href="rules/"><h3>The 14 config rules</h3><p class="muted">What each one checks, why it matters, and how to fix it.</p><span class="more">Browse the rules</span></a>
-      <a class="card linkcard" href="https://akshay1410.github.io/writing/" rel="noopener noreferrer"><h3>The articles</h3><p class="muted">The five-control framework, written in plain terms.</p><span class="more">Read the articles</span></a>
+      <a class="card linkcard" href="roadmap/"><h3>Roadmap</h3><p class="muted">What is available, what comes next, and what is only planned.</p><span class="more">See the plan</span></a>
+    </div>
+  </div>
+</section>
+
+<section class="section alt articles-band" id="articles">
+  <div class="wrap">
+    <div class="art-head">
+      <div>
+        <p class="kicker">From the articles</p>
+        <h2>The thinking behind the tool, in plain terms.</h2>
+        <p class="muted">The checks come from a five-control framework for governing AI agents and the tools they use. The articles explain each idea without the jargon.</p>
+      </div>
+      <div class="art-actions">
+        <a class="btn primary" href="https://akshay1410.github.io/writing/" rel="noopener noreferrer">All articles <svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M7 17L17 7"/><path d="M8.5 7H17v8.5"/></svg></a>
+        <a class="btn" href="https://akshay1410.github.io/framework/" rel="noopener noreferrer">The five-control framework <svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M7 17L17 7"/><path d="M8.5 7H17v8.5"/></svg></a>
+      </div>
+    </div>
+    <div class="art-grid">
+      <a class="art-card" href="https://akshay1410.github.io/writing/2026/12/who-is-acting-user-agent-service/" rel="noopener noreferrer"><span class="art-tag">Identity</span><h3>The agent made the call. Whose name is on it?</h3><p>Why a person, an agent and a service must each be told apart.</p><span class="more">Read the article <svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M7 17L17 7"/><path d="M8.5 7H17v8.5"/></svg></span></a>
+      <a class="art-card" href="https://akshay1410.github.io/writing/2026/12/authentication-and-authorisation-for-tools/" rel="noopener noreferrer"><span class="art-tag">Authorisation</span><h3>Authentication and authorisation for tools, in plain terms</h3><p>Signing in is not the same as being allowed to act.</p><span class="more">Read the article <svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M7 17L17 7"/><path d="M8.5 7H17v8.5"/></svg></span></a>
+      <a class="art-card" href="https://akshay1410.github.io/writing/2026/12/the-control-map/" rel="noopener noreferrer"><span class="art-tag">Framework</span><h3>The control map: where governance actually sits</h3><p>The five controls and the places each one can be enforced.</p><span class="more">Read the article <svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M7 17L17 7"/><path d="M8.5 7H17v8.5"/></svg></span></a>
+      <a class="art-card" href="https://akshay1410.github.io/writing/2026/12/what-mcp-is-and-what-it-leaves-to-you/" rel="noopener noreferrer"><span class="art-tag">MCP</span><h3>What MCP is, and what it leaves to you</h3><p>What the protocol gives you, and what you still have to decide.</p><span class="more">Read the article <svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M7 17L17 7"/><path d="M8.5 7H17v8.5"/></svg></span></a>
+    </div>
+    <p class="art-by">Written by <a href="https://akshay1410.github.io/" rel="noopener noreferrer">Akshay Kumar</a>, who also built this tool.</p>
+  </div>
+</section>
+
+<section class="section" id="faq">
+  <div class="wrap faq-wrap">
+    <div class="section-head">
+      <p class="kicker">Questions</p>
+      <h2>Quick answers.</h2>
+    </div>
+    <div class="faq">
+      <details><summary>Does my config or token leave my device?</summary><p>No. The check page carries a content policy that blocks every network connection, and the command line makes no network calls. There is no server to send anything to.</p></details>
+      <details><summary>Does a clean result mean my setup is safe?</summary><p>No. The tool gives indicators from the file you give it. It cannot see what runs, who is logged in, or what is in your logs. Read the Evidence control as "not assessable here".</p></details>
+      <details><summary>Which config files does it read?</summary><p>Servers under <code>mcpServers</code> (Claude, Cursor, Windsurf, Gemini CLI), <code>servers</code> (VS Code), <code>mcp.servers</code>, and per-project entries in <code>~/.claude.json</code>. See <a href="how-it-works/">how it works</a>.</p></details>
+      <details><summary>Does the token check verify the signature?</summary><p>No. It reads the claims only, to show who the token is for, who is acting, its audience, scopes and lifetime. It never prints the token, and a decoded token is not proof that it is valid.</p></details>
+      <details><summary>Can I run it in CI?</summary><p>Yes. Use <code>--fail-on high</code> to block risky changes, <code>--format sarif</code> for code scanning, or the GitHub Action. See the <a href="cli/">CLI guide</a>.</p></details>
+      <details><summary>What does it cost, and can I change it?</summary><p>It is free and open source under Apache-2.0, with no account and no telemetry. The <a href="https://github.com/akshay1410/agent-permissions-check" rel="noopener noreferrer">source</a> is short enough to read.</p></details>
     </div>
   </div>
 </section>
@@ -286,6 +359,7 @@
       <a class="btn primary lg" href="check/"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M8.5 4C6.5 4 6 5 6 6.5v2C6 10 5 11.5 3.5 12 5 12.5 6 14 6 15.5v2C6 19 6.5 20 8.5 20"/><path d="M15.5 4c2 0 2.5 1 2.5 2.5v2c0 1.5 1 3 2.5 3.5-1.5.5-2.5 2-2.5 3.5v2c0 1.5-.5 2.5-2.5 2.5"/></svg> Check a config</a>
       <a class="btn outline lg" href="check/#token"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M3.5 6h17v12h-17z"/><path d="M8.5 12a1.8 1.8 0 1 0 0-.01"/><path d="M6 16c.5-1.4 1.5-2 2.5-2s2 .6 2.5 2"/><path d="M14 10h4"/><path d="M14 14h3"/></svg> Check a token</a>
     </div>
+    <p class="cta-by">Built by <a href="https://akshay1410.github.io/" rel="noopener noreferrer">Akshay Kumar</a>. Read the <a href="https://akshay1410.github.io/writing/" rel="noopener noreferrer">articles</a> or see the <a href="https://github.com/akshay1410/agent-permissions-check" rel="noopener noreferrer">source</a>.</p>
   </div>
 </section>
 

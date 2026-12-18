@@ -36,6 +36,22 @@ const ARTICLES = 'https://akshay1410.github.io/writing/';
 const FRAMEWORK = 'https://akshay1410.github.io/framework/';
 const ORIGIN = 'https://agentgovern.org/'; // custom domain; also written to site/CNAME
 const AUTHOR_SITE = 'https://akshay1410.github.io/';
+const STRUCTURED_DATA = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: 'Agent permissions check',
+  alternateName: 'apc',
+  url: ORIGIN,
+  applicationCategory: 'SecurityApplication',
+  operatingSystem: 'Any (browser or Node.js)',
+  description:
+    'A local-first check of MCP and AI agent configuration and access-token claims against five governance controls. Open source, runs on your machine, uploads nothing.',
+  license: 'https://www.apache.org/licenses/LICENSE-2.0',
+  isAccessibleForFree: true,
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  author: { '@type': 'Person', name: 'Akshay Kumar', url: AUTHOR_SITE },
+  codeRepository: 'https://github.com/akshay1410/agent-permissions-check',
+};
 const SITE_PATH = '/'; // used only by the 404 page, which can be served from any depth
 
 interface NavItem {
@@ -52,8 +68,6 @@ const NAV: NavItem[] = [
   { label: 'Run locally', href: 'run-locally/', page: 'run-locally' },
   { label: 'CLI', href: 'cli/', page: 'cli' },
   { label: 'Rules', href: 'rules/', page: 'rules' },
-  { label: 'Roadmap', href: 'roadmap/', page: 'roadmap' },
-  { label: 'Help', href: 'troubleshooting/', page: 'troubleshooting' },
 ];
 
 const escape = (s: string): string =>
@@ -177,7 +191,7 @@ function header(current: string, base: string): string {
         <span class="brand-name">Agent permissions check</span>
       </a>
       <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Menu">${glyphSvg('menu')}</button>
-      <nav class="nav" id="site-nav" aria-label="Main"><ul>${items}<li><a href="${REPO}" rel="noopener noreferrer">GitHub</a></li></ul></nav>
+      <nav class="nav" id="site-nav" aria-label="Main"><ul>${items}<li><a class="ext" href="${ARTICLES}" rel="noopener noreferrer">Articles${glyphSvg('external', 'glyph ext-ico')}</a></li><li><a class="ext" href="${REPO}" rel="noopener noreferrer">GitHub${glyphSvg('external', 'glyph ext-ico')}</a></li></ul></nav>
       <button class="theme-toggle" type="button" aria-label="Switch to dark mode" title="Switch to dark mode"><span class="i-moon">${glyphSvg('moon')}</span><span class="i-sun">${glyphSvg('sun')}</span></button>
       <a class="btn primary small top-cta" href="${base}check/">Check a config</a>
     </div>
@@ -236,12 +250,18 @@ function shell(opts: {
   <meta property="og:title" content="${escape(full)}">
   <meta property="og:description" content="${escape(description)}">
   <meta property="og:url" content="${ORIGIN}${path}">
-  <meta name="twitter:card" content="summary">`
+  <meta property="og:image" content="${ORIGIN}og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Agent permissions check: see what your AI agents are allowed to do">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="${ORIGIN}og.png">`
   }
   <meta name="theme-color" content="#0b7285">
   <link rel="icon" type="image/svg+xml" href="${base}favicon.svg">
+  <link rel="apple-touch-icon" href="${base}apple-touch-icon.png">
   <link rel="stylesheet" href="${base}style.css">
-  <script src="${base}site.js"></script>
+  <script src="${base}site.js"></script>${name === 'home' ? `\n  <script type="application/ld+json">${JSON.stringify(STRUCTURED_DATA)}</script>` : ''}
 </head>
 <body>
   <a class="skip" href="#${skipTarget}">Skip to the content</a>

@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Social preview</title>
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 1200px; height: 630px; overflow: hidden; }
+  body {
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    color: #eaf0f9; background: #080c14; position: relative; padding: 64px 72px; display: flex; flex-direction: column;
+  }
+  body::before {
+    content: ""; position: absolute; inset: 0;
+    background:
+      radial-gradient(55% 60% at 12% 0%, rgba(79, 209, 197, 0.28), transparent 70%),
+      radial-gradient(45% 55% at 95% 10%, rgba(139, 143, 245, 0.32), transparent 70%),
+      linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px) 0 0 / 48px 48px,
+      linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px) 0 0 / 48px 48px;
+  }
+  > * { position: relative; }
+  .brand { display: flex; align-items: center; gap: 16px; font-size: 28px; font-weight: 700; letter-spacing: -0.02em; }
+  .mark { width: 52px; height: 52px; border-radius: 14px; background: linear-gradient(120deg, #4fd1c5, #8b8ff5); display: grid; place-items: center; }
+  h1 { font-size: 84px; line-height: 1.02; letter-spacing: -0.04em; margin-top: 52px; max-width: 980px; }
+  .grad { background: linear-gradient(120deg, #4fd1c5, #8b8ff5); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  p.sub { margin-top: 26px; font-size: 30px; line-height: 1.4; color: #c5cedd; max-width: 900px; }
+  .pills { margin-top: auto; display: flex; gap: 12px; align-items: center; }
+  .pill { font-size: 22px; font-weight: 600; padding: 9px 18px; border-radius: 999px; border: 1px solid #2c3b5a; background: rgba(16, 23, 37, 0.8); color: #eaf0f9; }
+  .url { margin-left: auto; font-size: 26px; font-weight: 600; color: #4fd1c5; }
+</style></head>
+<body>
+  <div class="brand">
+    <span class="mark"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="#04201f" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M16 5l9 3.4v7c0 5.6-3.8 9.6-9 11.2-5.2-1.6-9-5.6-9-11.2v-7z"/><path d="M12 15.8l3 3 5.2-5.6"/></svg></span>
+    Agent permissions check
+  </div>
+  <h1>See what your AI agents are <span class="grad">allowed to do.</span></h1>
+  <p class="sub">Check an MCP config or an access token against five governance controls. Open source. Runs on your machine. Uploads nothing.</p>
+  <div class="pills">
+    <span class="pill">Identity</span><span class="pill">Authorisation</span><span class="pill">Approval</span><span class="pill">Containment</span><span class="pill">Evidence</span>
+    <span class="url">agentgovern.org</span>
+  </div>
+</body></html>

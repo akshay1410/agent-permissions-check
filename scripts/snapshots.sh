@@ -39,3 +39,11 @@ shoot check-risky check risky 1180
 shoot check-annotated check risky-annotated 1180
 shoot check-careful check careful 1180
 shoot check-token check token-example 1180
+
+# Social preview image and touch icon (the sources are in scripts/brand)
+"$CHROME" --headless=new --disable-gpu --hide-scrollbars --force-device-scale-factor=1 \
+  --window-size=1200,630 --screenshot=site/og.png "file://$PWD/scripts/brand/og.html" >/dev/null 2>&1
+echo "site/og.png"
+"$CHROME" --headless=new --disable-gpu --hide-scrollbars --force-device-scale-factor=1 \
+  --window-size=180,180 --screenshot=site/apple-touch-icon.png "file://$PWD/scripts/brand/touch-icon.html" >/dev/null 2>&1
+echo "site/apple-touch-icon.png"

@@ -27,6 +27,7 @@ export const GLYPHS: Record<string, string[]> = {
   menu: ['M4 7h16', 'M4 12h16', 'M4 17h16'],
   image: ['M3.5 5h17v14h-17z', 'M8.5 10a1.5 1.5 0 1 0 0-.01', 'M3.5 16l5-4.5 4 3.5 3-2.5 5 4'],
   play: ['M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z', 'M10 8.5l5.5 3.5-5.5 3.5z'],
+  external: ['M7 17L17 7', 'M8.5 7H17v8.5'],
   download: ['M12 3.5v12', 'M7 11l5 5 5-5', 'M4.5 20h15'],
 };
 
