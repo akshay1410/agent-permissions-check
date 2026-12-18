@@ -33,6 +33,29 @@ describe('token check', () => {
     expect(inspectToken(`  Bearer ${jwt(good)}\n`, NOW).readable).toBe(true);
   });
 
+  it('finds the token inside a header line, a curl command, quotes or a JSON response', () => {
+    const t = jwt(good);
+    const wrapped = `${t.slice(0, 30)}\n${t.slice(30, 70)}\n  ${t.slice(70)}`;
+    const inputs = [
+      `Authorization: Bearer ${t}`,
+      `curl -H "Authorization: Bearer ${t}" https://mcp.example.com/`,
+      `"${t}",`,
+      `{"access_token":"${t}","token_type":"Bearer","expires_in":900}`,
+      wrapped,
+    ];
+    for (const input of inputs) {
+      const r = inspectToken(input, NOW);
+      expect(r.readable, input.slice(0, 30)).toBe(true);
+      expect(r.facts.subject).toBe('user-1');
+    }
+  });
+
+  it('says what is wrong with an encrypted, cut-short or opaque input', () => {
+    expect(inspectToken('a.b.c.d.e', NOW).findings[0]?.message).toContain('encrypted');
+    expect(inspectToken('abc123', NOW).findings[0]?.message).toContain('no dots');
+    expect(inspectToken(jwt(good).split('.').slice(0, 2).join('.'), NOW).findings[0]?.message).toContain('2 dot-separated');
+  });
+
   it('treats opaque or malformed input as unreadable and says so', () => {
     for (const input of ['abc123', 'a.b.c', 'only.two', '..']) {
       const r = inspectToken(input, NOW);

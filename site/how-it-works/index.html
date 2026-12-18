@@ -3,12 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'none'; form-action 'none'; base-uri 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; connect-src 'none'; style-src 'self'; img-src 'self'; form-action 'none'; base-uri 'none'">
   <meta name="referrer" content="no-referrer">
   <meta name="color-scheme" content="light dark">
-  <meta name="description" content="What the tool reads, how it decides, what it cannot see, and what other signals could show about agent identity.">
+  <meta name="description" content="What the tool reads, how it decides, what each of the five controls can and cannot show from a config file or a token, and what stays on your machine.">
   <title>How it works | Agent permissions check</title>
+  <meta name="theme-color" content="#0b7285">
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
   <link rel="stylesheet" href="../style.css">
+  <script src="../site.js"></script>
 </head>
 <body>
   <a class="skip" href="#content">Skip to the content</a>
@@ -18,80 +21,163 @@
         <span class="brand-mark"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M12 2.5l8 3v6c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10v-6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></span>
         <span class="brand-name">Agent permissions check</span>
       </a>
-      <nav class="nav" aria-label="Main"><ul><li><a href="../check/">Check</a></li><li><a href="../how-it-works/" aria-current="page">How it works</a></li><li><a href="../cli/">CLI</a></li><li><a href="../examples/">Examples</a></li><li><a href="../rules/">Rules</a></li><li><a href="../roadmap/">Roadmap</a></li><li><a href="../troubleshooting/">Help</a></li><li><a href="../articles/">Articles</a></li><li><a href="https://github.com/akshay1410/agent-permissions-check" rel="noopener noreferrer">GitHub</a></li></ul></nav>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Menu"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg></button>
+      <nav class="nav" id="site-nav" aria-label="Main"><ul><li><a href="../check/">Check</a></li><li><a href="../how-it-works/" aria-current="page">How it works</a></li><li><a href="../examples/">Examples</a></li><li><a href="../run-locally/">Run locally</a></li><li><a href="../cli/">CLI</a></li><li><a href="../rules/">Rules</a></li><li><a href="../roadmap/">Roadmap</a></li><li><a href="../troubleshooting/">Help</a></li><li><a href="https://github.com/akshay1410/agent-permissions-check" rel="noopener noreferrer">GitHub</a></li></ul></nav>
+      <button class="theme-toggle" type="button" aria-label="Switch to dark mode" title="Switch to dark mode"><span class="i-moon"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg></span><span class="i-sun"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"/><path d="M12 2.5v2"/><path d="M12 19.5v2"/><path d="M2.5 12h2"/><path d="M19.5 12h2"/><path d="M5.3 5.3l1.4 1.4"/><path d="M17.3 17.3l1.4 1.4"/><path d="M5.3 18.7l1.4-1.4"/><path d="M17.3 6.7l1.4-1.4"/></svg></span></button>
       <a class="btn primary small top-cta" href="../check/">Check a config</a>
     </div>
   </header>
-  <div class="doc-hero"><div class="doc-hero-in"><div class="wrap"><h1>How it works</h1><p class="lead">The tool reads an MCP or agent config file, works out what each server lets an agent do, runs a small set of rules, and groups the results under five governance controls. It never starts a server and never makes a network request.</p></div></div></div>
+  <div class="doc-hero"><div class="doc-hero-in"><div class="wrap"><h1>How it works</h1><p class="lead">The tool reads a config file or an access token, works out what an agent could do with it, and reports against five controls. It never runs anything and never sends anything. Here is each step, and where its limits are.</p></div></div></div>
   <main id="content" class="doc">
-<figure class="card diagram">
-  <figcaption>From config file to report</figcaption>
-  <svg viewBox="0 0 780 110" role="img" aria-labelledby="flow-title flow-desc">
-    <title id="flow-title">From config file to report</title>
-    <desc id="flow-desc">Five steps in a row: your config, parse, recognise servers, run rules, report.</desc>
-    <defs>
-      <marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0l8 4-8 4z" class="arrowhead"/></marker>
-    </defs>
-    <g class="links">
-      <line x1="132" y1="40" x2="162" y2="40" marker-end="url(#arrow)"/>
-      <line x1="294" y1="40" x2="324" y2="40" marker-end="url(#arrow)"/>
-      <line x1="456" y1="40" x2="486" y2="40" marker-end="url(#arrow)"/>
-      <line x1="618" y1="40" x2="648" y2="40" marker-end="url(#arrow)"/>
-    </g>
-    <g class="actor"><rect x="0" y="14" width="132" height="52" rx="8"/><text x="66" y="38">Your config</text><text class="sub" x="66" y="55">.mcp.json</text></g>
-    <g class="gate"><rect x="162" y="14" width="132" height="52" rx="8"/><text x="228" y="38">Parse</text><text class="sub" x="228" y="55">comments allowed</text></g>
-    <g class="gate"><rect x="324" y="14" width="132" height="52" rx="8"/><text x="390" y="38">Recognise</text><text class="sub" x="390" y="55">what each server does</text></g>
-    <g class="gate"><rect x="486" y="14" width="132" height="52" rx="8"/><text x="552" y="38">Run rules</text><text class="sub" x="552" y="55">8 checks</text></g>
-    <g class="actor"><rect x="648" y="14" width="132" height="52" rx="8"/><text x="714" y="38">Report</text><text class="sub" x="714" y="55">5 controls</text></g>
-    <g class="evidence"><rect x="0" y="82" width="780" height="26" rx="8"/><text x="390" y="100">All of this happens on your machine. Nothing is sent anywhere.</text></g>
-  </svg>
+<h2>From file to findings</h2>
+<ol class="pipeline">
+  <li class="pstep">
+    <span class="ctl-ico"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M8 7l-5 5 5 5"/><path d="M16 7l5 5-5 5"/><path d="M13.5 5l-3 14"/></svg></span>
+    <h3>Read</h3>
+    <p>The file is read as JSON, with comments and trailing commas allowed. Servers are found under every key the common clients use. Disabled servers are ignored.</p>
+    <div class="io"><span class="in">.mcp.json</span><span class="out">servers</span></div>
+  </li>
+  <li class="pstep">
+    <span class="ctl-ico"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><path d="M12 14.8a2.8 2.8 0 1 0 0-5.6 2.8 2.8 0 0 0 0 5.6z"/></svg></span>
+    <h3>Recognise</h3>
+    <p>Each server is matched against 19 well-known ones. A match says what it reads and what it can send out. An unknown server is shown as "not recognised", never guessed.</p>
+    <div class="io"><span class="in">servers</span><span class="out">capabilities</span></div>
+  </li>
+  <li class="pstep">
+    <span class="ctl-ico"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M12 2.5l8 3v6c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10v-6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></span>
+    <h3>Check</h3>
+    <p>8 rules look at each entry and at the setup as a whole: secrets, fixed tokens, wide access, auto-approval, unpinned code, plain http, container flags.</p>
+    <div class="io"><span class="in">capabilities</span><span class="out">findings</span></div>
+  </li>
+  <li class="pstep">
+    <span class="ctl-ico"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg></span>
+    <h3>Report</h3>
+    <p>Findings are grouped under five controls. Each says what was found, why it matters and what to change. Secret values are never printed.</p>
+    <div class="io"><span class="in">findings</span><span class="out">report</span></div>
+  </li>
+</ol>
+<p>Servers are found under <code>mcpServers</code> (Claude, Cursor, Windsurf, Gemini CLI), <code>servers</code> (VS Code), <code>mcp.servers</code>, and per-project <code>projects.*.mcpServers</code> in <code>~/.claude.json</code>. See the <a href="../rules/">rule list</a> for every check.</p>
+
+<h2>The combination that matters most</h2>
+<p>Most of the rules look at one server. One rule looks at the setup as a whole, because the risk comes from putting three things together:</p>
+<figure class="diagram venn">
+<svg viewBox="0 0 640 420" role="img" aria-label="Three overlapping circles: private data, content others write, and a way out. Where all three overlap, a prompt injection can steer an agent to send private data out.">
+  <circle class="v1" cx="225" cy="190" r="115"/>
+  <circle class="v2" cx="415" cy="190" r="115"/>
+  <circle class="v3" cx="320" cy="295" r="115"/>
+  <circle class="heart" cx="320" cy="218" r="30"/>
+  <path class="lead-line" d="M320 50V186"/>
+  <text class="core" x="320" y="22">All three together</text>
+  <text class="sub" x="320" y="40">the combination APC-CT-004 flags</text>
+  <text x="170" y="185">Private data</text>
+  <text class="sub" x="170" y="202">files, repos, mail</text>
+  <text x="470" y="185">Others' content</text>
+  <text class="sub" x="470" y="202">web, issues, email</text>
+  <text x="320" y="360">A way out</text>
+  <text class="sub" x="320" y="377">can send or act</text>
+</svg>
+<figcaption>Content someone else wrote can carry instructions. If the same agent can read private data and send things out, those instructions can make it leak. The tool flags the setup when all three are present.</figcaption>
 </figure>
 
-<h2>The steps</h2>
-<ol class="steps">
-  <li><strong>Read.</strong> The file is read as JSON with comments and trailing commas allowed. The tool looks for servers under <code>mcpServers</code> (Claude, Cursor, Windsurf, Gemini CLI), <code>servers</code> (VS Code), <code>mcp.servers</code>, and per-project <code>projects.*.mcpServers</code> in <code>~/.claude.json</code>. Disabled servers are ignored.</li>
-  <li><strong>Recognise.</strong> Each server is matched against a small built-in list of 19 well-known servers (filesystem, GitHub, web fetch, Slack, PostgreSQL and others). A match tells the tool whether the server reads private data, reads content that other people can write, or can send data out. A server that is not on the list is shown as "not recognised" and is never guessed at.</li>
-  <li><strong>Check.</strong> Eight rules look at the server entries: written-in credentials, fixed tokens, broad folder access, auto-approved tools, unpinned launchers, plain http, risky container flags, and the combination of all three risky capabilities. See the <a href="../rules/">rule list</a>.</li>
-  <li><strong>Report.</strong> Findings are grouped under identity, authorisation, approval, containment and evidence. Every finding says what was found, why it matters, and what to change. Secret values are never printed.</li>
-</ol>
-
 <h2>The five controls</h2>
-<table class="plain">
-  <thead><tr><th scope="col">Control</th><th scope="col">The question</th><th scope="col">What a config file can show</th></tr></thead>
-  <tbody>
-    <tr><th scope="row">Identity</th><td>Who is acting, and on whose behalf?</td><td>Whether credentials are written into the file, and whether a remote server uses a fixed token instead of the person's own sign-in.</td></tr>
-    <tr><th scope="row">Authorisation</th><td>May this call run, with these arguments, for this person?</td><td>How wide the access is, for example a whole home folder instead of one project.</td></tr>
-    <tr><th scope="row">Approval</th><td>Must a person confirm this?</td><td>Tools set to run without asking.</td></tr>
-    <tr><th scope="row">Containment</th><td>What can it reach if it misbehaves?</td><td>Unpinned server code, plain http, container flags, and the three-capability combination.</td></tr>
-    <tr><th scope="row">Evidence</th><td>What happened, and for whom?</td><td>Nothing. Records are made at runtime, so the tool reports "not assessable" instead of passing it.</td></tr>
-  </tbody>
-</table>
+<p>Every finding belongs to one of five controls. A config file can say something about four of them, and nothing about the fifth.</p>
+<div class="cc-grid">
+  <div class="cc">
+    <header><span class="ctl-ico"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M3.5 6h17v12h-17z"/><path d="M8.5 12a1.8 1.8 0 1 0 0-.01"/><path d="M6 16c.5-1.4 1.5-2 2.5-2s2 .6 2.5 2"/><path d="M14 10h4"/><path d="M14 14h3"/></svg></span><div><h3>Identity</h3><div class="q">Who is acting, and on whose behalf?</div></div></header>
+    <p>Whether credentials are written into the file, and whether a remote server uses a fixed token instead of the person's own sign-in.</p>
+    <span class="chip built"><span class="dotc"></span>Assessable</span>
+  </div>
+  <div class="cc">
+    <header><span class="ctl-ico"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M8 18.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/><path d="M10.5 13l8-8"/><path d="M15.5 8l2.5 2.5"/><path d="M18 5.5l1.8 1.8"/></svg></span><div><h3>Authorisation</h3><div class="q">May this call run, for this person?</div></div></header>
+    <p>How wide the access is, for example a whole home folder instead of one project.</p>
+    <span class="chip partial"><span class="dotc"></span>Partly assessable</span>
+  </div>
+  <div class="cc">
+    <header><span class="ctl-ico"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z"/><path d="M8 12.5l3 3 5-6"/></svg></span><div><h3>Approval</h3><div class="q">Must a person confirm this?</div></div></header>
+    <p>Tools set to run without asking.</p>
+    <span class="chip built"><span class="dotc"></span>Assessable</span>
+  </div>
+  <div class="cc">
+    <header><span class="ctl-ico"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M12 3l8 4v10l-8 4-8-4V7z"/><path d="M4 7l8 4 8-4"/><path d="M12 11v10"/></svg></span><div><h3>Containment</h3><div class="q">What can it reach if it misbehaves?</div></div></header>
+    <p>Unpinned server code, plain http, container flags, and the three-way combination above.</p>
+    <span class="chip built"><span class="dotc"></span>Assessable</span>
+  </div>
+  <div class="cc">
+    <header><span class="ctl-ico"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M6 3.5h9l3 3v14H6z"/><path d="M15 3.5v3h3"/><path d="M9 11h6"/><path d="M9 14.5h6"/><path d="M9 18h3"/></svg></span><div><h3>Evidence</h3><div class="q">What happened, and for whom?</div></div></header>
+    <p>Nothing. Records are made at runtime, so the tool reports "not assessable" rather than passing it.</p>
+    <span class="chip none"><span class="dotc"></span>Not assessable</span>
+  </div>
+</div>
+
+<h2 id="token">How the token check works</h2>
+<p>A token shows what an agent actually received, which a config cannot. The check is short, and it all happens in your browser tab or terminal:</p>
+<ol class="pipeline">
+  <li class="pstep">
+    <span class="ctl-ico"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><path d="M12 14.8a2.8 2.8 0 1 0 0-5.6 2.8 2.8 0 0 0 0 5.6z"/></svg></span>
+    <h3>Find</h3>
+    <p>Pulls the token out of what you pasted: a bare token, a JSON token response, an <code>Authorization</code> header, or a quoted or wrapped token.</p>
+  </li>
+  <li class="pstep">
+    <span class="ctl-ico"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M8 7l-5 5 5 5"/><path d="M16 7l5 5-5 5"/><path d="M13.5 5l-3 14"/></svg></span>
+    <h3>Decode</h3>
+    <p>Reads the claims. It does not check the signature, because it does not have the issuer's keys.</p>
+  </li>
+  <li class="pstep">
+    <span class="ctl-ico"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M12 2.5l8 3v6c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10v-6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></span>
+    <h3>Check</h3>
+    <p>Looks at the subject, acting party, audience, scopes, lifetime and issuer. 17 checks in all.</p>
+  </li>
+  <li class="pstep">
+    <span class="ctl-ico"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"/><path d="M4.5 20.5c.8-3.6 3.8-5.5 7.5-5.5s6.7 1.9 7.5 5.5"/></svg></span>
+    <h3>Show</h3>
+    <p>Draws who the token is on behalf of, who is acting, and where it works. The token itself is never shown back.</p>
+  </li>
+</ol>
+<p>An opaque token (no dots) or an encrypted one (five parts) cannot be read this way, and the tool says which. See the <a href="../examples/#token">token example</a>.</p>
 
 <h2 id="what-a-clean-result-means">What a clean result means</h2>
-<p class="callout">A clean result means none of the eight rules matched what is written in the file. It does not mean the setup is safe. The tool cannot see what a server does when it runs, which tools it exposes, what a token is allowed to do, or what is recorded.</p>
+<p class="callout">A clean result means none of the checks matched what is written in the file or token. It does not mean the setup is safe.</p>
+<div class="twin">
+  <div>
+    <h3>What it can see</h3>
+    <ul>
+      <li>What is written in the config file.</li>
+      <li>Which servers are in the config, and what the well-known ones can do.</li>
+      <li>The claims inside a token: subject, acting party, audience, scopes, lifetime.</li>
+    </ul>
+  </div>
+  <div class="no">
+    <h3>What it cannot see</h3>
+    <ul>
+      <li>What a server does when it runs, or which tools it really exposes.</li>
+      <li>Whether a token's signature is genuine, or what it is allowed to do on the server.</li>
+      <li>What is recorded when an agent acts, or whether a gateway enforces anything.</li>
+    </ul>
+  </div>
+</div>
 
 <h2 id="identity-signals">Is a config file the only way to check agent identity?</h2>
 <p>No, and for identity it is the weakest signal. A config file shows <em>how an agent is set up to authenticate</em>. It cannot show <em>who is actually acting</em> when a call is made. That needs evidence from the running system. These are the sources, and what each one can answer:</p>
 <table class="plain">
   <thead><tr><th scope="col">Signal</th><th scope="col">What it can answer</th><th scope="col">Status here</th></tr></thead>
   <tbody>
-    <tr><th scope="row">Config file</th><td>Are secrets written in the file? Is there a fixed token? Does anything run unattended?</td><td>Built. This is what the tool does today.</td></tr>
-    <tr><th scope="row">The token itself</th><td>Who is the subject, is there an acting-party claim, which audience and scopes does it carry, when does it expire? A token meant for one service should not be accepted by another.</td><td>Built. Run <a href="../cli/#token"><code>apc token</code></a>: it decodes locally, never sends the token anywhere and never prints it. It does not verify the signature.</td></tr>
-    <tr><th scope="row">The server's sign-in metadata</th><td>Does a remote server advertise OAuth, and does it name the resource a token is for?</td><td>Not built. Needs a network request, so it would be a separate, opt-in command.</td></tr>
-    <tr><th scope="row">Logs and traces</th><td>Does each action record who asked, which agent acted, what was called, with which arguments, whether it was allowed, and what came back? This is the evidence control.</td><td>Not built. Planned as a paste-a-log check that looks for those fields.</td></tr>
-    <tr><th scope="row">Other config sources</th><td>Agent permission files (for example Claude Code settings), editor settings, container and deployment files for agent services.</td><td>Not built. The config reader is the part most easily extended.</td></tr>
-    <tr><th scope="row">Runtime enforcement</th><td>Whether a gateway or the server actually refuses a call that should be refused.</td><td>Out of scope. Static checks cannot prove this.</td></tr>
+    <tr><th scope="row">Config file</th><td>Are secrets written in the file? Is there a fixed token? Does anything run unattended?</td><td><span class="chip built"><span class="dotc"></span>Built</span></td></tr>
+    <tr><th scope="row">The token itself</th><td>Who is the subject, is there an acting-party claim, which audience and scopes does it carry, when does it expire?</td><td><span class="chip built"><span class="dotc"></span>Built</span> Runs on <a href="../cli/#token"><code>apc token</code></a> and the Token tab. No signature check.</td></tr>
+    <tr><th scope="row">The server's sign-in metadata</th><td>Does a remote server advertise OAuth, and does it name the resource a token is for?</td><td><span class="chip planned"><span class="dotc"></span>Not built</span> Needs a network request, so it would be a separate, opt-in command.</td></tr>
+    <tr><th scope="row">Logs and traces</th><td>Does each action record who asked, which agent acted, what was called, with which arguments, whether it was allowed, and what came back? This is the evidence control.</td><td><span class="chip next"><span class="dotc"></span>Planned</span> A paste-a-log check that looks for those fields.</td></tr>
+    <tr><th scope="row">Other config sources</th><td>Agent permission files, editor settings, container and deployment files for agent services.</td><td><span class="chip planned"><span class="dotc"></span>Not built</span> The config reader is the part most easily extended.</td></tr>
+    <tr><th scope="row">Runtime enforcement</th><td>Whether a gateway or the server actually refuses a call that should be refused.</td><td><span class="chip none"><span class="dotc"></span>Out of scope</span> Static checks cannot prove this.</td></tr>
   </tbody>
 </table>
 <p>The articles <a href="https://akshay1410.github.io/writing/2026/12/who-is-acting-user-agent-service/" rel="noopener noreferrer">The agent made the call. Whose name is on it?</a> and <a href="https://akshay1410.github.io/writing/2026/12/what-to-record-for-every-agent-action/" rel="noopener noreferrer">What to record for every agent action</a> explain the reasoning.</p>
 
 <h2>Privacy and safety</h2>
-<ul>
-  <li>The web page has a content policy that blocks all network requests. You can save the page and use it offline.</li>
-  <li>Config text is only ever shown back to you as text. It is never inserted as HTML.</li>
-  <li>The command line tool reads files you point it at and prints a report. It has no telemetry and no dependencies.</li>
-  <li>Secret values in a config are detected, but only the name of the setting is reported.</li>
-</ul>
+<div class="mini-grid">
+  <div class="mini"><span class="ctl-ico"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M7 18h10a4 4 0 0 0 .8-7.9A6 6 0 0 0 6.3 9.6 4.2 4.2 0 0 0 7 18z"/><path d="M4 4l16 16"/></svg></span><b>No network</b><p>The page has a content policy that blocks all requests. Save it and use it offline.</p></div>
+  <div class="mini"><span class="ctl-ico"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><path d="M12 14.8a2.8 2.8 0 1 0 0-5.6 2.8 2.8 0 0 0 0 5.6z"/></svg></span><b>Text only</b><p>Your config is shown back as text, never inserted as HTML.</p></div>
+  <div class="mini"><span class="ctl-ico"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M5 11h14v9H5z"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/><path d="M12 15v2"/></svg></span><b>Secrets hidden</b><p>Secret values are detected, but only the name of the setting is reported.</p></div>
+  <div class="mini"><span class="ctl-ico"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M12 3l8 4v10l-8 4-8-4V7z"/><path d="M12 11v10"/><path d="M8 5l8 4"/></svg></span><b>No dependencies</b><p>The command line tool has no telemetry and no runtime packages.</p></div>
+</div>
 
   </main>
   <footer class="foot">
@@ -100,7 +186,7 @@
         <a class="brand" href="../"><span class="brand-mark"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M12 2.5l8 3v6c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10v-6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></span><span class="brand-name">Agent permissions check</span></a>
         <p class="about">An open-source check for AI agent identity and permissions. It runs on your machine and sends nothing anywhere.</p>
       </div>
-      <div><h4>Use it</h4><ul><li><a href="../check/">Check a config</a></li><li><a href="../check/#token">Check a token</a></li><li><a href="../cli/">Command line</a></li><li><a href="../examples/">Examples</a></li></ul></div>
+      <div><h4>Use it</h4><ul><li><a href="../check/">Check a config</a></li><li><a href="../check/#token">Check a token</a></li><li><a href="../run-locally/">Run it locally</a></li><li><a href="../cli/">Command line</a></li><li><a href="../examples/">Examples</a></li></ul></div>
       <div><h4>Learn</h4><ul><li><a href="../how-it-works/">How it works</a></li><li><a href="../rules/">Rules</a></li><li><a href="../roadmap/">Roadmap</a></li><li><a href="../troubleshooting/">Help</a></li></ul></div>
       <div><h4>Project</h4><ul><li><a href="https://github.com/akshay1410/agent-permissions-check" rel="noopener noreferrer">Source and issues</a></li><li><a href="https://akshay1410.github.io/writing/" rel="noopener noreferrer">The articles</a></li><li><a href="https://akshay1410.github.io/framework/" rel="noopener noreferrer">Five-control framework</a></li><li><a href="https://github.com/akshay1410/agent-permissions-check/blob/main/LICENSE" rel="noopener noreferrer">Licence: Apache-2.0</a></li></ul></div>
     </div>

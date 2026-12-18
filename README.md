@@ -8,9 +8,9 @@ A local-first check of MCP and AI agent configuration. It reads the config files
 
 Status: early prototype. The rule set is small on purpose.
 
-Try it in the browser: [akshay1410.github.io/agent-permissions-check](https://akshay1410.github.io/agent-permissions-check/). The [check page](https://akshay1410.github.io/agent-permissions-check/check/) has a Config tab and a Token tab. Add `#sample` (config) or `#token-sample` (token) to the address to see a result straight away.
+Try it in the browser: [akshay1410.github.io/agent-permissions-check](https://akshay1410.github.io/agent-permissions-check/). The [check page](https://akshay1410.github.io/agent-permissions-check/check/) has a Config tab and a Token tab. Add `#example` (config) or `#token-example` (token) to the address to see a result straight away.
 
-Docs on the site: [how it works](https://akshay1410.github.io/agent-permissions-check/how-it-works/), [CLI](https://akshay1410.github.io/agent-permissions-check/cli/), [examples](https://akshay1410.github.io/agent-permissions-check/examples/), [rules](https://akshay1410.github.io/agent-permissions-check/rules/), [roadmap](https://akshay1410.github.io/agent-permissions-check/roadmap/), [troubleshooting](https://akshay1410.github.io/agent-permissions-check/troubleshooting/) and [articles](https://akshay1410.github.io/agent-permissions-check/articles/).
+Docs on the site: [how it works](https://akshay1410.github.io/agent-permissions-check/how-it-works/), [run it locally](https://akshay1410.github.io/agent-permissions-check/run-locally/), [CLI](https://akshay1410.github.io/agent-permissions-check/cli/), [examples](https://akshay1410.github.io/agent-permissions-check/examples/), [rules](https://akshay1410.github.io/agent-permissions-check/rules/), [roadmap](https://akshay1410.github.io/agent-permissions-check/roadmap/), [troubleshooting](https://akshay1410.github.io/agent-permissions-check/troubleshooting/) and [articles](https://akshay1410.github.io/agent-permissions-check/articles/).
 
 ![The check page before a config is pasted: a diagram of how a tool call is checked](docs/images/empty-light.png)
 
@@ -41,7 +41,7 @@ pbpaste | apc token -
 apc token token.txt --format json --fail-on high
 ```
 
-Web version: `npm run build:web`, then open `site/check/index.html`. It makes no network requests; the page policy blocks them. It shows a severity bar, the five controls as a strip with a status each, a table of what every server can reach, findings grouped by control with copyable fixes, and an annotated copy of your config with the flagged servers marked. Reports can be downloaded as Markdown or JSON.
+Web version, locally: `npm run build:site`, then `python3 -m http.server 8080 --directory site` and open `http://localhost:8080/check/`. Opening `site/check/index.html` directly also works. The site has a light and a dark theme (toggle in the header, or `?theme=dark`). It makes no network requests; the page policy blocks them. It shows a severity bar, the five controls as a strip with a status each, a table of what every server can reach, findings grouped by control with copyable fixes, and an annotated copy of your config with the flagged servers marked. Reports can be downloaded as Markdown or JSON.
 
 ## Rules
 
@@ -68,6 +68,7 @@ These are indicators from the config file. The tool cannot see what a server doe
 npm run check      # typecheck and tests
 npm run build      # CLI in dist/, web page bundle and docs pages in site/
 npm run build:site # web page bundle and docs pages only
+npm run snapshots  # regenerate site/img/*.png (needs Google Chrome; run after build:site)
 npm run survey -- <folder>   # count rule hits over a local folder of configs
 ```
 

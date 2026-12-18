@@ -108,8 +108,33 @@ const EMPTY_FACTS = (): TokenFacts => ({
   otherClaims: [],
 });
 
+/** Find the token inside whatever was pasted: a bare token, a header line, a curl command, or a JSON response. */
+export function extractToken(input: string): string {
+  const text = input.trim();
+  if (text.startsWith('{')) {
+    try {
+      const parsed: unknown = JSON.parse(text);
+      if (isRecord(parsed)) {
+        for (const key of ['access_token', 'id_token', 'token', 'accessToken', 'jwt']) {
+          const value = parsed[key];
+          if (typeof value === 'string' && value.trim() !== '') return extractToken(value);
+        }
+      }
+    } catch {
+      // not JSON after all: fall through to the text search
+    }
+  }
+  const found = /eyJ[A-Za-z0-9_-]*={0,2}\.[A-Za-z0-9_-]*={0,2}\.[A-Za-z0-9_=-]*/.exec(text);
+  if (found) return found[0].replace(/=+(?=\.|$)/g, '');
+  return text
+    .replace(/^authorization\s*:\s*/i, '')
+    .replace(/^bearer\s+/i, '')
+    .replace(/^["'`]+|["'`,;]+$/g, '')
+    .replace(/\s+/g, '');
+}
+
 export function inspectToken(input: string, nowSeconds: number = Math.floor(Date.now() / 1000)): TokenReport {
-  const raw = input.trim().replace(/^bearer\s+/i, '');
+  const raw = extractToken(input);
   const unreadable = (message: string): TokenReport => ({
     readable: false,
     facts: EMPTY_FACTS(),
@@ -127,8 +152,15 @@ export function inspectToken(input: string, nowSeconds: number = Math.floor(Date
   });
 
   const parts = raw.split('.');
+  if (parts.length === 5) {
+    return unreadable('This looks like an encrypted token (five parts). Its claims cannot be read without the key.');
+  }
   if (parts.length !== 3 || parts.some((p, i) => i < 2 && p.length === 0)) {
-    return unreadable('The input is not a three-part JWT, so it may be an opaque token. Nothing can be said about it from here.');
+    return unreadable(
+      parts.length === 1
+        ? `The input has no dots, so it is not a JWT. It may be an opaque token (${raw.length} characters). Nothing can be said about it from here.`
+        : `The input has ${parts.length} dot-separated parts, and a JWT has three. It may be cut short, or an opaque token.`,
+    );
   }
 
   let header: unknown;

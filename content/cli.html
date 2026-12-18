@@ -1,10 +1,10 @@
-<!-- title: Use the CLI | description: Install, run, options, output formats, exit codes and a CI example for the apc command line tool. -->
+<!-- title: Use the CLI | description: Install, run, options, output formats, exit codes, token checks and a CI example for the apc command line tool. -->
 <h1>Use the command line tool</h1>
-<p class="lead">The <code>apc</code> command checks config files on your machine and prints a report. Use it for a quick look, or in CI to fail a build on serious findings.</p>
+<p class="lead">The <code>apc</code> command checks config files and access tokens on your machine and prints a report. Use it for a quick look, or in CI to fail a build on serious findings.</p>
 
-<h2>Run it</h2>
-<p>It is not on npm yet, so run it from a clone. You need Node 20 or later.</p>
-<pre><code>git clone https://github.com/akshay1410/agent-permissions-check.git
+<h2>Quick start</h2>
+<p>It is not on npm yet, so run it from a clone. You need Node 20 or later. For a step-by-step guide on macOS, Linux and Windows, see <a href="../run-locally/">Run it locally</a>.</p>
+<pre data-title="Terminal"><code class="lang-bash">git clone https://github.com/akshay1410/agent-permissions-check.git
 cd agent-permissions-check
 npm install
 npm run build:cli
@@ -43,6 +43,11 @@ node dist/cli.js --user</code></pre>
   </tbody>
 </table>
 
+<h2>Reading the output</h2>
+<p>This is the real output for the risky example. It is produced by the tool when this page is built, so it never drifts from what you get.</p>
+{{run:risky}}
+<p>The first block says what the setup lets an agent do, in plain words. Then each finding has a severity, a title, the rule id, the control and the server, a one-line message, and a fix. The last block is the five controls. Add <code>--verbose</code> for the reasoning behind each finding.</p>
+
 <h2>Exit codes</h2>
 <table class="plain">
   <thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead>
@@ -53,31 +58,30 @@ node dist/cli.js --user</code></pre>
   </tbody>
 </table>
 
-<h2>Reading the output</h2>
-<pre><code>examples/risky/.mcp.json  Claude Code (project), 4 servers
-
-  What this setup lets an agent do
-    files (Filesystem): read, write, move and delete files in the folders it is given
-      Runs without asking: read_file, write_file
-    ...
-
-  Findings (10)
-    HIGH    Tools run without asking
-            APC-AP-001, approval, server files
-            Auto-approves tools that look like they change things: write_file.
-            Fix: Remove the auto-approve entry, or limit it to read-only tools. ...
-
-Controls
-  identity       3 findings
-  authorisation  1 finding
-  approval       1 finding
-  containment    5 findings
-  evidence       not assessable from a config file</code></pre>
-<p>The first block says what the setup lets an agent do, in plain words. Then each finding has a severity, a title, the rule id, the control and the server, a one-line message, and a fix. The last block is the five controls.</p>
+<h2 id="token">Check an access token</h2>
+<p>A config file shows how an agent is set up to sign in. A token shows what it actually got. <code>apc token</code> reads a JWT access token and reports who it is for, who is acting, which server it is meant for, its scopes and how long it lives. It reads the claims only: there is no signature check, no network request, and the token is never printed.</p>
+<p>Pipe or redirect the token. Do not paste it as an argument, because shell history keeps it; the command refuses an argument that looks like a token.</p>
+<div class="tabgroup">
+  <div data-label="macOS" data-os="mac">
+<pre><code class="lang-bash">pbpaste | node dist/cli.js token -</code></pre>
+  </div>
+  <div data-label="Linux" data-os="linux">
+<pre><code class="lang-bash">xclip -o -selection clipboard | node dist/cli.js token -
+# Wayland: wl-paste | node dist/cli.js token -</code></pre>
+  </div>
+  <div data-label="Windows" data-os="windows">
+<pre><code class="lang-bash">Get-Clipboard | node dist/cli.js token -</code></pre>
+  </div>
+</div>
+<p>Or read it from a file, and fail a script on a serious finding:</p>
+<pre data-title="Terminal"><code class="lang-bash">node dist/cli.js token token.txt --fail-on high</code></pre>
+<p>What it accepts: a bare token, a whole JSON token response (the <code>access_token</code> is found inside), an <code>Authorization: Bearer ...</code> header, a quoted token, or a token wrapped over several lines. For a made-up token with a long lifetime and broad scopes, the output looks like this:</p>
+{{run:token}}
+<p>It checks for: an unsigned token, no record of who is acting (the <code>act</code> claim of RFC 8693), no audience or a wildcard audience (RFC 8707), broad scopes, no expiry or a lifetime over a day, and a non-https issuer. Findings use the ids <code>APC-TK-001</code> to <code>APC-TK-017</code>. An opaque (non-JWT) or encrypted token cannot be read this way, and the tool says so.</p>
 
 <h2>Use it in CI</h2>
 <p>This job checks out the tool next to your code, builds it, and fails the build if there is a high-severity finding in the repository's config files.</p>
-<pre><code>name: Agent config check
+<pre data-title=".github/workflows/agent-config.yml"><code class="lang-yaml">name: Agent config check
 on: [pull_request]
 jobs:
   apc:
@@ -95,13 +99,11 @@ jobs:
       - run: node apc/dist/cli.js . --fail-on high</code></pre>
 <p>A published package and a ready-made GitHub Action are on the roadmap, not built yet.</p>
 
-<h2 id="token">Check an access token</h2>
-<p>A config file shows how an agent is set up to sign in. A token shows what it actually got. <code>apc token</code> reads a JWT access token and reports who it is for, who is acting, which server it is meant for, its scopes and how long it lives. It reads the claims only: there is no signature check, no network request, and the token is never printed.</p>
-<pre><code>pbpaste | node dist/cli.js token -
-node dist/cli.js token token.txt --fail-on high</code></pre>
-<p>Pipe or redirect the token. Do not paste it as an argument, because shell history keeps it; the command refuses an argument that looks like a token. An opaque (non-JWT) token cannot be read this way, and the tool says so.</p>
-<p>It checks for: an unsigned token, no record of who is acting (the <code>act</code> claim of RFC 8693), no audience or a wildcard audience (RFC 8707), broad scopes, no expiry or a lifetime over a day, and a non-https issuer. Findings use the ids <code>APC-TK-001</code> to <code>APC-TK-017</code>.</p>
-
 <h2>JSON output</h2>
 <p>With <code>--format json</code> the output has <code>files</code>, <code>findings</code>, <code>controls</code> and a <code>disclaimer</code>. Each finding has <code>ruleId</code>, <code>severity</code>, <code>control</code>, <code>server</code>, <code>title</code>, <code>message</code>, <code>rationale</code>, <code>fix</code> and <code>learnMore</code>. Secret values are not included.</p>
-<pre><code>node dist/cli.js . --format json | jq '.findings[] | select(.severity=="high") | .ruleId'</code></pre>
+<pre data-title="Terminal"><code class="lang-bash">node dist/cli.js . --format json | jq '.findings[] | select(.severity=="high") | .ruleId'</code></pre>
+
+<div class="page-links">
+  <a class="btn primary" href="../run-locally/">Run it locally</a>
+  <a class="btn" href="../rules/">All rules</a>
+</div>

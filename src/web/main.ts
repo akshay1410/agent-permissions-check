@@ -2,6 +2,7 @@ import { scan } from '../core/engine';
 import type { LineRange } from '../core/locate';
 import { parseConfig } from '../core/parse';
 import { renderAnnotated, renderMessage, renderResults } from './render';
+import { CAREFUL, RISKY } from './samples';
 import { initTokenView, sampleToken } from './token-view';
 import { annotate, type Annotations } from './viewmodel';
 
@@ -201,10 +202,17 @@ for (const tab of [modeConfig, modeToken]) {
 function applyHash(): void {
   const hash = window.location.hash;
   if (hash === '#token') selectMode('token');
-  else if (hash === '#sample') {
+  else if (hash === '#sample' || hash === '#example') {
     selectMode('config');
     loadText(SAMPLE);
-  } else if (hash === '#token-sample') {
+  } else if (hash === '#risky' || hash === '#careful') {
+    selectMode('config');
+    loadText(hash === '#risky' ? RISKY : CAREFUL);
+  } else if (hash === '#risky-annotated') {
+    selectMode('config');
+    loadText(RISKY);
+    selectTab('annotated');
+  } else if (hash === '#token-example') {
     selectMode('token');
     tokenView.load(sampleToken());
   }
