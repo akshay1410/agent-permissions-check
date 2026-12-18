@@ -111,6 +111,83 @@ function verdict(result: ScanResult): HTMLElement {
     h('p', { class: 'muted' }, text.detail),
     severityBar(counts),
     legend,
+    fixFirst(result),
+  );
+}
+
+/** Jump to a finding, open it, and move keyboard focus to it. */
+function goToFinding(index: number): void {
+  const el = document.getElementById(`finding-${index}`) as HTMLDetailsElement | null;
+  if (!el) return;
+  const filtered = document.querySelector<HTMLElement>('.filterbar [aria-pressed="true"]');
+  if (el.hidden && filtered) (filtered.parentElement?.firstElementChild as HTMLElement | null)?.click();
+  el.open = true;
+  el.scrollIntoView({ block: 'center' });
+  el.querySelector<HTMLElement>('summary')?.focus();
+}
+
+/** The three most severe findings, each a link to its own entry below. */
+function fixFirst(result: ScanResult): HTMLElement | null {
+  const top = result.findings
+    .map((f, index) => ({ f, index }))
+    .filter((x) => x.f.severity === 'high' || x.f.severity === 'medium')
+    .slice(0, 3);
+  if (top.length === 0) return null;
+  const list = h('ol', { class: 'fixfirst' });
+  for (const { f, index } of top) {
+    list.append(
+      h(
+        'li',
+        {},
+        h(
+          'button',
+          { type: 'button', class: 'linkbtn', onclick: () => goToFinding(index) },
+          h('span', { class: `sev ${f.severity}` }, severityShape(f.severity), SEVERITY_LABEL[f.severity]),
+          h(
+            'span',
+            { class: 'fcol' },
+            h('span', { class: 'ftitle' }, f.title, f.server ? h('span', { class: 'fserver' }, f.server) : null),
+            h('span', { class: 'fmsg' }, f.message),
+          ),
+        ),
+      ),
+    );
+  }
+  const more = result.findings.length - top.length;
+  return h(
+    'div',
+    { class: 'fixfirst-wrap' },
+    h('h3', {}, 'Fix first'),
+    list,
+    more > 0 ? h('p', { class: 'muted small' }, `${more} more below, grouped by control.`) : null,
+  );
+}
+
+function permissionsCard(file: ConfigFile): HTMLElement | null {
+  const a = file.agent;
+  if (!a) return null;
+  const row = (label: string, items: string[]): HTMLElement =>
+    h(
+      'div',
+      { class: 'perm-row' },
+      h('h3', {}, label, h('span', { class: 'count' }, String(items.length))),
+      items.length === 0
+        ? h('p', { class: 'muted small' }, 'None.')
+        : h('ul', { class: 'perm-list' }, ...items.map((i) => h('li', {}, h('code', {}, i)))),
+    );
+  return h(
+    'section',
+    { class: 'card', 'aria-labelledby': 'perm-title' },
+    h('h2', { id: 'perm-title' }, 'What this file lets the agent do'),
+    h(
+      'p',
+      { class: 'muted' },
+      `Claude Code ${a.scope} settings. Allow rules skip the prompt. Ask rules always prompt. Deny rules block.`,
+    ),
+    row('Allowed without asking', a.allow),
+    row('Always asks', a.ask),
+    row('Denied', a.deny),
+    a.defaultMode ? h('p', {}, h('strong', {}, 'Default mode '), h('code', {}, a.defaultMode)) : null,
   );
 }
 
@@ -280,7 +357,7 @@ function finding(f: Finding, index: number, ctx: RenderContext, open: boolean): 
 
   return h(
     'details',
-    { class: `finding sev-${f.severity}`, open: open ? true : undefined },
+    { class: `finding sev-${f.severity}`, id: `finding-${index}`, open: open ? true : undefined },
     h(
       'summary',
       {},
@@ -489,7 +566,7 @@ export function renderResults(container: HTMLElement, ctx: RenderContext): void 
     ...notes,
     ...[shareSafe(ctx)].filter((n): n is HTMLElement => n !== null),
     controls(ctx.result),
-    matrix(ctx.file),
+    ...[ctx.file.agent ? permissionsCard(ctx.file) : matrix(ctx.file)].filter((n): n is HTMLElement => n !== null),
     findings(ctx),
     exportBar(ctx.result, ctx.text),
   );

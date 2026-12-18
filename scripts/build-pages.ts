@@ -156,10 +156,17 @@ const inline = (t: string): string => escape(t).replace(/`([^`]+)`/g, '<code>$1<
 
 function ruleTable(): string {
   const row = (r: (typeof rules)[number]): string =>
-    `<tr class="rule-row"><th scope="row"><a href="#${r.id}">${r.id}</a></th><td>${CONTROL_NAME[r.control] ?? r.control}</td><td>${escape(
+    `<tr class="rule-row" data-control="${r.control}" data-severity="${r.severity}"><th scope="row"><a href="#${r.id}">${r.id}</a></th><td data-label="Control">${CONTROL_NAME[r.control] ?? r.control}</td><td data-label="Severity">${escape(
       r.severityNote ?? cap(r.severity),
     )}</td><td>${inline(r.covers)}</td></tr>`;
-  return `<div class="filter"><label for="rule-filter">Filter the rules</label><input id="rule-filter" type="search" autocomplete="off" placeholder="For example: approval, high, APC-CT" data-filter=".rule-row, details.rule"><span class="muted small" id="rule-filter-count" aria-live="polite"></span></div><div class="table-wrap"><table class="plain"><thead><tr><th scope="col">Id</th><th scope="col">Control</th><th scope="col">Severity</th><th scope="col">Checks for</th></tr></thead><tbody>${rules
+  const chip = (label: string, value: string): string =>
+    `<button type="button" class="fchip" data-filter-set="${value}" aria-pressed="false">${label}</button>`;
+  const chips = `<div class="chips" role="group" aria-label="Quick filters">${chip('All', '')}${['identity', 'authorisation', 'approval', 'containment']
+    .map((c) => chip(cap(c), `control:${c}`))
+    .join('')}${['high', 'medium', 'low']
+    .map((c) => chip(`${cap(c)} severity`, `severity:${c}`))
+    .join('')}${chip('Claude Code settings', 'claude')}</div>`;
+  return `<div class="filter"><label for="rule-filter">Filter the rules</label><input id="rule-filter" type="search" autocomplete="off" placeholder="For example: approval, high, APC-CT" data-filter=".rule-row, details.rule"><span class="muted small" id="rule-filter-count" aria-live="polite"></span></div>${chips}<div class="table-wrap"><table class="plain"><thead><tr><th scope="col">Id</th><th scope="col">Control</th><th scope="col">Severity</th><th scope="col">Checks for</th></tr></thead><tbody>${rules
     .map(row)
     .join('')}</tbody></table></div>`;
 }
@@ -170,7 +177,7 @@ function ruleSections(): string {
       const chips = (r.owasp ?? [])
         .map((id) => `<a class="chip" href="${OWASP_URL}" rel="noopener noreferrer">OWASP ${id}</a>`)
         .join(' ');
-      return `<details class="rule fold" id="${r.id}">
+      return `<details class="rule fold" id="${r.id}" data-control="${r.control}" data-severity="${r.severity}">
   <summary><b>${r.id}</b> ${inline(r.title)} <span class="chip">${CONTROL_NAME[r.control] ?? r.control}</span> <span class="chip">${escape(
     r.severityNote ?? cap(r.severity),
   )}</span></summary>

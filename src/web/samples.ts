@@ -35,3 +35,19 @@ export const CAREFUL = `{
     }
   }
 }`;
+
+/** A Claude Code settings file, to show the permission rules. */
+export const SETTINGS = `{
+  "permissions": {
+    "allow": [
+      "Bash",
+      "Bash(npx *)",
+      "Bash(npm run test *)",
+      "WebFetch",
+      "Edit",
+      "mcp__github"
+    ],
+    "defaultMode": "bypassPermissions"
+  },
+  "enableAllProjectMcpServers": true
+}`;

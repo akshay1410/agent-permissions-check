@@ -188,19 +188,60 @@ function setupFilters(): void {
   for (const input of Array.from(document.querySelectorAll<HTMLInputElement>('input[data-filter]'))) {
     const selector = input.getAttribute('data-filter') ?? '';
     const count = document.getElementById(`${input.id}-count`);
-    input.addEventListener('input', () => {
+    const chips = Array.from(document.querySelectorAll<HTMLButtonElement>('button[data-filter-set]'));
+    const run = (): void => {
       const words = input.value.toLowerCase().split(/\s+/).filter(Boolean);
       const items = Array.from(document.querySelectorAll<HTMLElement>(selector));
       let shown = 0;
       for (const item of items) {
         const text = (item.textContent ?? '').toLowerCase();
-        const match = words.every((w) => text.includes(w));
+        // `control:approval` and `severity:high` match the row's own fields, so "high" does not match "highlight".
+        const match = words.every((w) => {
+          const m = /^(control|severity):(.+)$/.exec(w);
+          return m ? (item.dataset[m[1] ?? ''] ?? '') === m[2] : text.includes(w);
+        });
         item.hidden = !match;
         if (match && item.tagName === 'TR') shown++;
       }
       if (count) count.textContent = words.length ? `${shown} matching` : '';
-    });
+      for (const chip of chips) {
+        chip.setAttribute('aria-pressed', String(input.value.trim().toLowerCase() === (chip.dataset.filterSet ?? '')));
+      }
+    };
+    input.addEventListener('input', run);
+    for (const chip of chips) {
+      chip.addEventListener('click', () => {
+        input.value = chip.dataset.filterSet ?? '';
+        run();
+      });
+    }
+    run();
   }
+}
+
+/** Mark the dropdown entry for the section you are reading, and let Escape close menus. */
+function setupMenuState(): void {
+  const mark = (): void => {
+    const here = window.location.pathname.replace(/index\.html$/, '');
+    for (const a of Array.from(document.querySelectorAll<HTMLAnchorElement>('.nav .submenu a'))) {
+      const url = new URL(a.href, window.location.href);
+      const same = url.pathname.replace(/index\.html$/, '') === here && url.hash !== '' && url.hash === window.location.hash;
+      if (same) a.setAttribute('aria-current', 'location');
+      else a.removeAttribute('aria-current');
+    }
+  };
+  mark();
+  window.addEventListener('hashchange', mark);
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    const open = document.querySelector<HTMLElement>('.top[data-open="true"]');
+    if (open) {
+      open.setAttribute('data-open', 'false');
+      document.querySelector<HTMLButtonElement>('.nav-toggle')?.setAttribute('aria-expanded', 'false');
+    }
+    const active = document.activeElement;
+    if (active instanceof HTMLElement && active.closest('.submenu')) active.blur();
+  });
 }
 
 function ready(): void {
@@ -213,6 +254,7 @@ function ready(): void {
   setupTabs();
   setupMenu();
   setupFilters();
+  setupMenuState();
   revealHash();
   window.addEventListener('hashchange', revealHash);
 }

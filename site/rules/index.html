@@ -42,7 +42,7 @@
   </header>
   <div class="doc-hero"><div class="doc-hero-in"><div class="wrap"><h1>Rules</h1><p class="lead">25 rules, kept small on purpose. Each has an id, a control, a default severity, a reason and a fix. Severity can go up or down with context, for example plain http is high when a token is sent over it. This page is generated from the rule definitions in the code.</p></div></div></div>
   <main id="content" class="doc">
-<div class="filter"><label for="rule-filter">Filter the rules</label><input id="rule-filter" type="search" autocomplete="off" placeholder="For example: approval, high, APC-CT" data-filter=".rule-row, details.rule"><span class="muted small" id="rule-filter-count" aria-live="polite"></span></div><div class="table-wrap"><table class="plain"><thead><tr><th scope="col">Id</th><th scope="col">Control</th><th scope="col">Severity</th><th scope="col">Checks for</th></tr></thead><tbody><tr class="rule-row"><th scope="row"><a href="#APC-ID-001">APC-ID-001</a></th><td>Identity</td><td>High</td><td>A credential written in the file</td></tr><tr class="rule-row"><th scope="row"><a href="#APC-ID-002">APC-ID-002</a></th><td>Identity</td><td>Low</td><td>A remote server using a fixed token</td></tr><tr class="rule-row"><th scope="row"><a href="#APC-ID-003">APC-ID-003</a></th><td>Identity</td><td>High when the server also listens on every network interface</td><td>A switch such as --no-auth or AUTH_DISABLED=true</td></tr><tr class="rule-row"><th scope="row"><a href="#APC-AZ-001">APC-AZ-001</a></th><td>Authorisation</td><td>Medium, High for a filesystem server</td><td>Access to a whole drive or home folder</td></tr><tr class="rule-row"><th scope="row"><a href="#APC-AZ-002">APC-AZ-002</a></th><td>Authorisation</td><td>Medium</td><td>A scope such as *, admin or all</td></tr><tr class="rule-row"><th scope="row"><a href="#APC-AZ-003">APC-AZ-003</a></th><td>Authorisation</td><td>High when its tools also run without asking</td><td>A shell or terminal server</td></tr><tr class="rule-row"><th scope="row"><a href="#APC-AZ-004">APC-AZ-004</a></th><td>Authorisation</td><td>Medium</td><td>A database URL with a user such as postgres, root or admin</td></tr><tr class="rule-row"><th scope="row"><a href="#APC-AZ-005">APC-AZ-005</a></th><td>Authorisation</td><td>Medium when the server's tools also run without asking</td><td>A switch such as --allow-write or READ_ONLY=false</td></tr><tr class="rule-row"><th scope="row"><a href="#APC-AZ-006">APC-AZ-006</a></th><td>Authorisation</td><td>High</td><td>Claude Code allow rules that cover every shell command, or a runner such as bash, sudo or npx</td></tr><tr class="rule-row"><th scope="row"><a href="#APC-AZ-007">APC-AZ-007</a></th><td>Authorisation</td><td>Medium</td><td>Claude Code allow rules of the form mcp__server or mcp__server__*, and write-like MCP tools</td></tr><tr class="rule-row"><th scope="row"><a href="#APC-AP-001">APC-AP-001</a></th><td>Approval</td><td>High</td><td>Tools that run without asking</td></tr><tr class="rule-row"><th scope="row"><a href="#APC-AP-002">APC-AP-002</a></th><td>Approval</td><td>High</td><td>Switches such as --yolo or --dangerously-skip-permissions</td></tr><tr class="rule-row"><th scope="row"><a href="#APC-AP-003">APC-AP-003</a></th><td>Approval</td><td>High</td><td>Claude Code defaultMode set to bypassPermissions</td></tr><tr class="rule-row"><th scope="row"><a href="#APC-AP-004">APC-AP-004</a></th><td>Approval</td><td>High</td><td>Claude Code enableAllProjectMcpServers</td></tr><tr class="rule-row"><th scope="row"><a href="#APC-CT-001">APC-CT-001</a></th><td>Containment</td><td>Medium</td><td>Server code not pinned to a version</td></tr><tr class="rule-row"><th scope="row"><a href="#APC-CT-002">APC-CT-002</a></th><td>Containment</td><td>Medium, High with a token</td><td>A remote server over plain http</td></tr><tr class="rule-row"><th scope="row"><a href="#APC-CT-003">APC-CT-003</a></th><td>Containment</td><td>High</td><td>A container with host-level access</td></tr><tr class="rule-row"><th scope="row"><a href="#APC-CT-004">APC-CT-004</a></th><td>Containment</td><td>Medium, Low if one server covers all three</td><td>Private data, untrusted content and a way out together</td></tr><tr class="rule-row"><th scope="row"><a href="#APC-CT-005">APC-CT-005</a></th><td>Containment</td><td>High for sudo, curl | sh, rm -rf or hidden text; Medium for a shell wrapper</td><td>A launch command with a shell, sudo, curl | sh or rm -rf</td></tr><tr class="rule-row"><th scope="row"><a href="#APC-CT-006">APC-CT-006</a></th><td>Containment</td><td>High for a metadata address or a non-http scheme; Medium for a tunnel or public IP; Low for a private address</td><td>A server URL that is a tunnel, raw IP or metadata address</td></tr><tr class="rule-row"><th scope="row"><a href="#APC-CT-007">APC-CT-007</a></th><td>Containment</td><td>Medium</td><td>NODE_TLS_REJECT_UNAUTHORIZED=0, --insecure</td></tr><tr class="rule-row"><th scope="row"><a href="#APC-CT-008">APC-CT-008</a></th><td>Containment</td><td>Medium</td><td>A server told to listen on 0.0.0.0, or a container port published to all interfaces</td></tr><tr class="rule-row"><th scope="row"><a href="#APC-CT-009">APC-CT-009</a></th><td>Containment</td><td>High for an unconfined container profile or a strong capability such as SYS_ADMIN</td><td>A switch such as --no-sandbox, --security-opt seccomp=unconfined or --cap-add SYS_ADMIN</td></tr><tr class="rule-row"><th scope="row"><a href="#APC-CT-010">APC-CT-010</a></th><td>Containment</td><td>High</td><td>Zero-width, bidirectional or Unicode tag characters in a server entry</td></tr><tr class="rule-row"><th scope="row"><a href="#APC-CT-011">APC-CT-011</a></th><td>Containment</td><td>Medium</td><td>Claude Code allow rules for any website, for file changes with no path, or for network commands, and a home or root folder as an extra working directory</td></tr></tbody></table></div>
+<div class="filter"><label for="rule-filter">Filter the rules</label><input id="rule-filter" type="search" autocomplete="off" placeholder="For example: approval, high, APC-CT" data-filter=".rule-row, details.rule"><span class="muted small" id="rule-filter-count" aria-live="polite"></span></div><div class="chips" role="group" aria-label="Quick filters"><button type="button" class="fchip" data-filter-set="" aria-pressed="false">All</button><button type="button" class="fchip" data-filter-set="control:identity" aria-pressed="false">Identity</button><button type="button" class="fchip" data-filter-set="control:authorisation" aria-pressed="false">Authorisation</button><button type="button" class="fchip" data-filter-set="control:approval" aria-pressed="false">Approval</button><button type="button" class="fchip" data-filter-set="control:containment" aria-pressed="false">Containment</button><button type="button" class="fchip" data-filter-set="severity:high" aria-pressed="false">High severity</button><button type="button" class="fchip" data-filter-set="severity:medium" aria-pressed="false">Medium severity</button><button type="button" class="fchip" data-filter-set="severity:low" aria-pressed="false">Low severity</button><button type="button" class="fchip" data-filter-set="claude" aria-pressed="false">Claude Code settings</button></div><div class="table-wrap"><table class="plain"><thead><tr><th scope="col">Id</th><th scope="col">Control</th><th scope="col">Severity</th><th scope="col">Checks for</th></tr></thead><tbody><tr class="rule-row" data-control="identity" data-severity="high"><th scope="row"><a href="#APC-ID-001">APC-ID-001</a></th><td data-label="Control">Identity</td><td data-label="Severity">High</td><td>A credential written in the file</td></tr><tr class="rule-row" data-control="identity" data-severity="low"><th scope="row"><a href="#APC-ID-002">APC-ID-002</a></th><td data-label="Control">Identity</td><td data-label="Severity">Low</td><td>A remote server using a fixed token</td></tr><tr class="rule-row" data-control="identity" data-severity="medium"><th scope="row"><a href="#APC-ID-003">APC-ID-003</a></th><td data-label="Control">Identity</td><td data-label="Severity">High when the server also listens on every network interface</td><td>A switch such as --no-auth or AUTH_DISABLED=true</td></tr><tr class="rule-row" data-control="authorisation" data-severity="medium"><th scope="row"><a href="#APC-AZ-001">APC-AZ-001</a></th><td data-label="Control">Authorisation</td><td data-label="Severity">Medium, High for a filesystem server</td><td>Access to a whole drive or home folder</td></tr><tr class="rule-row" data-control="authorisation" data-severity="medium"><th scope="row"><a href="#APC-AZ-002">APC-AZ-002</a></th><td data-label="Control">Authorisation</td><td data-label="Severity">Medium</td><td>A scope such as *, admin or all</td></tr><tr class="rule-row" data-control="authorisation" data-severity="medium"><th scope="row"><a href="#APC-AZ-003">APC-AZ-003</a></th><td data-label="Control">Authorisation</td><td data-label="Severity">High when its tools also run without asking</td><td>A shell or terminal server</td></tr><tr class="rule-row" data-control="authorisation" data-severity="medium"><th scope="row"><a href="#APC-AZ-004">APC-AZ-004</a></th><td data-label="Control">Authorisation</td><td data-label="Severity">Medium</td><td>A database URL with a user such as postgres, root or admin</td></tr><tr class="rule-row" data-control="authorisation" data-severity="low"><th scope="row"><a href="#APC-AZ-005">APC-AZ-005</a></th><td data-label="Control">Authorisation</td><td data-label="Severity">Medium when the server's tools also run without asking</td><td>A switch such as --allow-write or READ_ONLY=false</td></tr><tr class="rule-row" data-control="authorisation" data-severity="high"><th scope="row"><a href="#APC-AZ-006">APC-AZ-006</a></th><td data-label="Control">Authorisation</td><td data-label="Severity">High</td><td>Claude Code allow rules that cover every shell command, or a runner such as bash, sudo or npx</td></tr><tr class="rule-row" data-control="authorisation" data-severity="medium"><th scope="row"><a href="#APC-AZ-007">APC-AZ-007</a></th><td data-label="Control">Authorisation</td><td data-label="Severity">Medium</td><td>Claude Code allow rules of the form mcp__server or mcp__server__*, and write-like MCP tools</td></tr><tr class="rule-row" data-control="approval" data-severity="high"><th scope="row"><a href="#APC-AP-001">APC-AP-001</a></th><td data-label="Control">Approval</td><td data-label="Severity">High</td><td>Tools that run without asking</td></tr><tr class="rule-row" data-control="approval" data-severity="high"><th scope="row"><a href="#APC-AP-002">APC-AP-002</a></th><td data-label="Control">Approval</td><td data-label="Severity">High</td><td>Switches such as --yolo or --dangerously-skip-permissions</td></tr><tr class="rule-row" data-control="approval" data-severity="high"><th scope="row"><a href="#APC-AP-003">APC-AP-003</a></th><td data-label="Control">Approval</td><td data-label="Severity">High</td><td>Claude Code defaultMode set to bypassPermissions</td></tr><tr class="rule-row" data-control="approval" data-severity="high"><th scope="row"><a href="#APC-AP-004">APC-AP-004</a></th><td data-label="Control">Approval</td><td data-label="Severity">High</td><td>Claude Code enableAllProjectMcpServers</td></tr><tr class="rule-row" data-control="containment" data-severity="medium"><th scope="row"><a href="#APC-CT-001">APC-CT-001</a></th><td data-label="Control">Containment</td><td data-label="Severity">Medium</td><td>Server code not pinned to a version</td></tr><tr class="rule-row" data-control="containment" data-severity="medium"><th scope="row"><a href="#APC-CT-002">APC-CT-002</a></th><td data-label="Control">Containment</td><td data-label="Severity">Medium, High with a token</td><td>A remote server over plain http</td></tr><tr class="rule-row" data-control="containment" data-severity="high"><th scope="row"><a href="#APC-CT-003">APC-CT-003</a></th><td data-label="Control">Containment</td><td data-label="Severity">High</td><td>A container with host-level access</td></tr><tr class="rule-row" data-control="containment" data-severity="medium"><th scope="row"><a href="#APC-CT-004">APC-CT-004</a></th><td data-label="Control">Containment</td><td data-label="Severity">Medium, Low if one server covers all three</td><td>Private data, untrusted content and a way out together</td></tr><tr class="rule-row" data-control="containment" data-severity="medium"><th scope="row"><a href="#APC-CT-005">APC-CT-005</a></th><td data-label="Control">Containment</td><td data-label="Severity">High for sudo, curl | sh, rm -rf or hidden text; Medium for a shell wrapper</td><td>A launch command with a shell, sudo, curl | sh or rm -rf</td></tr><tr class="rule-row" data-control="containment" data-severity="medium"><th scope="row"><a href="#APC-CT-006">APC-CT-006</a></th><td data-label="Control">Containment</td><td data-label="Severity">High for a metadata address or a non-http scheme; Medium for a tunnel or public IP; Low for a private address</td><td>A server URL that is a tunnel, raw IP or metadata address</td></tr><tr class="rule-row" data-control="containment" data-severity="medium"><th scope="row"><a href="#APC-CT-007">APC-CT-007</a></th><td data-label="Control">Containment</td><td data-label="Severity">Medium</td><td>NODE_TLS_REJECT_UNAUTHORIZED=0, --insecure</td></tr><tr class="rule-row" data-control="containment" data-severity="medium"><th scope="row"><a href="#APC-CT-008">APC-CT-008</a></th><td data-label="Control">Containment</td><td data-label="Severity">Medium</td><td>A server told to listen on 0.0.0.0, or a container port published to all interfaces</td></tr><tr class="rule-row" data-control="containment" data-severity="medium"><th scope="row"><a href="#APC-CT-009">APC-CT-009</a></th><td data-label="Control">Containment</td><td data-label="Severity">High for an unconfined container profile or a strong capability such as SYS_ADMIN</td><td>A switch such as --no-sandbox, --security-opt seccomp=unconfined or --cap-add SYS_ADMIN</td></tr><tr class="rule-row" data-control="containment" data-severity="high"><th scope="row"><a href="#APC-CT-010">APC-CT-010</a></th><td data-label="Control">Containment</td><td data-label="Severity">High</td><td>Zero-width, bidirectional or Unicode tag characters in a server entry</td></tr><tr class="rule-row" data-control="containment" data-severity="medium"><th scope="row"><a href="#APC-CT-011">APC-CT-011</a></th><td data-label="Control">Containment</td><td data-label="Severity">Medium</td><td>Claude Code allow rules for any website, for file changes with no path, or for network commands, and a home or root folder as an extra working directory</td></tr></tbody></table></div>
 <p>Evidence has no rule. What is recorded when an agent acts cannot be seen in a config file.</p>
 
 <h2 id="owasp">How the rules map to the OWASP MCP Top 10</h2>
@@ -66,175 +66,175 @@
 }</code></pre></div>
 <p>Suppressed findings are not lost. They are counted in the report, and a suppression past its date is reported again with a note.</p>
 
-<details class="rule fold" id="APC-ID-001">
+<details class="rule fold" id="APC-ID-001" data-control="identity" data-severity="high">
   <summary><b>APC-ID-001</b> Credential written directly in the config <span class="chip">Identity</span> <span class="chip">High</span></summary>
   <p class="rule-meta"><a class="chip" href="https://owasp.org/www-project-mcp-top-10/" rel="noopener noreferrer">OWASP MCP01</a></p>
   <p><strong>Why it matters.</strong> A secret stored in a config file is copied into backups, screenshots, repositories and chat. Anything that can read the file gets the same standing access as the agent.</p>
   <p><strong>Fix.</strong> Do not write the secret in the file. Use an environment variable set outside it, or in VS Code an ${input:...} prompt. Then rotate the credential that was exposed.</p>
   <p class="muted small">Silence it with <code>apc explain APC-ID-001</code> for the exact lines to add to <code>.apc.json</code>.</p>
 </details>
-<details class="rule fold" id="APC-ID-002">
+<details class="rule fold" id="APC-ID-002" data-control="identity" data-severity="low">
   <summary><b>APC-ID-002</b> Remote server authenticated with a fixed token <span class="chip">Identity</span> <span class="chip">Low</span></summary>
   <p class="rule-meta"><a class="chip" href="https://owasp.org/www-project-mcp-top-10/" rel="noopener noreferrer">OWASP MCP01</a> <a class="chip" href="https://owasp.org/www-project-mcp-top-10/" rel="noopener noreferrer">OWASP MCP07</a></p>
   <p><strong>Why it matters.</strong> A fixed token in a header makes the server see whoever owns the token, not the person using the agent, and the token is not tied to one service. An OAuth flow with a token meant for that server (RFC 8707 resource indicator) avoids both problems.</p>
   <p><strong>Fix.</strong> If the server supports OAuth, let the client sign in so the token belongs to the person and to that server. Otherwise use the narrowest token the provider offers and keep it short-lived.</p>
   <p class="muted small">Silence it with <code>apc explain APC-ID-002</code> for the exact lines to add to <code>.apc.json</code>.</p>
 </details>
-<details class="rule fold" id="APC-ID-003">
+<details class="rule fold" id="APC-ID-003" data-control="identity" data-severity="medium">
   <summary><b>APC-ID-003</b> Authentication is switched off on the server <span class="chip">Identity</span> <span class="chip">High when the server also listens on every network interface</span></summary>
   <p class="rule-meta"><a class="chip" href="https://owasp.org/www-project-mcp-top-10/" rel="noopener noreferrer">OWASP MCP07</a></p>
   <p><strong>Why it matters.</strong> A server that skips authentication cannot tell who is calling it. On loopback that means any program on your machine; on a network it means anyone who can reach it. It is the most common shape of an exposed MCP server.</p>
   <p><strong>Fix.</strong> Turn authentication on (a token or OAuth) even for local use, or keep the server on stdio so only the client that started it can talk to it. Do not combine a disabled login with a network address.</p>
   <p class="muted small">Silence it with <code>apc explain APC-ID-003</code> for the exact lines to add to <code>.apc.json</code>.</p>
 </details>
-<details class="rule fold" id="APC-AZ-001">
+<details class="rule fold" id="APC-AZ-001" data-control="authorisation" data-severity="medium">
   <summary><b>APC-AZ-001</b> Access to a whole drive or home folder <span class="chip">Authorisation</span> <span class="chip">Medium, High for a filesystem server</span></summary>
   <p class="rule-meta"><a class="chip" href="https://owasp.org/www-project-mcp-top-10/" rel="noopener noreferrer">OWASP MCP02</a></p>
   <p><strong>Why it matters.</strong> An agent given the root or home folder can read every file you can, including SSH keys, cloud credentials and browser data. A scope should match the task.</p>
   <p><strong>Fix.</strong> Give the server only the project folder it needs, for example the repository directory.</p>
   <p class="muted small">Silence it with <code>apc explain APC-AZ-001</code> for the exact lines to add to <code>.apc.json</code>.</p>
 </details>
-<details class="rule fold" id="APC-AZ-002">
+<details class="rule fold" id="APC-AZ-002" data-control="authorisation" data-severity="medium">
   <summary><b>APC-AZ-002</b> Asks for a very broad scope <span class="chip">Authorisation</span> <span class="chip">Medium</span></summary>
   <p class="rule-meta"><a class="chip" href="https://owasp.org/www-project-mcp-top-10/" rel="noopener noreferrer">OWASP MCP02</a></p>
   <p><strong>Why it matters.</strong> A wildcard or admin scope gives the token far more than the task needs. If the agent or the token leaks, everything that scope covers is exposed. Start narrow and add scopes when a task needs them.</p>
   <p><strong>Fix.</strong> Request only the scopes the tools use (for example read-only ones) and add more on demand.</p>
   <p class="muted small">Silence it with <code>apc explain APC-AZ-002</code> for the exact lines to add to <code>.apc.json</code>.</p>
 </details>
-<details class="rule fold" id="APC-AZ-003">
+<details class="rule fold" id="APC-AZ-003" data-control="authorisation" data-severity="medium">
   <summary><b>APC-AZ-003</b> Server can run commands on your machine <span class="chip">Authorisation</span> <span class="chip">High when its tools also run without asking</span></summary>
   <p class="rule-meta"><a class="chip" href="https://owasp.org/www-project-mcp-top-10/" rel="noopener noreferrer">OWASP MCP05</a></p>
   <p><strong>Why it matters.</strong> A shell server turns any text the agent reads into something that can run on your machine with your permissions. That makes prompt injection much more costly than it is with a read-only tool.</p>
   <p><strong>Fix.</strong> Prefer narrow tools over a general shell. If you need one, require approval for every call, restrict its folder, and run it in a container or throwaway environment.</p>
   <p class="muted small">Silence it with <code>apc explain APC-AZ-003</code> for the exact lines to add to <code>.apc.json</code>.</p>
 </details>
-<details class="rule fold" id="APC-AZ-004">
+<details class="rule fold" id="APC-AZ-004" data-control="authorisation" data-severity="medium">
   <summary><b>APC-AZ-004</b> Database connection uses an administrator account <span class="chip">Authorisation</span> <span class="chip">Medium</span></summary>
   <p class="rule-meta"><a class="chip" href="https://owasp.org/www-project-mcp-top-10/" rel="noopener noreferrer">OWASP MCP02</a></p>
   <p><strong>Why it matters.</strong> An agent that connects as the database owner can read every table, change data and drop schemas. A manipulated prompt then has the same reach as the person who set the database up.</p>
   <p><strong>Fix.</strong> Create a separate database user for the agent, grant it only the tables it needs (SELECT only to start with), and put that user in the connection string.</p>
   <p class="muted small">Silence it with <code>apc explain APC-AZ-004</code> for the exact lines to add to <code>.apc.json</code>.</p>
 </details>
-<details class="rule fold" id="APC-AZ-005">
+<details class="rule fold" id="APC-AZ-005" data-control="authorisation" data-severity="low">
   <summary><b>APC-AZ-005</b> Write access is switched on <span class="chip">Authorisation</span> <span class="chip">Medium when the server's tools also run without asking</span></summary>
   <p class="rule-meta"><a class="chip" href="https://owasp.org/www-project-mcp-top-10/" rel="noopener noreferrer">OWASP MCP02</a></p>
   <p><strong>Why it matters.</strong> Many servers start read-only and need a switch to change data. Turning it on is sometimes the whole point, but it widens what a manipulated agent can do from reading to changing and deleting.</p>
   <p><strong>Fix.</strong> Keep the server read-only unless the task needs writes. If it does, scope the credential to what may change, and keep approval on for the write tools.</p>
   <p class="muted small">Silence it with <code>apc explain APC-AZ-005</code> for the exact lines to add to <code>.apc.json</code>.</p>
 </details>
-<details class="rule fold" id="APC-AZ-006">
+<details class="rule fold" id="APC-AZ-006" data-control="authorisation" data-severity="high">
   <summary><b>APC-AZ-006</b> An allow rule lets the agent run any command <span class="chip">Authorisation</span> <span class="chip">High</span></summary>
   <p class="rule-meta"></p>
   <p><strong>Why it matters.</strong> An allow rule skips the prompt for what it matches. A bare Bash rule matches every command. A rule for a runner such as <code>npx *</code>, <code>bash -c *</code> or <code>docker exec *</code> matches whatever program you put after it. Either way a manipulated agent can run anything, and a deny rule for one command (such as curl) does not stop the same call being made another way.</p>
   <p><strong>Fix.</strong> Allow only the exact commands the agent needs, for example <code>Bash(npm run test *)</code> or <code>Bash(git diff *)</code>. Remove the bare Bash rule and any rule that ends in a runner followed by a wildcard.</p>
   <p class="muted small">Silence it with <code>apc explain APC-AZ-006</code> for the exact lines to add to <code>.apc.json</code>.</p>
 </details>
-<details class="rule fold" id="APC-AZ-007">
+<details class="rule fold" id="APC-AZ-007" data-control="authorisation" data-severity="medium">
   <summary><b>APC-AZ-007</b> An allow rule covers a whole MCP server or a tool that changes things <span class="chip">Authorisation</span> <span class="chip">Medium</span></summary>
   <p class="rule-meta"><a class="chip" href="https://owasp.org/www-project-mcp-top-10/" rel="noopener noreferrer">OWASP MCP06</a></p>
   <p><strong>Why it matters.</strong> An allow rule for <code>mcp__server</code> or <code>mcp__server__*</code> approves every tool that server offers now and in future, including ones added by an update. A rule for a single tool that creates, sends, deletes or runs things removes the prompt for exactly the calls that matter most.</p>
   <p><strong>Fix.</strong> Allow the read-only tools by name, for example <code>mcp__github__get_issue</code>, and keep the prompt for the rest.</p>
   <p class="muted small">Silence it with <code>apc explain APC-AZ-007</code> for the exact lines to add to <code>.apc.json</code>.</p>
 </details>
-<details class="rule fold" id="APC-AP-001">
+<details class="rule fold" id="APC-AP-001" data-control="approval" data-severity="high">
   <summary><b>APC-AP-001</b> Tools run without asking <span class="chip">Approval</span> <span class="chip">High</span></summary>
   <p class="rule-meta"><a class="chip" href="https://owasp.org/www-project-mcp-top-10/" rel="noopener noreferrer">OWASP MCP06</a></p>
   <p><strong>Why it matters.</strong> Auto-approval removes the point where a person sees the tool and its arguments. If the agent is manipulated, nothing stops the call. Keep approval for actions that change things, send data out or cannot be undone.</p>
   <p><strong>Fix.</strong> Remove the auto-approve entry, or limit it to read-only tools. Keep the prompt for anything that writes, sends or deletes.</p>
   <p class="muted small">Silence it with <code>apc explain APC-AP-001</code> for the exact lines to add to <code>.apc.json</code>.</p>
 </details>
-<details class="rule fold" id="APC-AP-002">
+<details class="rule fold" id="APC-AP-002" data-control="approval" data-severity="high">
   <summary><b>APC-AP-002</b> Started with a switch that turns off confirmation or safety checks <span class="chip">Approval</span> <span class="chip">High</span></summary>
   <p class="rule-meta"><a class="chip" href="https://owasp.org/www-project-mcp-top-10/" rel="noopener noreferrer">OWASP MCP02</a></p>
   <p><strong>Why it matters.</strong> A switch that skips confirmation or the sandbox removes the person from the loop or the boundary around the server. It is meant for throwaway test setups, not for a config that stays in use.</p>
   <p><strong>Fix.</strong> Remove the switch. If the server needs it to work, run that server in a disposable container or profile and keep it out of the config you use every day.</p>
   <p class="muted small">Silence it with <code>apc explain APC-AP-002</code> for the exact lines to add to <code>.apc.json</code>.</p>
 </details>
-<details class="rule fold" id="APC-AP-003">
+<details class="rule fold" id="APC-AP-003" data-control="approval" data-severity="high">
   <summary><b>APC-AP-003</b> The permission mode skips prompts <span class="chip">Approval</span> <span class="chip">High</span></summary>
   <p class="rule-meta"><a class="chip" href="https://owasp.org/www-project-mcp-top-10/" rel="noopener noreferrer">OWASP MCP02</a></p>
   <p><strong>Why it matters.</strong> bypassPermissions runs every tool without asking. Current Claude Code ignores this value when it comes from a project or local settings file, but older versions honoured it, and a file that carries it invites the next person to copy it into their own settings.</p>
   <p><strong>Fix.</strong> Remove <code>defaultMode: bypassPermissions</code>. Use <code>acceptEdits</code> or <code>plan</code> if you want fewer prompts, and allow specific commands instead. To forbid the mode, set <code>permissions.disableBypassPermissionsMode</code> to <code>disable</code> in managed settings.</p>
   <p class="muted small">Silence it with <code>apc explain APC-AP-003</code> for the exact lines to add to <code>.apc.json</code>.</p>
 </details>
-<details class="rule fold" id="APC-AP-004">
+<details class="rule fold" id="APC-AP-004" data-control="approval" data-severity="high">
   <summary><b>APC-AP-004</b> Project MCP servers are approved without asking <span class="chip">Approval</span> <span class="chip">High</span></summary>
   <p class="rule-meta"><a class="chip" href="https://owasp.org/www-project-mcp-top-10/" rel="noopener noreferrer">OWASP MCP06</a></p>
   <p><strong>Why it matters.</strong> Servers in a repository's .mcp.json normally need your approval before they start, because they run code on your machine. With <code>enableAllProjectMcpServers</code> on, whoever edits .mcp.json decides what runs, and a pull request can add a server you never see.</p>
   <p><strong>Fix.</strong> Remove <code>enableAllProjectMcpServers</code>. Approve servers one by one, or list the ones you have reviewed in <code>enabledMcpjsonServers</code>.</p>
   <p class="muted small">Silence it with <code>apc explain APC-AP-004</code> for the exact lines to add to <code>.apc.json</code>.</p>
 </details>
-<details class="rule fold" id="APC-CT-001">
+<details class="rule fold" id="APC-CT-001" data-control="containment" data-severity="medium">
   <summary><b>APC-CT-001</b> Server code is not pinned to a version <span class="chip">Containment</span> <span class="chip">Medium</span></summary>
   <p class="rule-meta"><a class="chip" href="https://owasp.org/www-project-mcp-top-10/" rel="noopener noreferrer">OWASP MCP04</a></p>
   <p><strong>Why it matters.</strong> A launcher that fetches the latest release runs new code every time it starts. A compromised or changed release reaches your machine with the access you gave the server.</p>
   <p><strong>Fix.</strong> Pin an exact version (for example package@1.2.3, a specific image tag or digest) and update it on purpose.</p>
   <p class="muted small">Silence it with <code>apc explain APC-CT-001</code> for the exact lines to add to <code>.apc.json</code>.</p>
 </details>
-<details class="rule fold" id="APC-CT-002">
+<details class="rule fold" id="APC-CT-002" data-control="containment" data-severity="medium">
   <summary><b>APC-CT-002</b> Remote server reached over plain http <span class="chip">Containment</span> <span class="chip">Medium, High with a token</span></summary>
   <p class="rule-meta"></p>
   <p><strong>Why it matters.</strong> Traffic over http can be read or changed on the way. Tool arguments, results and any token in a header are exposed.</p>
   <p><strong>Fix.</strong> Use an https URL. Plain http is acceptable only for a server on your own machine.</p>
   <p class="muted small">Silence it with <code>apc explain APC-CT-002</code> for the exact lines to add to <code>.apc.json</code>.</p>
 </details>
-<details class="rule fold" id="APC-CT-003">
+<details class="rule fold" id="APC-CT-003" data-control="containment" data-severity="high">
   <summary><b>APC-CT-003</b> Container started with host-level access <span class="chip">Containment</span> <span class="chip">High</span></summary>
   <p class="rule-meta"><a class="chip" href="https://owasp.org/www-project-mcp-top-10/" rel="noopener noreferrer">OWASP MCP05</a></p>
   <p><strong>Why it matters.</strong> A container that shares the host network, runs privileged or mounts the whole drive or the Docker socket is not much of a boundary. A manipulated agent can reach the host through it.</p>
   <p><strong>Fix.</strong> Run the container without --privileged or host networking, and mount only the folder the server needs.</p>
   <p class="muted small">Silence it with <code>apc explain APC-CT-003</code> for the exact lines to add to <code>.apc.json</code>.</p>
 </details>
-<details class="rule fold" id="APC-CT-004">
+<details class="rule fold" id="APC-CT-004" data-control="containment" data-severity="medium">
   <summary><b>APC-CT-004</b> Private data, untrusted content and a way out in one setup <span class="chip">Containment</span> <span class="chip">Medium, Low if one server covers all three</span></summary>
   <p class="rule-meta"><a class="chip" href="https://owasp.org/www-project-mcp-top-10/" rel="noopener noreferrer">OWASP MCP06</a> <a class="chip" href="https://owasp.org/www-project-mcp-top-10/" rel="noopener noreferrer">OWASP MCP10</a></p>
   <p><strong>Why it matters.</strong> Prompt injection works when an agent can read private data, read text an attacker can write, and send something out. Any one of these is fine alone. Together in one session they let a hidden instruction in a web page or issue carry your data away.</p>
   <p><strong>Fix.</strong> Split the setup so that no single session has all three, for example keep the web-reading server in a different profile from the one with your files, or require approval for every outbound tool.</p>
   <p class="muted small">Silence it with <code>apc explain APC-CT-004</code> for the exact lines to add to <code>.apc.json</code>.</p>
 </details>
-<details class="rule fold" id="APC-CT-005">
+<details class="rule fold" id="APC-CT-005" data-control="containment" data-severity="medium">
   <summary><b>APC-CT-005</b> Server starts through a shell or a risky command <span class="chip">Containment</span> <span class="chip">High for sudo, curl | sh, rm -rf or hidden text; Medium for a shell wrapper</span></summary>
   <p class="rule-meta"><a class="chip" href="https://owasp.org/www-project-mcp-top-10/" rel="noopener noreferrer">OWASP MCP05</a> <a class="chip" href="https://owasp.org/www-project-mcp-top-10/" rel="noopener noreferrer">OWASP MCP04</a></p>
   <p><strong>Why it matters.</strong> The launch command runs on your machine with your permissions every time the client starts. A shell string hides what really runs, and patterns such as sudo, curl | sh or rm -rf turn a small mistake or a changed config into full control of the machine.</p>
   <p><strong>Fix.</strong> Start the server directly (command plus arguments, for example npx with a pinned package) instead of through sh -c. Remove sudo, download-and-run and delete commands from the launch line, and keep the server away from credential folders.</p>
   <p class="muted small">Silence it with <code>apc explain APC-CT-005</code> for the exact lines to add to <code>.apc.json</code>.</p>
 </details>
-<details class="rule fold" id="APC-CT-006">
+<details class="rule fold" id="APC-CT-006" data-control="containment" data-severity="medium">
   <summary><b>APC-CT-006</b> Remote server at a tunnel, a bare address or an internal address <span class="chip">Containment</span> <span class="chip">High for a metadata address or a non-http scheme; Medium for a tunnel or public IP; Low for a private address</span></summary>
   <p class="rule-meta"><a class="chip" href="https://owasp.org/www-project-mcp-top-10/" rel="noopener noreferrer">OWASP MCP09</a></p>
   <p><strong>Why it matters.</strong> Tunnel hosts and bare IP addresses are easy to stand up and hard to attribute, which is how shadow servers appear in a setup. A cloud metadata address (169.254.169.254) is where instance credentials live, and a non-http scheme in a server URL has no business there.</p>
   <p><strong>Fix.</strong> Use the provider's own https hostname for the server. If this is a server you run, give it a stable name and a certificate. Remove metadata addresses and non-http schemes from the config.</p>
   <p class="muted small">Silence it with <code>apc explain APC-CT-006</code> for the exact lines to add to <code>.apc.json</code>.</p>
 </details>
-<details class="rule fold" id="APC-CT-007">
+<details class="rule fold" id="APC-CT-007" data-control="containment" data-severity="medium">
   <summary><b>APC-CT-007</b> Certificate checking is turned off <span class="chip">Containment</span> <span class="chip">Medium</span></summary>
   <p class="rule-meta"></p>
   <p><strong>Why it matters.</strong> With certificate checking off, the server cannot prove who it is, so anyone on the path can pose as the service and read tokens and tool results.</p>
   <p><strong>Fix.</strong> Remove the switch and trust the right certificate authority instead (for example NODE_EXTRA_CA_CERTS for a company CA).</p>
   <p class="muted small">Silence it with <code>apc explain APC-CT-007</code> for the exact lines to add to <code>.apc.json</code>.</p>
 </details>
-<details class="rule fold" id="APC-CT-008">
+<details class="rule fold" id="APC-CT-008" data-control="containment" data-severity="medium">
   <summary><b>APC-CT-008</b> Server listens on every network interface <span class="chip">Containment</span> <span class="chip">Medium</span></summary>
   <p class="rule-meta"></p>
   <p><strong>Why it matters.</strong> A server bound to 0.0.0.0 (or a container port published without 127.0.0.1) answers anyone who can reach the machine: the local network, a coffee-shop Wi-Fi, a VPN. Local MCP servers have been exposed this way, and without a login a stranger gets the same tools your agent has.</p>
   <p><strong>Fix.</strong> Bind to 127.0.0.1 (for a container, publish as 127.0.0.1:PORT:PORT). If other machines must reach it, put an authenticating proxy in front and keep the server itself on loopback.</p>
   <p class="muted small">Silence it with <code>apc explain APC-CT-008</code> for the exact lines to add to <code>.apc.json</code>.</p>
 </details>
-<details class="rule fold" id="APC-CT-009">
+<details class="rule fold" id="APC-CT-009" data-control="containment" data-severity="medium">
   <summary><b>APC-CT-009</b> A sandbox or container safeguard is turned off <span class="chip">Containment</span> <span class="chip">High for an unconfined container profile or a strong capability such as SYS_ADMIN</span></summary>
   <p class="rule-meta"><a class="chip" href="https://owasp.org/www-project-mcp-top-10/" rel="noopener noreferrer">OWASP MCP05</a></p>
   <p><strong>Why it matters.</strong> Sandboxes and container profiles are what limit the damage when a tool is tricked into running something hostile. Switching one off removes the layer that was meant to catch it, and the agent then acts with whatever the process can do.</p>
   <p><strong>Fix.</strong> Remove the switch. If a browser needs --no-sandbox inside a container, run that container as a non-root user with a minimal profile and no mounted secrets instead.</p>
   <p class="muted small">Silence it with <code>apc explain APC-CT-009</code> for the exact lines to add to <code>.apc.json</code>.</p>
 </details>
-<details class="rule fold" id="APC-CT-010">
+<details class="rule fold" id="APC-CT-010" data-control="containment" data-severity="high">
   <summary><b>APC-CT-010</b> Hidden or direction-changing characters in the config <span class="chip">Containment</span> <span class="chip">High</span></summary>
   <p class="rule-meta"></p>
   <p><strong>Why it matters.</strong> Characters you cannot see can make a launch line read differently from what runs, or carry text a person never notices. Reordering controls (the &quot;Trojan Source&quot; trick) and Unicode tag characters have both been used to hide instructions and commands in files that look harmless in review.</p>
   <p><strong>Fix.</strong> Retype the value from a clean source, or paste it into an editor that shows invisible characters, and remove them. Treat the file as untrusted until you know how they got there.</p>
   <p class="muted small">Silence it with <code>apc explain APC-CT-010</code> for the exact lines to add to <code>.apc.json</code>.</p>
 </details>
-<details class="rule fold" id="APC-CT-011">
+<details class="rule fold" id="APC-CT-011" data-control="containment" data-severity="medium">
   <summary><b>APC-CT-011</b> An allow rule reaches beyond the project <span class="chip">Containment</span> <span class="chip">Medium</span></summary>
   <p class="rule-meta"></p>
   <p><strong>Why it matters.</strong> File and web rules with no path or domain match everything. A bare Edit or Write rule can change files outside the project. A bare WebFetch rule, or <code>curl *</code>, lets a manipulated agent send what it has read to any host. Adding your home or root folder as a working directory removes the project boundary.</p>

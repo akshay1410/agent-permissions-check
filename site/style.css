@@ -1069,3 +1069,41 @@ details.rule > summary b { font-family: var(--mono); font-size: 0.85rem; }
 }
 .filter input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .tabgroup.js > [data-label][hidden] { display: none; }
+
+/* ------------------------------------------------------------ fix first, permissions, rule chips */
+
+.fixfirst-wrap { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
+.fixfirst-wrap h3 { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin: 0 0 8px; }
+.fixfirst { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.linkbtn {
+  display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 9px 11px;
+  font: inherit; color: var(--ink); background: var(--surface-2, var(--bg)); border: 1px solid var(--line);
+  border-radius: 8px; cursor: pointer;
+}
+.linkbtn:hover { border-color: var(--accent); }
+.linkbtn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.linkbtn .ftitle { font-weight: 600; }
+.perm-row h3 { display: flex; align-items: center; gap: 8px; font-size: 0.85rem; margin: 14px 0 6px; }
+.perm-list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.perm-list code { display: inline-block; padding: 3px 8px; border: 1px solid var(--line); border-radius: 6px; font-size: 0.8rem; }
+.sample-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; }
+.chips .fchip { cursor: pointer; }
+.nav .submenu a[aria-current="location"] { background: var(--accent-soft, var(--line)); color: var(--ink); font-weight: 600; }
+.linkbtn { align-items: flex-start; }
+.linkbtn .sev { flex: none; margin-top: 2px; }
+.linkbtn .fcol { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.linkbtn .fmsg { font-size: 0.85rem; color: var(--muted); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.linkbtn .fserver { margin-left: 8px; }
+.perm-row + p { margin-top: 14px; }
+
+/* The rules table becomes a list of cards on a narrow screen, so nothing is cut off. */
+@media (max-width: 640px) {
+  .table-wrap table.plain:has(.rule-row) thead { display: none; }
+  .table-wrap table.plain:has(.rule-row), .table-wrap table.plain:has(.rule-row) tbody { display: block; }
+  .rule-row { display: block; padding: 12px 4px; border-bottom: 1px solid var(--line); }
+  .rule-row[hidden] { display: none; }
+  .rule-row > th, .rule-row > td { display: block; padding: 1px 0; border: 0; }
+  .rule-row > td[data-label]::before { content: attr(data-label) ": "; color: var(--muted); font-size: 0.8rem; }
+  .rule-row > td[data-label] { font-size: 0.85rem; }
+}

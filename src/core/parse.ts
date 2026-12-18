@@ -96,6 +96,16 @@ function serverGroups(root: Rec): Array<[string, Rec]> {
   return groups;
 }
 
+/** A pasted settings file has no file name to go by, so recognise it by its keys. */
+function looksLikeClaudeSettings(root: Rec): boolean {
+  if (serverGroups(root).length > 0) return false;
+  const perms = root.permissions;
+  return (
+    (isRec(perms) && ['allow', 'ask', 'deny', 'defaultMode', 'additionalDirectories'].some((k) => k in perms)) ||
+    root.enableAllProjectMcpServers === true
+  );
+}
+
 function parseClaudeSettings(path: string, root: Rec, user: boolean): AgentSettings {
   const perms = isRec(root.permissions) ? root.permissions : {};
   const p = path.replace(/\\/g, '/').toLowerCase();
@@ -124,8 +134,9 @@ export function parseConfig(path: string, text: string, opts: { user?: boolean }
     file.warnings.push('The file is not a JSON object.');
     return file;
   }
-  if (CLAUDE_SETTINGS.test(path.replace(/\\/g, '/').toLowerCase())) {
+  if (CLAUDE_SETTINGS.test(path.replace(/\\/g, '/').toLowerCase()) || looksLikeClaudeSettings(root)) {
     file.agent = parseClaudeSettings(path, root, opts.user === true);
+    if (file.client !== 'Claude Code (settings)') file.client = 'Claude Code (settings)';
     return file;
   }
   for (const [prefix, group] of serverGroups(root)) {

@@ -2,7 +2,7 @@ import { scan } from '../core/engine';
 import type { LineRange } from '../core/locate';
 import { parseConfig } from '../core/parse';
 import { renderAnnotated, renderMessage, renderResults } from './render';
-import { CAREFUL, RISKY } from './samples';
+import { CAREFUL, RISKY, SETTINGS } from './samples';
 import { initTokenView, sampleToken } from './token-view';
 import { annotate, type Annotations } from './viewmodel';
 
@@ -117,6 +117,7 @@ input.addEventListener('paste', () => window.setTimeout(update, 0));
 for (const id of ['sample', 'sample-empty']) {
   document.getElementById(id)?.addEventListener('click', () => loadText(SAMPLE));
 }
+document.getElementById('sample-settings')?.addEventListener('click', () => loadText(SETTINGS));
 $('clear').addEventListener('click', () => {
   input.value = '';
   selectTab('edit');
@@ -205,6 +206,9 @@ function applyHash(): void {
   else if (hash === '#sample' || hash === '#example') {
     selectMode('config');
     loadText(SAMPLE);
+  } else if (hash === '#settings') {
+    selectMode('config');
+    loadText(SETTINGS);
   } else if (hash === '#risky' || hash === '#careful') {
     selectMode('config');
     loadText(hash === '#risky' ? RISKY : CAREFUL);
