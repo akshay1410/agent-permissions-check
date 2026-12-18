@@ -1107,3 +1107,19 @@ details.rule > summary b { font-family: var(--mono); font-size: 0.85rem; }
   .rule-row > td[data-label]::before { content: attr(data-label) ": "; color: var(--muted); font-size: 0.8rem; }
   .rule-row > td[data-label] { font-size: 0.85rem; }
 }
+
+/* Four ways to use it */
+.ways-grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
+.way-card {
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px;
+  display: grid; gap: 10px; align-content: start; box-shadow: var(--shadow);
+}
+.way-card > .glyph { width: 26px; height: 26px; color: var(--accent); }
+.way-card h3 { font-size: 1.1rem; }
+.way-card p { color: var(--muted); font-size: 0.93rem; }
+.way-card .way-cmd {
+  display: block; margin-top: 2px; padding: 9px 12px; border-radius: 10px; background: #0a0f1a; color: #d4dcea;
+  font: 12.5px/1.5 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; border: 1px solid #243049;
+}
+.way-card .more { font-weight: 600; font-size: 0.9rem; display: inline-flex; align-items: center; gap: 6px; margin-top: 4px; }
+.way-card .more .glyph { width: 15px; height: 15px; }
