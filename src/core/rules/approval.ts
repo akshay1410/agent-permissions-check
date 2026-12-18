@@ -1,7 +1,7 @@
 import { LEARN } from '../links';
 import type { Rule } from '../types';
 
-const RISKY_TOOL =
+export const RISKY_TOOL =
   /(write|delete|remove|create|update|send|post|exec|run|shell|push|drop|move|rename|commit|deploy|merge|publish|transfer|pay)/i;
 
 export const autoApproval: Rule = {

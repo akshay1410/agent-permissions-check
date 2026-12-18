@@ -33,16 +33,33 @@ export interface ServerEntry {
   disabled: boolean;
 }
 
+/** What an agent's own settings file lets it do. Today: Claude Code `settings.json`. */
+export interface AgentSettings {
+  kind: 'claude-code';
+  /** `user` is the file in your home folder. `project` is shared in the repository. `local` is personal to one project. */
+  scope: 'user' | 'project' | 'local';
+  allow: string[];
+  ask: string[];
+  deny: string[];
+  defaultMode?: string;
+  additionalDirectories: string[];
+  enableAllProjectMcpServers: boolean;
+}
+
 export interface ConfigFile {
   path: string;
   client: string;
   servers: ServerEntry[];
   warnings: string[];
+  /** Set when the file is an agent settings file rather than an MCP server list. */
+  agent?: AgentSettings;
 }
 
 export interface Hit {
   message: string;
   server?: ServerEntry;
+  /** Where in the file, for hits that are not about one server, for example `permissions.allow[2]`. */
+  pointer?: string;
   severity?: Severity;
 }
 

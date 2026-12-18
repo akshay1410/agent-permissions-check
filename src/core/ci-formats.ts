@@ -5,9 +5,9 @@ import type { Finding, ScanResult, Severity } from './types';
 
 const norm = (path: string): string => path.replace(/\\/g, '/');
 
-/** Identifies one finding across runs: rule, file and server. Line numbers are left out on purpose. */
-export function fingerprint(f: Pick<Finding, 'ruleId' | 'file' | 'server'>): string {
-  return `${f.ruleId}:${norm(f.file)}:${f.server ?? ''}`;
+/** Identifies one finding across runs: rule, file and server (or the place in the file). Line numbers are left out on purpose. */
+export function fingerprint(f: Pick<Finding, 'ruleId' | 'file' | 'server' | 'pointer'>): string {
+  return `${f.ruleId}:${norm(f.file)}:${f.server ?? f.pointer ?? ''}`;
 }
 
 export interface Baseline {

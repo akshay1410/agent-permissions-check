@@ -10,6 +10,8 @@ export const PROJECT_FILES = [
   '.kiro/settings/mcp.json',
   '.amazonq/mcp.json',
   '.roo/mcp.json',
+  '.claude/settings.json',
+  '.claude/settings.local.json',
 ];
 
 export function userFiles(): string[] {
@@ -17,6 +19,7 @@ export function userFiles(): string[] {
   const files = [
     join(home, '.cursor', 'mcp.json'),
     join(home, '.claude.json'),
+    join(home, '.claude', 'settings.json'),
     join(home, '.codeium', 'windsurf', 'mcp_config.json'),
     join(home, '.gemini', 'settings.json'),
     join(home, '.kiro', 'settings', 'mcp.json'),

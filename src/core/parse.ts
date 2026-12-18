@@ -1,5 +1,5 @@
 import { parseJsonc } from './jsonc';
-import type { ConfigFile, ServerEntry } from './types';
+import type { AgentSettings, ConfigFile, ServerEntry } from './types';
 
 type Rec = Record<string, unknown>;
 
@@ -17,8 +17,11 @@ const strMap = (v: unknown): Record<string, string> =>
     ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, String(x)]))
     : {};
 
+const CLAUDE_SETTINGS = /(^|\/)\.claude\/settings(\.local)?\.json$/;
+
 export function detectClient(path: string): string {
   const p = path.replace(/\\/g, '/').toLowerCase();
+  if (CLAUDE_SETTINGS.test(p)) return 'Claude Code (settings)';
   if (p.includes('claude_desktop_config')) return 'Claude Desktop';
   if (p.endsWith('/.claude.json') || p === '.claude.json') return 'Claude Code (user)';
   if (p.endsWith('.mcp.json')) return 'Claude Code (project)';
@@ -93,12 +96,36 @@ function serverGroups(root: Rec): Array<[string, Rec]> {
   return groups;
 }
 
-/** Parse the text of one MCP client config file. Throws on invalid JSON. */
-export function parseConfig(path: string, text: string): ConfigFile {
+function parseClaudeSettings(path: string, root: Rec, user: boolean): AgentSettings {
+  const perms = isRec(root.permissions) ? root.permissions : {};
+  const p = path.replace(/\\/g, '/').toLowerCase();
+  const settings: AgentSettings = {
+    kind: 'claude-code',
+    scope: user ? 'user' : p.endsWith('.local.json') ? 'local' : 'project',
+    allow: strArray(perms.allow),
+    ask: strArray(perms.ask),
+    deny: strArray(perms.deny),
+    additionalDirectories: strArray(perms.additionalDirectories),
+    enableAllProjectMcpServers: root.enableAllProjectMcpServers === true,
+  };
+  const mode = str(perms.defaultMode);
+  if (mode) settings.defaultMode = mode;
+  return settings;
+}
+
+/**
+ * Parse the text of one MCP client config file, or a Claude Code settings file. Throws on invalid JSON.
+ * `user` says the file is in the home folder, which matters for settings files.
+ */
+export function parseConfig(path: string, text: string, opts: { user?: boolean } = {}): ConfigFile {
   const root = parseJsonc(text);
   const file: ConfigFile = { path, client: detectClient(path), servers: [], warnings: [] };
   if (!isRec(root)) {
     file.warnings.push('The file is not a JSON object.');
+    return file;
+  }
+  if (CLAUDE_SETTINGS.test(path.replace(/\\/g, '/').toLowerCase())) {
+    file.agent = parseClaudeSettings(path, root, opts.user === true);
     return file;
   }
   for (const [prefix, group] of serverGroups(root)) {

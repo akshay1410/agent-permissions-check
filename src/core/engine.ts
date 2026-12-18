@@ -33,6 +33,8 @@ export function scan(files: ConfigFile[]): ScanResult {
         if (hit.server) {
           finding.server = hit.server.name;
           finding.pointer = hit.server.pointer;
+        } else if (hit.pointer) {
+          finding.pointer = hit.pointer;
         }
         if (rule.sources[0]) finding.learnMore = rule.sources[0];
         if (rule.owasp?.length) finding.owasp = rule.owasp;

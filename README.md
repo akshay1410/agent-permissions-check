@@ -31,7 +31,7 @@ apc [paths...] [--user] [--format text|json|markdown|sarif|junit|gitlab] [--verb
 apc rules | explain <id> | init [--ci] | redact [file] | token <file|->
 ```
 
-- No path: checks the current directory for `.mcp.json`, `.cursor/mcp.json`, `.vscode/mcp.json` and `.gemini/settings.json`.
+- No path: checks the current directory for `.mcp.json`, `.cursor/mcp.json`, `.vscode/mcp.json`, `.gemini/settings.json`, and the Claude Code permission files `.claude/settings.json` and `.claude/settings.local.json`.
 - `--user`: also checks your home-folder configs (Claude Desktop, Cursor, Claude Code, Windsurf, Gemini CLI).
 - `--verbose`: adds the reasoning and a reference link to each finding. The default output is compact.
 - `--format markdown`: a report you can paste into a pull request or ticket.
@@ -97,6 +97,11 @@ That is `.vscode/mcp.json`; use `mcpServers` for Claude Desktop and Cursor, or `
 | APC-CT-008 | containment | medium | A server told to listen on 0.0.0.0, or a container port published to all interfaces | - |
 | APC-CT-009 | containment | Medium, High for an unconfined container profile or SYS_ADMIN | A switch such as --no-sandbox, --security-opt seccomp=unconfined or --cap-add SYS_ADMIN | MCP05 |
 | APC-CT-010 | containment | high | Zero-width, bidirectional or Unicode tag characters in a server entry | - |
+| APC-AZ-006 | authorisation | high | A Claude Code allow rule for every command, or for a runner such as `npx *` or `sh -c *` | - |
+| APC-AZ-007 | authorisation | medium | A Claude Code allow rule for a whole MCP server or a write-like tool | MCP06 |
+| APC-AP-003 | approval | High in user settings, Medium in project files | Claude Code `defaultMode` set to `bypassPermissions` | MCP02 |
+| APC-AP-004 | approval | High in project settings, Medium elsewhere | Claude Code `enableAllProjectMcpServers` | MCP06 |
+| APC-CT-011 | containment | medium | An allow rule for any website, for file changes with no path, or for `curl *`, or a home folder as working directory | - |
 
 The rules page on the site is generated from the same definitions, and `apc rules` and `apc explain <id>` print them in the terminal. Findings carry the matching [OWASP MCP Top 10](https://owasp.org/www-project-mcp-top-10/) (beta) ids where the match is clear.
 

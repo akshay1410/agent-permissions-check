@@ -1,4 +1,5 @@
 import { spawn } from 'node:child_process';
+import { homedir } from 'node:os';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -328,7 +329,7 @@ function main(): void {
     const path = shown.startsWith('..') ? abs : shown;
     try {
       const text = readFileSync(abs, 'utf8');
-      files.push(parseConfig(path, text));
+      files.push(parseConfig(path, text, { user: abs.startsWith(join(homedir(), '.claude')) }));
       texts.set(path, text);
     } catch (err) {
       fail(`could not read ${shown}: ${(err as Error).message}`);
