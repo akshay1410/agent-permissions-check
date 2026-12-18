@@ -209,7 +209,7 @@ function footer(base: string): string {
       </div>
       <div><h4>Use it</h4><ul>${link('Check a config', `${base}check/`)}${link('Check a token', `${base}check/#token`)}${link('Run it locally', `${base}run-locally/`)}${link('Command line', `${base}cli/`)}${link('Examples', `${base}examples/`)}</ul></div>
       <div><h4>Learn</h4><ul>${link('How it works', `${base}how-it-works/`)}${link('Rules', `${base}rules/`)}${link('Roadmap', `${base}roadmap/`)}${link('Help', `${base}troubleshooting/`)}</ul></div>
-      <div><h4>Project</h4><ul>${link('Source and issues', REPO, true)}${link('The articles', ARTICLES, true)}${link('Author site', AUTHOR_SITE, true)}${link('Five-control framework', FRAMEWORK, true)}${link('Licence: Apache-2.0', `${REPO}/blob/main/LICENSE`, true)}</ul></div>
+      <div><h4>Project</h4><ul>${link('Source and issues', REPO, true)}${link('Report a problem', `${REPO}/issues/new/choose`, true)}${link('The articles', ARTICLES, true)}${link('Author site', AUTHOR_SITE, true)}${link('Five-control framework', FRAMEWORK, true)}${link('Licence: Apache-2.0', `${REPO}/blob/main/LICENSE`, true)}</ul></div>
     </div>
     <p class="foot-base">Results are indicators from what you give it. A clean result does not mean a setup is safe.</p>
   </footer>`;

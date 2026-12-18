@@ -60,7 +60,9 @@ Token check
   Pipe or redirect the token. Do not paste it as an argument, because shell history keeps it.
   Options: --format <text|json>, --fail-on <high|medium|low|none>
 
-Exit codes: 0 ok, 1 findings at or above --fail-on, 2 usage or file error`;
+Exit codes: 0 ok, 1 findings at or above --fail-on, 2 usage or file error
+
+A finding that looks wrong, or a risk that was missed: https://github.com/akshay1410/agent-permissions-check/issues/new/choose`;
 
 function fail(message: string): never {
   process.stderr.write(`apc: ${message}\n`);

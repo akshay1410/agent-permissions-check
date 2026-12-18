@@ -1,0 +1,38 @@
+name: A finding looks wrong
+description: A rule fired and it should not have (false positive), or its severity or advice is off.
+title: "[rule] "
+labels: ["false-positive"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you. A finding that is not real is worse than no check, so these reports matter most.
+        **Do not paste secrets.** Run `npx agent-permissions-check redact your-config.json` and paste that output instead.
+  - type: input
+    id: rule
+    attributes:
+      label: Rule id
+      placeholder: APC-CT-004
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Run `npx agent-permissions-check --version`.
+    validations:
+      required: true
+  - type: textarea
+    id: config
+    attributes:
+      label: The smallest config that shows it (redacted)
+      render: json
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why is the finding wrong?
+      description: What does the server or setting actually do?
+    validations:
+      required: true

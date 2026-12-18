@@ -1,0 +1,31 @@
+name: A risk was not found
+description: A config that should be flagged came back clean (false negative).
+title: "[missed] "
+labels: ["missed-risk"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A clean result never means a setup is safe, but a risk that is written in the file should be found.
+        **Do not paste secrets.** Use `npx agent-permissions-check redact your-config.json`.
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Run `npx agent-permissions-check --version`.
+    validations:
+      required: true
+  - type: textarea
+    id: config
+    attributes:
+      label: The config (redacted)
+      render: json
+    validations:
+      required: true
+  - type: textarea
+    id: risk
+    attributes:
+      label: What is risky about it?
+      description: A link to an advisory, a write-up or the vendor's documentation helps.
+    validations:
+      required: true

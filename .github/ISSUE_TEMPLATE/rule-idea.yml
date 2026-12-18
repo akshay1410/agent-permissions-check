@@ -1,0 +1,21 @@
+name: A rule or feature idea
+description: Something the check should look for, or a way it should fit your workflow.
+title: "[idea] "
+labels: ["idea"]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Run `npx agent-permissions-check --version`.
+  - type: textarea
+    id: what
+    attributes:
+      label: What should it do?
+    validations:
+      required: true
+  - type: textarea
+    id: where
+    attributes:
+      label: Where would you use it?
+      description: In CI, on a laptop, in a pull request, in a platform team's review. Say what you do today.

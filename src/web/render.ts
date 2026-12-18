@@ -3,6 +3,7 @@ import { OWASP_URL, owaspLabel } from '../core/owasp';
 import { redactConfig } from '../core/redact';
 import { formatJson, formatMarkdown } from '../core/report';
 import { formatSarif } from '../core/sarif';
+import { issueUrl } from '../core/feedback';
 import type { ConfigFile, Finding, ScanResult, Severity } from '../core/types';
 import pkg from '../../package.json';
 import { h, icon, severityShape, svg } from './dom';
@@ -269,6 +270,13 @@ function finding(f: Finding, index: number, ctx: RenderContext, open: boolean): 
     );
   }
   actions.append(h('span', { class: 'rule-id' }, f.ruleId));
+  actions.append(
+    h(
+      'a',
+      { class: 'link', href: issueUrl('wrong-result', f.ruleId), rel: 'noopener noreferrer', target: '_blank' },
+      'Wrong result? Report it',
+    ),
+  );
 
   return h(
     'details',
@@ -351,7 +359,14 @@ function findings(ctx: RenderContext): HTMLElement {
     h('h2', { id: 'findings-title' }, 'Findings'),
   );
   if (ctx.result.findings.length === 0) {
-    section.append(h('p', { class: 'muted' }, 'No findings.'));
+    section.append(
+      h(
+        'p',
+        { class: 'muted' },
+        'No findings. That only covers what a config file can show. ',
+        h('a', { href: issueUrl('missed-risk'), rel: 'noopener noreferrer', target: '_blank' }, 'Think a risk was missed?'),
+      ),
+    );
     return section;
   }
   section.append(filterBar(ctx.result.findings, section));
