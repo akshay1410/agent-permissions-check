@@ -1,5 +1,5 @@
 name: MCP config check
-description: Check MCP and agent config files for identity, authorisation, approval and containment problems. Runs on the runner. Nothing is sent anywhere.
+description: Find risky MCP and AI agent settings in a pull request: secrets in configs, auto-approved tools, broad access, hostile skill files. Runs on the runner. Nothing is sent anywhere.
 author: akshay1410
 branding:
   icon: shield
@@ -8,7 +8,7 @@ branding:
 inputs:
   version:
     description: Version of the agentgovern package from npm to run.
-    default: '0.9.0'
+    default: '0.9.1'
   path:
     description: File or folder to check.
     default: .

@@ -1,7 +1,7 @@
 {
   "name": "agentgovern",
-  "version": "0.9.0",
-  "description": "Local-first check of MCP and AI agent configuration against five governance controls: identity, authorisation, approval, containment and evidence.",
+  "version": "0.9.1",
+  "description": "Find risky MCP and AI agent settings before they bite: secrets in configs, auto-approved tools, broad access, hostile skill files. Local, no account.",
   "license": "Apache-2.0",
   "author": "Akshay Kumar",
   "repository": {

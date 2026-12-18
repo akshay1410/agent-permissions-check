@@ -6,13 +6,13 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; connect-src 'none'; style-src 'self'; img-src 'self'; form-action 'none'; base-uri 'none'">
   <meta name="referrer" content="no-referrer">
   <meta name="color-scheme" content="light dark">
-  <meta name="description" content="Free, open-source security checker for MCP configs, AGENTS.md and SKILL.md files, Claude Code, Codex and Cursor settings, and agent tokens. See what your AI agents are allowed to do. Check an MCP config, agent settings, a skill or instruction file or an access token against five governance controls, in the browser, the terminal, your AI assistant or CI. Open source, runs on your machine, uploads nothing.">
+  <meta name="description" content="Free, open-source security checker for MCP configs, AGENTS.md and SKILL.md files, Claude Code, Codex and Cursor settings, and agent tokens. See what your AI agents are allowed to do. Check an MCP config, agent settings, a skill or instruction file or an access token against five governance controls, in the browser, the terminal, your AI assistant or CI. Open source, runs on your machine, nothing uploaded unless you opt in.">
   <title>AgentGovern: security checker for MCP configs, skills and AI agent permissions</title>
   <link rel="canonical" href="https://agentgovern.org/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="AgentGovern">
   <meta property="og:title" content="AgentGovern: security checker for MCP configs, skills and AI agent permissions">
-  <meta property="og:description" content="Free, open-source security checker for MCP configs, AGENTS.md and SKILL.md files, Claude Code, Codex and Cursor settings, and agent tokens. See what your AI agents are allowed to do. Check an MCP config, agent settings, a skill or instruction file or an access token against five governance controls, in the browser, the terminal, your AI assistant or CI. Open source, runs on your machine, uploads nothing.">
+  <meta property="og:description" content="Free, open-source security checker for MCP configs, AGENTS.md and SKILL.md files, Claude Code, Codex and Cursor settings, and agent tokens. See what your AI agents are allowed to do. Check an MCP config, agent settings, a skill or instruction file or an access token against five governance controls, in the browser, the terminal, your AI assistant or CI. Open source, runs on your machine, nothing uploaded unless you opt in.">
   <meta property="og:url" content="https://agentgovern.org/">
   <meta property="og:image" content="https://agentgovern.org/og.png">
   <meta property="og:image:width" content="1200">
@@ -49,13 +49,13 @@
     <div class="hero-copy">
       <span class="eyebrow"><span class="pulse"></span>Open source. Runs on your machine. No account.</span>
       <h1>See what your AI agents are <span class="grad">allowed to do.</span></h1>
-      <p class="sub">Check an MCP config, an agent settings file or an access token. Get a plain-language read of who is acting, what the agent can reach, and what to fix, checked against five governance controls. Use it in the browser, your terminal, your AI assistant or your pipeline. Nothing leaves your device.</p>
+      <p class="sub">One line in an agent's config can give it your whole home folder, or leave a token in plain text. Check an MCP config, an agent settings file, a skill file or an access token and get a plain-language read of who is acting, what the agent can reach and what to fix. Use it in the browser, your terminal, your AI assistant or your pipeline. Nothing leaves your device unless you opt in.</p>
       <div class="hero-actions">
         <a class="btn primary lg" href="check/"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M8.5 4C6.5 4 6 5 6 6.5v2C6 10 5 11.5 3.5 12 5 12.5 6 14 6 15.5v2C6 19 6.5 20 8.5 20"/><path d="M15.5 4c2 0 2.5 1 2.5 2.5v2c0 1.5 1 3 2.5 3.5-1.5.5-2.5 2-2.5 3.5v2c0 1.5-.5 2.5-2.5 2.5"/></svg> Check a config</a>
         <a class="btn outline lg" href="check/#token"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M3.5 6h17v12h-17z"/><path d="M8.5 12a1.8 1.8 0 1 0 0-.01"/><path d="M6 16c.5-1.4 1.5-2 2.5-2s2 .6 2.5 2"/><path d="M14 10h4"/><path d="M14 14h3"/></svg> Check a token</a>
         <a class="btn ghost lg" href="learn/">How it works</a>
       </div>
-      <p class="hero-note">Try it without your own data: <a href="check/#example">load the sample config</a>. Or <a href="#ways">see the four ways to use it</a>.</p>
+      <p class="hero-note">Run it now: <code>npx agentgovern .</code> (<code>apc</code> is the short command). Or try it without your own data: <a href="check/#example">load the sample config</a>. See <a href="#ways">the four ways to use it</a>.</p>
     </div>
     <div class="hero-preview">
     <div class="window hero-window" role="img" aria-label="Preview of a result: 10 findings, 5 high, 4 medium and 1 low, with the five controls and two findings">
@@ -82,7 +82,7 @@
     <figure class="flow-card" aria-labelledby="flow-title">
       <div class="flow-title">
         <strong id="flow-title">How every tool call should be checked</strong>
-        <span>Four gates, one record. The tool tests for each.</span>
+        <span>Four gates, one record. The tool checks the four gates; the record it can only ask about.</span>
       </div>
       <svg class="flow" viewBox="0 0 960 190" role="img" aria-labelledby="flow-t flow-d">
         <title id="flow-t">A tool call passing four checks</title>
@@ -133,7 +133,7 @@
     </figure>
 
     <div class="trust">
-      <div class="trust-item"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M7 18h10a4 4 0 0 0 .8-7.9A6 6 0 0 0 6.3 9.6 4.2 4.2 0 0 0 7 18z"/><path d="M4 4l16 16"/></svg><span><strong>Nothing uploaded</strong>Browser or terminal only</span></div>
+      <div class="trust-item"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M7 18h10a4 4 0 0 0 .8-7.9A6 6 0 0 0 6.3 9.6 4.2 4.2 0 0 0 7 18z"/><path d="M4 4l16 16"/></svg><span><strong>Nothing uploaded by default</strong>Lookups are opt-in and ask first</span></div>
       <div class="trust-item"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M5 11h14v9H5z"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/><path d="M12 15v2"/></svg><span><strong>No account</strong>No sign-up, no telemetry</span></div>
       <div class="trust-item"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M8 7l-5 5 5 5"/><path d="M16 7l5 5-5 5"/><path d="M13.5 5l-3 14"/></svg><span><strong>Zero dependencies</strong>Small enough to audit</span></div>
       <div class="trust-item"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M12 2.5l8 3v6c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10v-6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg><span><strong>Apache-2.0</strong>Free to use and change</span></div>
@@ -250,7 +250,7 @@
 { "servers": { "agentgovern": {
     "type": "stdio",
     "command": "npx",
-    "args": ["-y", "agentgovern@0.9.0", "mcp"] } } }
+    "args": ["-y", "agentgovern@0.9.1", "mcp"] } } }
 
 <span class="p">You</span>      Check my MCP setup with agentgovern.
 <span class="p">Copilot</span>  <span class="c">calls check_config, then summarises:</span>
@@ -286,7 +286,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: akshay1410/agent-permissions-check@v0.9.0
+      - uses: akshay1410/agent-permissions-check@v0.9.1
         with:
           fail-on: high
           upload-sarif: true
@@ -297,11 +297,26 @@ jobs:
   </div>
 </section>
 
+<section class="section" id="beyond">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="kicker">Beyond the config</p>
+      <h2>Also checks the files your agent obeys, and the packages it runs.</h2>
+      <p>A config says what an agent may touch. The files it reads and the code it launches decide what it does with that.</p>
+    </div>
+    <div class="cards">
+      <div class="card"><h3>Skill and instruction files</h3><p class="muted">Reads <code>AGENTS.md</code>, <code>SKILL.md</code>, <code>CLAUDE.md</code> and rules files for hidden text, "ignore your instructions" lines, skipped approvals and data sent out, in several languages. Measured on labelled files in the repository, with the caveats written down.</p><a class="more" href="https://github.com/akshay1410/agent-permissions-check#how-accurate-is-it" rel="noopener noreferrer">How accurate it is <svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M7 17L17 7"/><path d="M8.5 7H17v8.5"/></svg></a></div>
+      <div class="card"><h3>Packages your servers launch</h3><p class="muted"><code>apc packages</code> looks up the npm and Python packages in public records for known vulnerabilities and malware reports. It sends names and versions only, after asking.</p><a class="more" href="use/#reference">Read the CLI guide <svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M4 12h15"/><path d="M13.5 6.5L19 12l-5.5 5.5"/></svg></a></div>
+      <div class="card"><h3>An optional second reader</h3><p class="muted"><code>--judge</code> asks a model you choose, by default one on your machine, to point at lines that look like steering. It only adds findings, and a clean answer is not proof.</p><a class="more" href="use/#reference">Read the CLI guide <svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M4 12h15"/><path d="M13.5 6.5L19 12l-5.5 5.5"/></svg></a></div>
+    </div>
+  </div>
+</section>
+
 <section class="section alt" id="controls">
   <div class="wrap">
     <div class="section-head">
       <p class="kicker">The method</p>
-      <h2>Five controls limit what an agent can do.</h2>
+      <h2>Five questions every agent action should answer.</h2>
       <p>Each control answers one question. A good setup has an answer to all five. The tool shows which ones your setup answers, and which it cannot see.</p>
     </div>
     <div class="ctl-grid">
@@ -330,12 +345,27 @@ jobs:
   </div>
 </section>
 
+<section class="section alt" id="limits">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="kicker">Honest limits</p>
+      <h2>What it is, and what it is not.</h2>
+      <p>It reads files and gives indicators. Knowing where that stops is part of using it well.</p>
+    </div>
+    <div class="cards">
+      <div class="card"><h3>Not a runtime guard</h3><p class="muted">It does not sit between your agent and its tools. It tells you how a setup is configured, before something runs.</p></div>
+      <div class="card"><h3>Not a scanner of live systems</h3><p class="muted">It cannot see what a server does when it runs, who is logged in or what your logs hold. The fifth control, evidence, is reported as not assessable.</p></div>
+      <div class="card"><h3>A clean result is not proof</h3><p class="muted">Wording rules catch common and obvious tricks, not a careful attacker. Use the findings as reasons to look, not as a certificate.</p></div>
+    </div>
+  </div>
+</section>
+
 <section class="section band-dark" id="privacy">
   <div class="wrap">
     <div class="section-head">
       <p class="kicker">Privacy by design</p>
-      <h2>Your configs and tokens never leave your device.</h2>
-      <p>The people who most need this check are the ones who should not paste secrets into a stranger's website. So the site is built so that it cannot send them.</p>
+      <h2>Nothing leaves your device unless you opt in.</h2>
+      <p>The people who most need this check are the ones who should not paste secrets into a stranger's website. So the page is built so that it cannot send them, and a token is never sent anywhere. Three commands can reach out, only when you run them, and each says what it sends and asks first.</p>
     </div>
     <div class="privacy-grid">
       <div class="p-card"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M7 18h10a4 4 0 0 0 .8-7.9A6 6 0 0 0 6.3 9.6 4.2 4.2 0 0 0 7 18z"/><path d="M4 4l16 16"/></svg><h3>The page cannot make requests</h3><p>A content policy blocks every network connection from the check page. There is no server to send data to.</p></div>
@@ -392,6 +422,7 @@ jobs:
     <div class="faq">
       <details><summary>Does my config or token leave my device?</summary><p>No. The check page carries a content policy that blocks every network connection, and the command line makes no network calls, apart from <code>apc probe</code>, <code>apc packages</code> and <code>--judge</code>, which you must ask for and which ask first. They send, in turn, a request to a server you configured, package names and versions, and instruction text with credentials removed. There is no server to send anything to.</p></details>
       <details><summary>Does a clean result mean my setup is safe?</summary><p>No. The tool gives indicators from the file you give it. It cannot see what runs, who is logged in, or what is in your logs. Read the Evidence control as "not assessable here".</p></details>
+      <details><summary>What is "apc"?</summary><p>The short command for the same tool. <code>npx agentgovern</code> and <code>apc</code> do the same thing once it is installed with <code>npm install -g agentgovern</code>. The repository and the GitHub Action still carry the earlier name, <code>agent-permissions-check</code>.</p></details>
       <details><summary>Which config files does it read?</summary><p>MCP servers under <code>mcpServers</code> (Claude, Cursor, Windsurf, Gemini CLI), <code>servers</code> (VS Code), <code>mcp.servers</code>, and per-project entries in <code>~/.claude.json</code>. Also Codex (<code>.codex/config.toml</code>), OpenCode and Zed, the Claude Code permission files and hooks (<code>.claude/settings.json</code>), the chat approval settings in VS Code <code>settings.json</code>, and skill and instruction files such as <code>SKILL.md</code>, <code>AGENTS.md</code> and <code>CLAUDE.md</code>. See <a href="learn/">how it works</a>.</p></details>
       <details><summary>Does the token check verify the signature?</summary><p>No. It reads the claims only, to show who the token is for, who is acting, its audience, scopes and lifetime. It never prints the token, and a decoded token is not proof that it is valid.</p></details>
       <details><summary>Can I run it in CI?</summary><p>Yes. Use <code>--fail-on high</code> to block risky changes, <code>--format sarif</code> for code scanning, or the GitHub Action. See the <a href="use/#reference">CLI guide</a>.</p></details>

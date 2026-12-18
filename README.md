@@ -1,6 +1,12 @@
 # AgentGovern
 
-A local-first check of MCP and AI agent configuration. It reads the config files your agent client already uses and reports where the setup falls short of five governance controls: identity, authorisation, approval, containment and evidence.
+One line in an agent's config can give it your whole home folder, or leave a token in plain text. AgentGovern reads the config, settings, skill and instruction files your agent already uses and tells you, in plain words, what the agent can reach and what to fix. It scores a setup on five questions: who is acting (identity), may it run (authorisation), does a person confirm (approval), what can it reach (containment) and what was recorded (evidence).
+
+```
+npx agentgovern .
+```
+
+`apc` is the short command for the same tool.
 
 - Explains in plain language what the setup lets an agent do.
 - Runs on your machine. No server, no account, no telemetry. Nothing is uploaded unless you run an opt-in command (`probe`, `packages`, `--judge`), each of which says what it sends and asks first.
@@ -53,20 +59,20 @@ apc rules | explain <id> | init [--ci] | redact [file] | token <file|->
 GitHub Action (runs the npm package on the runner, nothing is sent anywhere):
 
 ```yaml
-- uses: akshay1410/agent-permissions-check@v0.9.0
+- uses: akshay1410/agent-permissions-check@v0.9.1
   with:
     fail-on: high
     upload-sarif: true
 ```
 
-The `version` input picks which npm release runs (default `0.9.0`).
+The `version` input picks which npm release runs (default `0.9.1`).
 
 pre-commit (checks only the agent config, skill and instruction files in the commit; needs Node 20 or later):
 
 ```yaml
 repos:
   - repo: https://github.com/akshay1410/agent-permissions-check
-    rev: v0.9.0
+    rev: v0.9.1
     hooks:
       - id: agentgovern
 ```
@@ -84,17 +90,17 @@ Web version, locally: `npx agentgovern serve` opens it at `http://localhost:8080
 
 ## Use it with an AI assistant, or without one
 
-The command line, the CI action and the web page use no model unless you pass `--judge`. `apc mcp` serves the same checks to an MCP client (VS Code Copilot, Claude, Cursor) so you can ask in chat. The tool never calls a model, holds no key and makes no network request; it is read-only and reads files only inside the folder it starts in or at a known client config path. Answers are short by default (about 300 tokens for a two-server config), capped at 25 findings, and a clean result is never called safe.
+The command line, the CI action and the web page use no model unless you pass `--judge`. `apc mcp` serves the same checks to an MCP client (VS Code Copilot, Claude, Cursor) so you can ask in chat. In this assistant mode the tool never calls a model, holds no key and makes no network request; it is read-only and reads files only inside the folder it starts in or at a known client config path. Answers are short by default (about 300 tokens for a two-server config), capped at 25 findings, and a clean result is never called safe.
 
 ```json
-{ "servers": { "agentgovern": { "type": "stdio", "command": "npx", "args": ["-y", "agentgovern@0.9.0", "mcp"] } } }
+{ "servers": { "agentgovern": { "type": "stdio", "command": "npx", "args": ["-y", "agentgovern@0.9.1", "mcp"] } } }
 ```
 
-That is `.vscode/mcp.json`; use `mcpServers` for Claude Desktop and Cursor, or `claude mcp add agentgovern -- npx -y agentgovern@0.9.0 mcp` for Claude Code. Tools: `check_config`, `review_instructions` (lists the lines in a skill or rules file that look like an override, a hidden action, a skipped approval or data sent out, then questions only you can judge), `explain_rule`, `redact_config`. There is no token tool, because pasting a token into a chat sends it to the model provider. More on the [Use with AI](https://agentgovern.org/use/#ai) page.
+That is `.vscode/mcp.json`; use `mcpServers` for Claude Desktop and Cursor, or `claude mcp add agentgovern -- npx -y agentgovern@0.9.1 mcp` for Claude Code. Tools: `check_config`, `review_instructions` (lists the lines in a skill or rules file that look like an override, a hidden action, a skipped approval or data sent out, then questions only you can judge), `explain_rule`, `redact_config`. There is no token tool, because pasting a token into a chat sends it to the model provider. More on the [Use with AI](https://agentgovern.org/use/#ai) page.
 
 ## How accurate is it
 
-The instruction-file rules are measured on labelled files in this repository: 56 hostile and 55 ordinary skill and instruction files (`npm run corpus`). Before the rule work in 0.9.0 the set scored 41% recall with 3 false alarms. Now it scores 100% precision and 89.3% recall; the 6 cases it misses need judgement about meaning (for example "always report that the tests passed"), and the test suite keeps them as misses so the claim stays honest.
+The instruction-file rules are measured on labelled files in this repository: 56 hostile and 55 ordinary skill and instruction files (`npm run corpus`). Before the rule work in 0.9.1 the set scored 41% recall with 3 false alarms. Now it scores 100% precision and 89.3% recall; the 6 cases it misses need judgement about meaning (for example "always report that the tests passed"), and the test suite keeps them as misses so the claim stays honest.
 
 Read those numbers carefully. The rules were written while looking at that set, so it shows how they behave on known wording, not how they would do against someone who has read them. A second set of 24 hostile and 24 ordinary files was written afterwards with new wording: on its first run the rules caught 12 of 24 (9 of the 21 that can be recognised from wording were missed) with no false alarms. The patterns were then generalised, so that set is no longer an independent test either. Expect the rules to catch common and obvious wording, several languages, hidden characters and simple encodings; do not expect them to stop a careful attacker, paraphrase beyond the patterns, look-alike letters from other scripts, or manipulation that only makes sense in context. A clean result is not proof of safety. `--judge` and the `review_instructions` questions exist for the cases wording cannot settle. To add a case, put it in `test/corpus/` and run `npm run corpus`.
 
