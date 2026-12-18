@@ -167,6 +167,42 @@ function setupMenu(): void {
   });
 }
 
+/** Open the tab and the dropdowns that contain the element a link points at, then scroll to it. */
+function revealHash(): void {
+  const id = decodeURIComponent(window.location.hash.slice(1));
+  if (!id) return;
+  const target = document.getElementById(id);
+  if (!target) return;
+  let node: HTMLElement | null = target;
+  while (node) {
+    if (node instanceof HTMLDetailsElement) node.open = true;
+    const label = node.getAttribute('data-label');
+    const labelledBy = node.getAttribute('aria-labelledby');
+    if (label && labelledBy && node.hidden) document.getElementById(labelledBy)?.click();
+    node = node.parentElement;
+  }
+  target.scrollIntoView();
+}
+
+function setupFilters(): void {
+  for (const input of Array.from(document.querySelectorAll<HTMLInputElement>('input[data-filter]'))) {
+    const selector = input.getAttribute('data-filter') ?? '';
+    const count = document.getElementById(`${input.id}-count`);
+    input.addEventListener('input', () => {
+      const words = input.value.toLowerCase().split(/\s+/).filter(Boolean);
+      const items = Array.from(document.querySelectorAll<HTMLElement>(selector));
+      let shown = 0;
+      for (const item of items) {
+        const text = (item.textContent ?? '').toLowerCase();
+        const match = words.every((w) => text.includes(w));
+        item.hidden = !match;
+        if (match && item.tagName === 'TR') shown++;
+      }
+      if (count) count.textContent = words.length ? `${shown} matching` : '';
+    });
+  }
+}
+
 function ready(): void {
   for (const button of Array.from(document.querySelectorAll<HTMLButtonElement>('.theme-toggle'))) {
     button.addEventListener('click', () => setTheme(effective() === 'dark' ? 'light' : 'dark'));
@@ -176,6 +212,9 @@ function ready(): void {
   setupCopy();
   setupTabs();
   setupMenu();
+  setupFilters();
+  revealHash();
+  window.addEventListener('hashchange', revealHash);
 }
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ready);

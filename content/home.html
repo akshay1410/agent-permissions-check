@@ -11,7 +11,7 @@
       <div class="hero-actions">
         <a class="btn primary lg" href="check/">{{icon:braces}} Check a config</a>
         <a class="btn outline lg" href="check/#token">{{icon:idcard}} Check a token</a>
-        <a class="btn ghost lg" href="how-it-works/">How it works</a>
+        <a class="btn ghost lg" href="learn/">How it works</a>
       </div>
       <p class="hero-note">Try it without your own data: <a href="check/#example">load the sample config</a>.</p>
     </div>
@@ -137,54 +137,7 @@
   </div>
 </section>
 
-<section class="section alt" id="ways">
-  <div class="wrap">
-    <div class="section-head">
-      <p class="kicker">Ways to check</p>
-      <h2>A config file is only the start.</h2>
-      <p>A config shows how an agent is set up to sign in. It cannot show who is acting when a call is made. So the tool grows past config files, one check at a time.</p>
-    </div>
-    <div class="way-grid">
-      <a class="way" href="check/">
-        <div class="way-top"><span class="ctl-ico">{{icon:braces}}</span><span class="chip built"><span class="dotc"></span>Available</span></div>
-        <h3>Config check</h3>
-        <p>Read an MCP config and see what it grants, where risky capabilities combine, and what to change.</p>
-        <dl><dt>Input</dt><dd>MCP config (JSON)</dd><dt>Covers</dt><dd>Controls 1 to 4</dd><dt>Runs</dt><dd>Browser or CLI</dd></dl>
-        <span class="go">Open the check {{icon:arrow}}</span>
-      </a>
-      <a class="way" href="check/#token">
-        <div class="way-top"><span class="ctl-ico">{{icon:key}}</span><span class="chip built"><span class="dotc"></span>Available</span></div>
-        <h3>Token check</h3>
-        <p>Read an access token to see who it is for, who is acting, which server it fits, its scopes and its lifetime.</p>
-        <dl><dt>Input</dt><dd>A JWT</dd><dt>Covers</dt><dd>Controls 1 and 2</dd><dt>Runs</dt><dd>Browser or CLI</dd></dl>
-        <span class="go">Check a token {{icon:arrow}}</span>
-      </a>
-      <a class="way" href="roadmap/#logs">
-        <div class="way-top"><span class="ctl-ico">{{icon:ledger}}</span><span class="chip next"><span class="dotc"></span>Next</span></div>
-        <h3>Log check</h3>
-        <p>Read agent logs and see whether each action records who, which agent, what was called, and what happened.</p>
-        <dl><dt>Input</dt><dd>JSON lines</dd><dt>Covers</dt><dd>Control 5</dd><dt>Runs</dt><dd>Browser or CLI</dd></dl>
-        <span class="go">See the plan {{icon:arrow}}</span>
-      </a>
-      <a class="way" href="roadmap/#remote">
-        <div class="way-top"><span class="ctl-ico">{{icon:globe}}</span><span class="chip planned"><span class="dotc"></span>Planned</span></div>
-        <h3>Server check</h3>
-        <p>Ask a remote MCP server how it expects callers to sign in, and compare that with your config.</p>
-        <dl><dt>Input</dt><dd>A server URL</dd><dt>Covers</dt><dd>Controls 1 and 2</dd><dt>Runs</dt><dd>CLI only, opt-in</dd></dl>
-        <span class="go">See the plan {{icon:arrow}}</span>
-      </a>
-      <a class="way" href="roadmap/#sources">
-        <div class="way-top"><span class="ctl-ico">{{icon:layers}}</span><span class="chip planned"><span class="dotc"></span>Planned</span></div>
-        <h3>More config sources</h3>
-        <p>Agent permission files, editor settings, and container or deployment files for agent services.</p>
-        <dl><dt>Input</dt><dd>Several file types</dd><dt>Covers</dt><dd>Controls 2 to 4</dd><dt>Runs</dt><dd>Browser or CLI</dd></dl>
-        <span class="go">See the plan {{icon:arrow}}</span>
-      </a>
-    </div>
-  </div>
-</section>
-
-<section class="section" id="cli">
+<section class="section alt" id="cli">
   <div class="wrap split">
     <div>
       <p class="kicker">In your terminal and CI</p>
@@ -195,7 +148,7 @@
         <li>{{icon:code}}<span><strong>Text, JSON or Markdown</strong>Paste a report into a pull request or a ticket.</span></li>
         <li>{{icon:key}}<span><strong>Tokens stay private</strong>Piped in, read locally, never printed.</span></li>
       </ul>
-      <p class="mt"><a class="btn" href="cli/">Read the CLI guide {{icon:arrow}}</a></p>
+      <p class="mt"><a class="btn" href="use/#reference">Read the CLI guide {{icon:arrow}}</a></p>
     </div>
     <div class="term" role="img" aria-label="Terminal showing the command line output for a risky config">
       <div class="term-bar"><i></i><i></i><i></i><span>terminal</span></div>
@@ -223,7 +176,7 @@
   </div>
 </section>
 
-<section class="section alt" id="audience">
+<section class="section" id="audience">
   <div class="wrap">
     <div class="section-head">
       <p class="kicker">Who it is for</p>
@@ -261,10 +214,10 @@
       <h2>Learn how it decides, and why the controls matter.</h2>
     </div>
     <div class="cards">
-      <a class="card linkcard" href="how-it-works/"><h3>How it works</h3><p class="muted">What is read, how it decides, and what a config file cannot show.</p><span class="more">Read the page</span></a>
-      <a class="card linkcard" href="examples/"><h3>Examples</h3><p class="muted">A risky config and a careful one, with the findings for each.</p><span class="more">See both</span></a>
+      <a class="card linkcard" href="learn/"><h3>How it works</h3><p class="muted">What is read, how it decides, and what a config file cannot show.</p><span class="more">Read the page</span></a>
+      <a class="card linkcard" href="learn/#examples"><h3>Examples</h3><p class="muted">A risky config and a careful one, with the findings for each.</p><span class="more">See both</span></a>
       <a class="card linkcard" href="rules/"><h3>The {{rules}} config rules</h3><p class="muted">What each one checks, why it matters, and how to fix it.</p><span class="more">Browse the rules</span></a>
-      <a class="card linkcard" href="roadmap/"><h3>Roadmap</h3><p class="muted">What is available, what comes next, and what is only planned.</p><span class="more">See the plan</span></a>
+      <a class="card linkcard" href="help/#roadmap"><h3>Roadmap</h3><p class="muted">What is available, what comes next, and what is only planned.</p><span class="more">See the plan</span></a>
     </div>
   </div>
 </section>
@@ -301,9 +254,9 @@
     <div class="faq">
       <details><summary>Does my config or token leave my device?</summary><p>No. The check page carries a content policy that blocks every network connection, and the command line makes no network calls. There is no server to send anything to.</p></details>
       <details><summary>Does a clean result mean my setup is safe?</summary><p>No. The tool gives indicators from the file you give it. It cannot see what runs, who is logged in, or what is in your logs. Read the Evidence control as "not assessable here".</p></details>
-      <details><summary>Which config files does it read?</summary><p>Servers under <code>mcpServers</code> (Claude, Cursor, Windsurf, Gemini CLI), <code>servers</code> (VS Code), <code>mcp.servers</code>, and per-project entries in <code>~/.claude.json</code>. See <a href="how-it-works/">how it works</a>.</p></details>
+      <details><summary>Which config files does it read?</summary><p>Servers under <code>mcpServers</code> (Claude, Cursor, Windsurf, Gemini CLI), <code>servers</code> (VS Code), <code>mcp.servers</code>, and per-project entries in <code>~/.claude.json</code>. See <a href="learn/">how it works</a>.</p></details>
       <details><summary>Does the token check verify the signature?</summary><p>No. It reads the claims only, to show who the token is for, who is acting, its audience, scopes and lifetime. It never prints the token, and a decoded token is not proof that it is valid.</p></details>
-      <details><summary>Can I run it in CI?</summary><p>Yes. Use <code>--fail-on high</code> to block risky changes, <code>--format sarif</code> for code scanning, or the GitHub Action. See the <a href="cli/">CLI guide</a>.</p></details>
+      <details><summary>Can I run it in CI?</summary><p>Yes. Use <code>--fail-on high</code> to block risky changes, <code>--format sarif</code> for code scanning, or the GitHub Action. See the <a href="use/#reference">CLI guide</a>.</p></details>
       <details><summary>What does it cost, and can I change it?</summary><p>It is free and open source under Apache-2.0, with no account and no telemetry. The <a href="https://github.com/akshay1410/agent-permissions-check" rel="noopener noreferrer">source</a> is short enough to read.</p></details>
     </div>
   </div>

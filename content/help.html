@@ -1,8 +1,14 @@
-<!-- title: Troubleshooting | description: Fixes for common problems with the web check and the command line tool, and answers to common questions. -->
-<h1>Troubleshooting and questions</h1>
-<p class="lead">Problems you may hit, and questions people ask.</p>
+<!-- title: Help | description: Fixes for common problems, answers to common questions, the roadmap, and where to report a wrong result or a missed risk. -->
+<h1>Help</h1>
+<p class="lead">Fixes for problems you may hit, answers to common questions, what is coming next, and where to tell us about a wrong result.</p>
 
-<h2>The web check</h2>
+<div class="page-links">
+  <a class="btn primary" href="https://github.com/akshay1410/agent-permissions-check/issues/new?template=wrong-result.yml" rel="noopener noreferrer">Report a wrong result</a>
+  <a class="btn" href="https://github.com/akshay1410/agent-permissions-check/issues/new?template=missed-risk.yml" rel="noopener noreferrer">Report a missed risk</a>
+  <a class="btn" href="https://github.com/akshay1410/agent-permissions-check/issues/new?template=rule-idea.yml" rel="noopener noreferrer">Suggest a rule</a>
+</div>
+
+<h2 id="web">Problems with the web check</h2>
 
 <details class="qa" open>
   <summary>It says "not a config the tool can read yet"</summary>
@@ -34,7 +40,7 @@
   <p>Yes. Save the page and its two files (<code>style.css</code> and <code>app.js</code>), or build it from the repository with <code>npm run build:web</code>. The page makes no network requests.</p>
 </details>
 
-<h2>The command line tool</h2>
+<h2 id="command-line">Problems with the command line tool</h2>
 
 <details class="qa">
   <summary><code>apc: no MCP config files found</code></summary>
@@ -71,7 +77,7 @@
   <p>By default the tool exits 0 whatever it finds. Add <code>--fail-on high</code> (or <code>medium</code>, <code>low</code>) to fail the job.</p>
 </details>
 
-<h2>Questions</h2>
+<h2 id="questions">Questions</h2>
 
 <details class="qa">
   <summary>Does it upload my config?</summary>
@@ -85,7 +91,7 @@
 
 <details class="qa">
   <summary>Why is Evidence always "not assessable"?</summary>
-  <p>Evidence is about what is recorded when an agent acts. That happens at runtime, not in a config file, so the tool will not pass it on a guess. See <a href="../how-it-works/#identity-signals">how it works</a> for what could check it.</p>
+  <p>Evidence is about what is recorded when an agent acts. That happens at runtime, not in a config file, so the tool will not pass it on a guess. See <a href="../learn/#identity-signals">how it works</a> for what could check it.</p>
 </details>
 
 <details class="qa">
@@ -97,3 +103,48 @@
   <summary>Where do I report a bug or a wrong finding?</summary>
   <p>Open an <a href="https://github.com/akshay1410/agent-permissions-check/issues" rel="noopener noreferrer">issue</a>. Remove any secrets from the config before pasting it. For security problems, see <a href="https://github.com/akshay1410/agent-permissions-check/blob/main/SECURITY.md" rel="noopener noreferrer">SECURITY.md</a>.</p>
 </details>
+
+<h2 id="roadmap">Roadmap</h2>
+<p>A config file shows how an agent is set up to sign in. It cannot show who is acting when a call happens. The next checks look at the running system: tokens, logs, and live server metadata.</p>
+
+<div class="lanes">
+  <section class="lane" aria-labelledby="lane-built">
+    <h3 id="lane-built"><span class="chip built"><span class="dotc"></span>Available</span></h3>
+    <ul>
+      <li><b>Config check</b><span>{{rules}} rules over MCP and agent config files, grouped under five controls. Web page and command line.</span></li>
+      <li id="token"><b>Token check</b><span>Reads the claims of a JWT: who it represents, who is acting, which server, which scopes, how long it lives. {{token}} checks. Web tab and <code>apc token</code>. Signature not verified.</span></li>
+      <li><b>Team settings</b><span><code>.apc.json</code> to ignore rules, change severity, or suppress one finding with a reason and an expiry date.</span></li>
+      <li><b>SARIF and a GitHub Action</b><span>Findings in code scanning, a summary on the job, and a build that fails at the level you set.</span></li>
+      <li><b>OWASP MCP Top 10 mapping</b><span>Findings carry the matching risk ids, in the page, the command line and SARIF.</span></li>
+      <li><b>Redacted copy</b><span><code>apc redact</code> and a button on the web page replace credentials so a config can go into an issue. Review it before you share it.</span></li>
+      <li><b>On npm</b><span><code>npx agentgovern</code> runs the command line, and <code>npx agentgovern serve</code> opens the web page on your machine. No clone, no build.</span></li>
+    </ul>
+  </section>
+
+  <section class="lane" aria-labelledby="lane-next">
+    <h3 id="lane-next"><span class="chip next"><span class="dotc"></span>Next</span></h3>
+    <ul>
+      <li id="logs"><b>Log check</b><span>Reads JSON lines from an agent or gateway and reports how many records say who, which agent, which tool, with what arguments, what was decided, and what came back. Lists the gaps. Web tab and <code>apc logs</code>.</span></li>
+      <li id="remote"><b>Server metadata check</b><span><code>apc remote &lt;url&gt;</code> reads the protected-resource metadata and the 401 challenge of a remote server and compares them with the config. Network only when you run it. Command line only.</span></li>
+    </ul>
+  </section>
+
+  <section class="lane" aria-labelledby="lane-planned">
+    <h3 id="lane-planned"><span class="chip planned"><span class="dotc"></span>Planned</span></h3>
+    <ul>
+      <li id="sources"><b>More config sources</b><span>Claude Code permissions, Codex config, and deployment manifests. Claude, Cursor, VS Code, Windsurf, Gemini CLI, Cline, Kiro, Amazon Q and Roo Code files are read today.</span></li>
+      <li><b>Policy playground</b><span>Try a Cedar policy against a sample tool call, for rules that depend on arguments.</span></li>
+      <li><b>Public-config survey</b><span>Run the rules over public config files so that only rules with real findings are kept. Needs a decision before it starts.</span></li>
+    </ul>
+  </section>
+</div>
+
+<h3>How each one is held to the same standard</h3>
+<ul>
+  <li>It runs on your machine. The only network use is a check you start yourself.</li>
+  <li>Secret values and tokens are never printed, stored, or shown back.</li>
+  <li>Every finding gives a reason and a change you can make.</li>
+  <li>Each rule is tested with cases that should and should not fire.</li>
+</ul>
+<p class="callout info">Ideas and corrections are welcome as issues on the project page. A check that reports things that are not real is worse than none, so rules are kept only when their findings hold up.</p>
+

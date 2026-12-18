@@ -58,18 +58,60 @@ interface NavItem {
   label: string;
   href: string; // relative to the site root, or absolute
   page?: string;
-  external?: boolean;
+  children?: Array<{ label: string; href: string }>;
 }
 
 const NAV: NavItem[] = [
   { label: 'Check', href: 'check/', page: 'check' },
-  { label: 'How it works', href: 'how-it-works/', page: 'how-it-works' },
-  { label: 'Examples', href: 'examples/', page: 'examples' },
-  { label: 'Run locally', href: 'run-locally/', page: 'run-locally' },
-  { label: 'Use with AI', href: 'use-with-ai/', page: 'use-with-ai' },
-  { label: 'CLI', href: 'cli/', page: 'cli' },
+  {
+    label: 'Use it',
+    href: 'use/',
+    page: 'use',
+    children: [
+      { label: 'Terminal', href: 'use/#terminal' },
+      { label: 'Browser', href: 'use/#browser' },
+      { label: 'CI and build agents', href: 'use/#ci-agents' },
+      { label: 'AI assistant', href: 'use/#ai' },
+      { label: 'Reference', href: 'use/#reference' },
+    ],
+  },
+  {
+    label: 'Learn',
+    href: 'learn/',
+    page: 'learn',
+    children: [
+      { label: 'How it works', href: 'learn/#how' },
+      { label: 'The five controls', href: 'learn/#controls' },
+      { label: 'Checking a token', href: 'learn/#token' },
+      { label: 'What a clean result means', href: 'learn/#what-a-clean-result-means' },
+      { label: 'Examples', href: 'learn/#examples' },
+      { label: 'Privacy', href: 'learn/#privacy' },
+    ],
+  },
   { label: 'Rules', href: 'rules/', page: 'rules' },
+  {
+    label: 'Help',
+    href: 'help/',
+    page: 'help',
+    children: [
+      { label: 'Web check problems', href: 'help/#web' },
+      { label: 'Command line problems', href: 'help/#command-line' },
+      { label: 'Questions', href: 'help/#questions' },
+      { label: 'Roadmap', href: 'help/#roadmap' },
+    ],
+  },
 ];
+
+/** Old addresses that now live inside a merged page. Each gets a small redirect page. */
+const REDIRECTS: Record<string, string> = {
+  'run-locally': 'use/#terminal',
+  cli: 'use/#reference',
+  'use-with-ai': 'use/#ai',
+  'how-it-works': 'learn/',
+  examples: 'learn/#examples',
+  troubleshooting: 'help/',
+  roadmap: 'help/#roadmap',
+};
 
 const escape = (s: string): string =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
@@ -114,10 +156,10 @@ const inline = (t: string): string => escape(t).replace(/`([^`]+)`/g, '<code>$1<
 
 function ruleTable(): string {
   const row = (r: (typeof rules)[number]): string =>
-    `<tr><th scope="row"><a href="#${r.id}">${r.id}</a></th><td>${CONTROL_NAME[r.control] ?? r.control}</td><td>${escape(
+    `<tr class="rule-row"><th scope="row"><a href="#${r.id}">${r.id}</a></th><td>${CONTROL_NAME[r.control] ?? r.control}</td><td>${escape(
       r.severityNote ?? cap(r.severity),
     )}</td><td>${inline(r.covers)}</td></tr>`;
-  return `<div class="table-wrap"><table class="plain"><thead><tr><th scope="col">Id</th><th scope="col">Control</th><th scope="col">Severity</th><th scope="col">Checks for</th></tr></thead><tbody>${rules
+  return `<div class="filter"><label for="rule-filter">Filter the rules</label><input id="rule-filter" type="search" autocomplete="off" placeholder="For example: approval, high, APC-CT" data-filter=".rule-row, details.rule"><span class="muted small" id="rule-filter-count" aria-live="polite"></span></div><div class="table-wrap"><table class="plain"><thead><tr><th scope="col">Id</th><th scope="col">Control</th><th scope="col">Severity</th><th scope="col">Checks for</th></tr></thead><tbody>${rules
     .map(row)
     .join('')}</tbody></table></div>`;
 }
@@ -128,15 +170,15 @@ function ruleSections(): string {
       const chips = (r.owasp ?? [])
         .map((id) => `<a class="chip" href="${OWASP_URL}" rel="noopener noreferrer">OWASP ${id}</a>`)
         .join(' ');
-      return `<section class="rule" id="${r.id}">
-  <h2>${r.id}: ${inline(r.title)}</h2>
-  <p class="rule-meta"><span class="chip">${CONTROL_NAME[r.control] ?? r.control}</span> <span class="chip">${escape(
+      return `<details class="rule fold" id="${r.id}">
+  <summary><b>${r.id}</b> ${inline(r.title)} <span class="chip">${CONTROL_NAME[r.control] ?? r.control}</span> <span class="chip">${escape(
     r.severityNote ?? cap(r.severity),
-  )}</span> ${chips}</p>
+  )}</span></summary>
+  <p class="rule-meta">${chips}</p>
   <p><strong>Why it matters.</strong> ${inline(r.rationale)}</p>
   <p><strong>Fix.</strong> ${inline(r.fix)}</p>
   <p class="muted small">Silence it with <code>apc explain ${r.id}</code> for the exact lines to add to <code>.apc.json</code>.</p>
-</section>`;
+</details>`;
     })
     .join('\n');
 }
@@ -183,7 +225,12 @@ function codeBlocks(html: string): string {
 function header(current: string, base: string): string {
   const items = NAV.map((item) => {
     const here = item.page === current ? ' aria-current="page"' : '';
-    return `<li><a href="${base}${item.href}"${here}>${escape(item.label)}</a></li>`;
+    const link = `<a href="${base}${item.href}"${here}>${escape(item.label)}</a>`;
+    if (!item.children) return `<li>${link}</li>`;
+    const sub = item.children
+      .map((c) => `<li><a href="${base}${c.href}">${escape(c.label)}</a></li>`)
+      .join('');
+    return `<li class="has-menu">${link}<ul class="submenu">${sub}</ul></li>`;
   }).join('');
   return `<header class="top">
     <div class="top-in">
@@ -208,8 +255,8 @@ function footer(base: string): string {
         <a class="brand" href="${base || './'}"><span class="brand-mark">${glyphSvg('shield')}</span><span class="brand-name">AgentGovern</span></a>
         <p class="about">An open-source check for AI agent identity and permissions. It runs on your machine and sends nothing anywhere.</p>
       </div>
-      <div><h4>Use it</h4><ul>${link('Check a config', `${base}check/`)}${link('Check a token', `${base}check/#token`)}${link('Run it locally', `${base}run-locally/`)}${link('Use with AI', `${base}use-with-ai/`)}${link('Command line', `${base}cli/`)}${link('Examples', `${base}examples/`)}</ul></div>
-      <div><h4>Learn</h4><ul>${link('How it works', `${base}how-it-works/`)}${link('Rules', `${base}rules/`)}${link('Roadmap', `${base}roadmap/`)}${link('Help', `${base}troubleshooting/`)}</ul></div>
+      <div><h4>Use it</h4><ul>${link('Check a config', `${base}check/`)}${link('Check a token', `${base}check/#token`)}${link('Run it locally', `${base}use/#terminal`)}${link('Use with AI', `${base}use/#ai`)}${link('Command line', `${base}use/#reference`)}${link('Examples', `${base}learn/#examples`)}</ul></div>
+      <div><h4>Learn</h4><ul>${link('How it works', `${base}learn/`)}${link('Rules', `${base}rules/`)}${link('Roadmap', `${base}help/#roadmap`)}${link('Help', `${base}help/`)}</ul></div>
       <div><h4>Project</h4><ul>${link('Source and issues', REPO, true)}${link('Report a problem', `${REPO}/issues/new/choose`, true)}${link('The articles', ARTICLES, true)}${link('Author site', AUTHOR_SITE, true)}${link('Five-control framework', FRAMEWORK, true)}${link('Licence: Apache-2.0', `${REPO}/blob/main/LICENSE`, true)}</ul></div>
     </div>
     <p class="foot-base">Results are indicators from what you give it. A clean result does not mean a setup is safe.</p>
@@ -321,6 +368,27 @@ for (const file of readdirSync(CONTENT).filter((f) => f.endsWith('.html'))) {
     writeFileSync(join(SITE, name, 'index.html'), html);
   }
   count++;
+}
+for (const [old, target] of Object.entries(REDIRECTS)) {
+  mkdirSync(join(SITE, old), { recursive: true });
+  writeFileSync(
+    join(SITE, old, 'index.html'),
+    `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="${csp()}">
+  <meta http-equiv="refresh" content="0; url=/${target}">
+  <meta name="robots" content="noindex">
+  <link rel="canonical" href="${ORIGIN}${target}">
+  <title>This page moved | AgentGovern</title>
+</head>
+<body>
+  <p>This page moved. <a href="/${target}">Continue to the new page</a>.</p>
+</body>
+</html>
+`,
+  );
 }
 writeFileSync(join(SITE, 'CNAME'), `${new URL(ORIGIN).hostname}\n`);
 writeFileSync(join(SITE, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${ORIGIN}sitemap.xml\n`);

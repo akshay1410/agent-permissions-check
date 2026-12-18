@@ -10,7 +10,7 @@ Status: early prototype. The rule set is small on purpose, and each rule is test
 
 Try it in the browser: [agentgovern.org](https://agentgovern.org/). The [check page](https://agentgovern.org/check/) has a Config tab and a Token tab. Add `#example` (config) or `#token-example` (token) to the address to see a result straight away.
 
-Docs on the site: [how it works](https://agentgovern.org/how-it-works/), [run it locally](https://agentgovern.org/run-locally/), [CLI](https://agentgovern.org/cli/), [examples](https://agentgovern.org/examples/), [rules](https://agentgovern.org/rules/), [roadmap](https://agentgovern.org/roadmap/), [troubleshooting](https://agentgovern.org/troubleshooting/) and [articles](https://agentgovern.org/articles/).
+Docs on the site: [use it](https://agentgovern.org/use/) (terminal, browser, CI, AI assistant, reference), [learn](https://agentgovern.org/learn/) (how it works, the five controls, examples), [rules](https://agentgovern.org/rules/), [help and roadmap](https://agentgovern.org/help/) and [articles](https://agentgovern.org/articles/).
 
 ![The check page before a config is pasted: a diagram of how a tool call is checked](docs/images/empty-light.png)
 
@@ -69,7 +69,7 @@ The command line, the CI action and the web page use no model. `apc mcp` serves 
 { "servers": { "agentgovern": { "type": "stdio", "command": "npx", "args": ["-y", "agentgovern@0.4.0", "mcp"] } } }
 ```
 
-That is `.vscode/mcp.json`; use `mcpServers` for Claude Desktop and Cursor, or `claude mcp add agentgovern -- npx -y agentgovern@0.4.0 mcp` for Claude Code. Tools: `check_config`, `explain_rule`, `redact_config`. There is no token tool, because pasting a token into a chat sends it to the model provider. More on the [Use with AI](https://agentgovern.org/use-with-ai/) page.
+That is `.vscode/mcp.json`; use `mcpServers` for Claude Desktop and Cursor, or `claude mcp add agentgovern -- npx -y agentgovern@0.4.0 mcp` for Claude Code. Tools: `check_config`, `explain_rule`, `redact_config`. There is no token tool, because pasting a token into a chat sends it to the model provider. More on the [Use with AI](https://agentgovern.org/use/#ai) page.
 
 ## Rules
 
