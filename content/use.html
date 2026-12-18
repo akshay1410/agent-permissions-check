@@ -102,7 +102,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: akshay1410/agent-permissions-check@v0.7.0
+      - uses: akshay1410/agent-permissions-check@v0.8.0
         with:
           fail-on: high
           upload-sarif: true</code></pre>
@@ -126,9 +126,9 @@ npx agentgovern . --format json | jq '.findings[] | .ruleId'</code></pre>
 <pre data-title=".gitlab-ci.yml"><code class="lang-yaml">agent-config-check:
   image: node:22-alpine
   script:
-    - npx --yes agentgovern@0.7.0 . --format gitlab > gl-code-quality-report.json || true
-    - npx --yes agentgovern@0.7.0 . --format junit > agentgovern-junit.xml || true
-    - npx --yes agentgovern@0.7.0 . --fail-on high
+    - npx --yes agentgovern@0.8.0 . --format gitlab > gl-code-quality-report.json || true
+    - npx --yes agentgovern@0.8.0 . --format junit > agentgovern-junit.xml || true
+    - npx --yes agentgovern@0.8.0 . --fail-on high
   artifacts:
     when: always
     reports:
@@ -141,8 +141,8 @@ npx agentgovern . --format json | jq '.findings[] | .ruleId'</code></pre>
   stages {
     stage('Agent config check') {
       steps {
-        sh 'npx --yes agentgovern@0.7.0 . --format junit > agentgovern-junit.xml || true'
-        sh 'npx --yes agentgovern@0.7.0 . --fail-on high'
+        sh 'npx --yes agentgovern@0.8.0 . --format junit > agentgovern-junit.xml || true'
+        sh 'npx --yes agentgovern@0.8.0 . --fail-on high'
       }
     }
   }
@@ -153,9 +153,9 @@ npx agentgovern . --format json | jq '.findings[] | .ruleId'</code></pre>
   </div>
   <div data-label="Azure Pipelines">
 <pre data-title="azure-pipelines.yml"><code class="lang-yaml">steps:
-  - script: npx --yes agentgovern@0.7.0 . --format junit > agentgovern-junit.xml || true
+  - script: npx --yes agentgovern@0.8.0 . --format junit > agentgovern-junit.xml || true
     displayName: Write the report
-  - script: npx --yes agentgovern@0.7.0 . --fail-on high
+  - script: npx --yes agentgovern@0.8.0 . --fail-on high
     displayName: Agent config check
   - task: PublishTestResults@2
     condition: succeededOrFailed()
@@ -168,8 +168,8 @@ npx agentgovern . --format json | jq '.findings[] | .ruleId'</code></pre>
 phases:
   build:
     commands:
-      - npx --yes agentgovern@0.7.0 . --format junit > agentgovern-junit.xml || true
-      - npx --yes agentgovern@0.7.0 . --fail-on high
+      - npx --yes agentgovern@0.8.0 . --format junit > agentgovern-junit.xml || true
+      - npx --yes agentgovern@0.8.0 . --fail-on high
 reports:
   agentgovern:
     files:
@@ -184,10 +184,10 @@ jobs:
       - image: cimg/node:22.12
     steps:
       - checkout
-      - run: npx --yes agentgovern@0.7.0 . --format junit > agentgovern-junit.xml || true
+      - run: npx --yes agentgovern@0.8.0 . --format junit > agentgovern-junit.xml || true
       - store_test_results:
           path: agentgovern-junit.xml
-      - run: npx --yes agentgovern@0.7.0 . --fail-on high
+      - run: npx --yes agentgovern@0.8.0 . --fail-on high
 workflows:
   check:
     jobs: [agent-config-check]</code></pre>
@@ -199,12 +199,19 @@ docker build -t agentgovern .
 docker run --rm -v "$PWD:/work:ro" agentgovern . --fail-on high</code></pre>
   </div>
   <div data-label="pre-commit">
+<p>The repository ships a hook. It checks only the MCP, agent, skill and instruction files in the commit, runs the npm package pinned to the same version as <code>rev</code>, and needs Node 20 or later on the path.</p>
+<pre data-title=".pre-commit-config.yaml"><code class="lang-yaml">repos:
+  - repo: https://github.com/akshay1410/agent-permissions-check
+    rev: v0.8.0
+    hooks:
+      - id: agentgovern</code></pre>
+<p>To scan the whole project on every commit instead, use a local hook:</p>
 <pre data-title=".pre-commit-config.yaml"><code class="lang-yaml">repos:
   - repo: local
     hooks:
       - id: agentgovern
         name: Agent config check
-        entry: npx --yes agentgovern@0.7.0 . --fail-on high
+        entry: npx --yes agentgovern@0.8.0 . --fail-on high
         language: system
         pass_filenames: false
         files: (^|/)(mcp\.json|settings\.json)$</code></pre>
@@ -248,14 +255,14 @@ npx agentgovern verify</code></pre>
     "agentgovern": {
       "type": "stdio",
       "command": "npx",
-      "args": ["-y", "agentgovern@0.7.0", "mcp"]
+      "args": ["-y", "agentgovern@0.8.0", "mcp"]
     }
   }
 }</code></pre>
 <p>Open Copilot Chat in agent mode, then ask: <em>Check my MCP setup with agentgovern.</em></p>
   </div>
   <div data-label="Claude Code">
-<pre data-title="Terminal"><code class="lang-bash">claude mcp add agentgovern -- npx -y agentgovern@0.7.0 mcp</code></pre>
+<pre data-title="Terminal"><code class="lang-bash">claude mcp add agentgovern -- npx -y agentgovern@0.8.0 mcp</code></pre>
 <p>Then ask: <em>Check my MCP setup.</em></p>
   </div>
   <div data-label="Claude Desktop or Cursor">
@@ -264,14 +271,14 @@ npx agentgovern verify</code></pre>
   "mcpServers": {
     "agentgovern": {
       "command": "npx",
-      "args": ["-y", "agentgovern@0.7.0", "mcp"]
+      "args": ["-y", "agentgovern@0.8.0", "mcp"]
     }
   }
 }</code></pre>
 <p>Restart the app. Some clients start the server outside your project, so name the folder or paste the config in your question.</p>
   </div>
 </div>
-<p>Any other client that can start an MCP server over standard input and output works the same way: the command is <code>npx -y agentgovern@0.7.0 mcp</code>.</p>
+<p>Any other client that can start an MCP server over standard input and output works the same way: the command is <code>npx -y agentgovern@0.8.0 mcp</code>.</p>
 
 <h2>What the assistant can call</h2>
 <table class="plain">
@@ -369,7 +376,8 @@ npx agentgovern verify</code></pre>
 
 
 <h2>JSON output</h2>
-<p>With <code>--format json</code> the output has <code>files</code>, <code>findings</code>, <code>controls</code> and a <code>disclaimer</code>. Each finding has <code>ruleId</code>, <code>severity</code>, <code>control</code>, <code>server</code>, <code>title</code>, <code>message</code>, <code>rationale</code>, <code>fix</code>, <code>learnMore</code> and, where one applies, <code>owasp</code>. Findings hidden by your <code>.apc.json</code> are listed under <code>suppressed</code> with the reason. Secret values are not included.</p>
+<p>With <code>--format json</code> the output has <code>schemaVersion</code>, <code>tool</code>, <code>files</code>, <code>findings</code>, <code>controls</code> and a <code>disclaimer</code>. Each finding has <code>ruleId</code>, <code>severity</code>, <code>control</code>, <code>server</code>, <code>title</code>, <code>message</code>, <code>rationale</code>, <code>fix</code>, <code>learnMore</code> and, where one applies, <code>owasp</code>. Findings hidden by your <code>.apc.json</code> are listed under <code>suppressed</code> with 
+<p>The output is versioned. <code>schemaVersion</code> is <code>1</code> today, and the schema is published at <a href="/schema/report-v1.json">agentgovern.org/schema/report-v1.json</a> and in the package under <code>schema/</code>. Within one schema version, changes only add fields. Renaming, removing or retyping a field means a new version and a new schema file, so a parser written against version 1 keeps working.</p>the reason. Secret values are not included.</p>
 <pre data-title="Terminal"><code class="lang-bash">apc . --format json | jq '.findings[] | select(.severity=="high") | .ruleId'</code></pre>
 
 

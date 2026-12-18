@@ -51,13 +51,25 @@ apc rules | explain <id> | init [--ci] | redact [file] | token <file|->
 GitHub Action (runs the npm package on the runner, nothing is sent anywhere):
 
 ```yaml
-- uses: akshay1410/agent-permissions-check@v0.7.0
+- uses: akshay1410/agent-permissions-check@v0.8.0
   with:
     fail-on: high
     upload-sarif: true
 ```
 
-The `version` input picks which npm release runs (default `0.7.0`).
+The `version` input picks which npm release runs (default `0.8.0`).
+
+pre-commit (checks only the agent config, skill and instruction files in the commit; needs Node 20 or later):
+
+```yaml
+repos:
+  - repo: https://github.com/akshay1410/agent-permissions-check
+    rev: v0.8.0
+    hooks:
+      - id: agentgovern
+```
+
+JSON output (`--format json`) carries `schemaVersion` (currently `1`) and `tool.version`. The schema is at `schema/report-v1.json` and `https://agentgovern.org/schema/report-v1.json`. Within a schema version, changes only add fields; renaming, removing or retyping a field means a new version and a new schema file.
 
 Check an access token (who it is for, who is acting, audience, scopes, lifetime). It reads claims only: no signature check, no network, and the token is never printed. Pipe it in so it stays out of shell history:
 
@@ -73,10 +85,10 @@ Web version, locally: `npx agentgovern serve` opens it at `http://localhost:8080
 The command line, the CI action and the web page use no model. `apc mcp` serves the same checks to an MCP client (VS Code Copilot, Claude, Cursor) so you can ask in chat. The tool never calls a model, holds no key and makes no network request; it is read-only and reads files only inside the folder it starts in or at a known client config path. Answers are short by default (about 300 tokens for a two-server config), capped at 25 findings, and a clean result is never called safe.
 
 ```json
-{ "servers": { "agentgovern": { "type": "stdio", "command": "npx", "args": ["-y", "agentgovern@0.7.0", "mcp"] } } }
+{ "servers": { "agentgovern": { "type": "stdio", "command": "npx", "args": ["-y", "agentgovern@0.8.0", "mcp"] } } }
 ```
 
-That is `.vscode/mcp.json`; use `mcpServers` for Claude Desktop and Cursor, or `claude mcp add agentgovern -- npx -y agentgovern@0.7.0 mcp` for Claude Code. Tools: `check_config`, `explain_rule`, `redact_config`. There is no token tool, because pasting a token into a chat sends it to the model provider. More on the [Use with AI](https://agentgovern.org/use/#ai) page.
+That is `.vscode/mcp.json`; use `mcpServers` for Claude Desktop and Cursor, or `claude mcp add agentgovern -- npx -y agentgovern@0.8.0 mcp` for Claude Code. Tools: `check_config`, `explain_rule`, `redact_config`. There is no token tool, because pasting a token into a chat sends it to the model provider. More on the [Use with AI](https://agentgovern.org/use/#ai) page.
 
 ## Rules
 

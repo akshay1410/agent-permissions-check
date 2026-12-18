@@ -1,0 +1,37 @@
+name: Release
+
+# Publishes to npm with provenance when a version tag is pushed:
+#   npm version X.Y.Z --no-git-tag-version, commit, then
+#   git tag vX.Y.Z && git push origin vX.Y.Z
+#
+# One-time setup on npmjs.com (package agentgovern > Settings > Trusted publisher):
+#   GitHub Actions, repository akshay1410/agent-permissions-check, workflow release.yml.
+# Alternative: add an automation token as the repository secret NPM_TOKEN.
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+      - name: Tag matches package version
+        run: test "v$(node -p "require('./package.json').version")" = "${GITHUB_REF_NAME}"
+      - run: npm install -g npm@^11.5.1
+      - run: npm ci
+      - run: npm run check
+      - name: Publish with provenance
+        run: npm publish --provenance --access public
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

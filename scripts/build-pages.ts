@@ -18,7 +18,7 @@
  * <pre><code class="lang-bash|json|yaml|output"> blocks become coloured code blocks with a copy button.
  * <pre data-title="..."> sets the label on the block's bar.
  */
-import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { scan } from '../src/core/engine';
 import { parseConfig } from '../src/core/parse';
@@ -419,6 +419,8 @@ for (const [old, target] of Object.entries(REDIRECTS)) {
 `,
   );
 }
+mkdirSync(join(SITE, 'schema'), { recursive: true });
+copyFileSync(join('schema', 'report-v1.json'), join(SITE, 'schema', 'report-v1.json'));
 writeFileSync(join(SITE, 'CNAME'), `${new URL(ORIGIN).hostname}\n`);
 writeFileSync(join(SITE, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${ORIGIN}sitemap.xml\n`);
 writeFileSync(

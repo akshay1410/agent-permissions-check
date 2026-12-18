@@ -112,9 +112,14 @@ export function formatText(result: ScanResult, opts: TextOptions): string {
   return out.join('\n');
 }
 
-export function formatJson(result: ScanResult): string {
+/** Version of the `--format json` layout. Bumped only for a breaking change; new fields are additive. */
+export const JSON_SCHEMA_VERSION = 1;
+
+export function formatJson(result: ScanResult, toolVersion?: string): string {
   return JSON.stringify(
     {
+      schemaVersion: JSON_SCHEMA_VERSION,
+      ...(toolVersion ? { tool: { name: 'agentgovern', version: toolVersion } } : {}),
       files: result.files.map((f) => ({
         path: f.path,
         client: f.client,

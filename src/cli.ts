@@ -546,7 +546,7 @@ function main(): void {
   const tty = Boolean(process.stdout.isTTY);
   const color = useColor(values['no-color']);
   let output: string;
-  if (format === 'json') output = formatJson(result);
+  if (format === 'json') output = formatJson(result, pkg.version);
   else if (format === 'markdown') output = formatMarkdown(result);
   else if (format === 'sarif') output = formatSarif(result, pkg.version, texts);
   else if (format === 'junit') output = formatJunit(result);

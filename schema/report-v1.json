@@ -1,0 +1,108 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agentgovern.org/schema/report-v1.json",
+  "title": "AgentGovern report (--format json), schema version 1",
+  "description": "Output of `agentgovern --format json`. Within schema version 1, fields are only added, never removed or renamed, so consumers must ignore properties they do not know. A breaking change raises schemaVersion.",
+  "type": "object",
+  "required": ["schemaVersion", "files", "findings", "controls", "disclaimer"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "tool": {
+      "type": "object",
+      "required": ["name", "version"],
+      "properties": {
+        "name": { "const": "agentgovern" },
+        "version": { "type": "string" }
+      }
+    },
+    "files": { "type": "array", "items": { "$ref": "#/$defs/file" } },
+    "findings": { "type": "array", "items": { "$ref": "#/$defs/finding" } },
+    "controls": { "type": "array", "items": { "$ref": "#/$defs/control" } },
+    "suppressed": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          { "$ref": "#/$defs/finding" },
+          {
+            "type": "object",
+            "required": ["suppression"],
+            "properties": {
+              "suppression": {
+                "type": "object",
+                "required": ["reason"],
+                "properties": {
+                  "reason": { "type": "string" },
+                  "until": { "type": "string" }
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "notes": { "type": "array", "items": { "type": "string" } },
+    "disclaimer": { "type": "string" }
+  },
+  "$defs": {
+    "severity": { "enum": ["high", "medium", "low", "info"] },
+    "controlName": { "enum": ["identity", "authorisation", "approval", "containment", "evidence"] },
+    "file": {
+      "type": "object",
+      "required": ["path", "client", "servers", "warnings", "summary"],
+      "properties": {
+        "path": { "type": "string" },
+        "client": { "type": "string" },
+        "servers": { "type": "array", "items": { "type": "string" } },
+        "warnings": { "type": "array", "items": { "type": "string" } },
+        "summary": {
+          "type": "object",
+          "required": ["known", "unknown"],
+          "properties": {
+            "known": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["name", "label", "can", "unattended"],
+                "properties": {
+                  "name": { "type": "string" },
+                  "label": { "type": "string" },
+                  "can": { "type": "array", "items": { "type": "string" } },
+                  "unattended": { "type": ["string", "null"] }
+                }
+              }
+            },
+            "unknown": { "type": "array", "items": { "type": "string" } }
+          }
+        }
+      }
+    },
+    "finding": {
+      "type": "object",
+      "required": ["ruleId", "control", "severity", "title", "message", "rationale", "fix", "file"],
+      "properties": {
+        "ruleId": { "type": "string", "pattern": "^APC-[A-Z]+-[0-9]{3}$" },
+        "control": { "$ref": "#/$defs/controlName" },
+        "severity": { "$ref": "#/$defs/severity" },
+        "title": { "type": "string" },
+        "message": { "type": "string" },
+        "rationale": { "type": "string" },
+        "fix": { "type": "string" },
+        "file": { "type": "string" },
+        "server": { "type": "string" },
+        "pointer": { "type": "string" },
+        "line": { "type": "integer", "minimum": 1 },
+        "learnMore": { "type": "string" },
+        "owasp": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "control": {
+      "type": "object",
+      "required": ["control", "status", "count"],
+      "properties": {
+        "control": { "$ref": "#/$defs/controlName" },
+        "status": { "enum": ["findings", "no-findings", "not-assessable"] },
+        "count": { "type": "integer", "minimum": 0 }
+      }
+    }
+  }
+}
