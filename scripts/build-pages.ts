@@ -82,7 +82,7 @@ function runExample(name: string): string {
   const path = `examples/${name}/.mcp.json`;
   const result = scan([parseConfig(path, readFileSync(path, 'utf8'))]);
   const text = formatText(result, { color: false, verbose: false, width: 96 });
-  return `<pre data-title="node dist/cli.js examples/${name}"><code class="lang-output">${escape(text)}</code></pre>`;
+  return `<pre data-title="npx agent-permissions-check examples/${name}"><code class="lang-output">${escape(text)}</code></pre>`;
 }
 
 /** The output for a made-up token. The token itself is never printed. */
@@ -99,7 +99,7 @@ function runToken(): string {
   };
   const token = `${part({ alg: 'RS256', typ: 'JWT' })}.${part(claims)}.c2FtcGxl`;
   const text = formatTokenText(inspectToken(token, now));
-  return `<pre data-title="pbpaste | node dist/cli.js token -"><code class="lang-output">${escape(text)}</code></pre>`;
+  return `<pre data-title="pbpaste | apc token -"><code class="lang-output">${escape(text)}</code></pre>`;
 }
 
 const CONTROL_NAME: Record<string, string> = {

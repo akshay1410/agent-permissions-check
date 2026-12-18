@@ -6,6 +6,9 @@ branding:
   color: blue
 
 inputs:
+  version:
+    description: Version of the agent-permissions-check package from npm to run.
+    default: '0.1.0'
   path:
     description: File or folder to check.
     default: .
@@ -29,28 +32,22 @@ runs:
       with:
         node-version: '20'
 
-    - name: Build apc
-      shell: bash
-      working-directory: ${{ github.action_path }}
-      run: |
-        npm ci --ignore-scripts --no-audit --no-fund
-        npm run build:cli
-
     - name: Check configs
       shell: bash
       env:
+        APC_VERSION: ${{ inputs.version }}
         APC_PATH: ${{ inputs.path }}
         APC_FAIL_ON: ${{ inputs.fail-on }}
         APC_CONFIG: ${{ inputs.config }}
         APC_SARIF: ${{ inputs.sarif-file }}
       run: |
         set -u
-        cli="${GITHUB_ACTION_PATH}/dist/cli.js"
+        apc() { npx --yes "agent-permissions-check@${APC_VERSION}" "$@"; }
         extra=()
         if [ -n "${APC_CONFIG}" ]; then extra+=(--config "${APC_CONFIG}"); fi
-        node "$cli" "${APC_PATH}" "${extra[@]}" --format sarif > "${APC_SARIF}" || true
-        node "$cli" "${APC_PATH}" "${extra[@]}" --format markdown >> "${GITHUB_STEP_SUMMARY}" || true
-        node "$cli" "${APC_PATH}" "${extra[@]}" --no-color --fail-on "${APC_FAIL_ON}"
+        apc "${APC_PATH}" "${extra[@]}" --format sarif > "${APC_SARIF}" || true
+        apc "${APC_PATH}" "${extra[@]}" --format markdown >> "${GITHUB_STEP_SUMMARY}" || true
+        apc "${APC_PATH}" "${extra[@]}" --no-color --fail-on "${APC_FAIL_ON}"
 
     - name: Upload SARIF
       if: ${{ always() && inputs.upload-sarif == 'true' }}

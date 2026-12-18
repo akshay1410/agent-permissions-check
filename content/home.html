@@ -199,7 +199,7 @@
     </div>
     <div class="term" role="img" aria-label="Terminal showing the command line output for a risky config">
       <div class="term-bar"><i></i><i></i><i></i><span>terminal</span></div>
-<pre><span class="p">$</span> node dist/cli.js examples/risky --fail-on high
+<pre><span class="p">$</span> npx agent-permissions-check examples/risky --fail-on high
 
 <span class="k">examples/risky/.mcp.json</span>  Claude Code (project), 4 servers
 
@@ -214,7 +214,7 @@
     <span class="hi">HIGH</span>    Credential written in the config  <span class="c">APC-ID-001</span>
     <span class="md">MEDIUM</span>  Server code is not pinned         <span class="c">APC-CT-001</span>
 
-<span class="p">$</span> pbpaste | node dist/cli.js token -
+<span class="p">$</span> pbpaste | npx agent-permissions-check token -
   <span class="c">Reads claims only. No signature check. Not printed.</span>
   Acting party    <span class="md">not recorded</span>
   Audience        <span class="md">not set</span>

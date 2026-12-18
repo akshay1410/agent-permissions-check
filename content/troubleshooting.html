@@ -38,7 +38,7 @@
 
 <details class="qa">
   <summary><code>apc: no MCP config files found</code></summary>
-  <p>The folder has none of the well-known files. Pass the file itself, for example <code>node dist/cli.js path/to/mcp.json</code>, or add <code>--user</code> to check your home-folder configs.</p>
+  <p>The folder has none of the well-known files. Pass the file itself, for example <code>apc path/to/mcp.json</code>, or add <code>--user</code> to check your home-folder configs.</p>
 </details>
 
 <details class="qa">
@@ -48,12 +48,17 @@
 
 <details class="qa">
   <summary><code>command not found: apc</code></summary>
-  <p>The tool is not installed globally. Run <code>node dist/cli.js</code> from the clone, or run <code>npm link</code> there once to get the <code>apc</code> command.</p>
+  <p>The tool is not installed globally. Run it with <code>npx agent-permissions-check</code>, or install it once with <code>npm install -g agent-permissions-check</code> to get the <code>apc</code> command.</p>
+</details>
+
+<details class="qa">
+  <summary><code>sh: apc: command not found</code> from <code>npx</code> inside the repository</summary>
+  <p>When your current folder is a clone of this project, <code>npx</code> looks for a local copy first. Run it from another folder, or use <code>node dist/cli.js</code> after <code>npm run build:cli</code>.</p>
 </details>
 
 <details class="qa">
   <summary><code>dist/cli.js</code> is missing</summary>
-  <p>Build it first: <code>npm install</code> then <code>npm run build:cli</code>.</p>
+  <p>Only applies to a clone of the repository. Build it first: <code>npm install</code> then <code>npm run build:cli</code>. Or skip the clone and use <code>npx agent-permissions-check</code>.</p>
 </details>
 
 <details class="qa">

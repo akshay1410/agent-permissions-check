@@ -19,10 +19,11 @@ Docs on the site: [how it works](https://agentgovern.org/how-it-works/), [run it
 ## Use it
 
 ```
-npm install
-npm run build:cli
-node dist/cli.js examples/risky
+npx agent-permissions-check            # check the current folder
+npx agent-permissions-check --user     # also check configs in your home folder
 ```
+
+Needs Node 20 or later. To install the short command `apc` globally: `npm install -g agent-permissions-check`. To work from source: `npm install`, `npm run build:cli`, `node dist/cli.js examples/risky`.
 
 ```
 apc [paths...] [--user] [--format text|json|markdown|sarif] [--verbose] [--fail-on high|medium|low|none]
@@ -40,14 +41,16 @@ apc rules | explain <id> | init [--ci] | redact [file] | token <file|->
 - `apc redact file`: prints the config with credentials replaced, safe to paste into an issue.
 - Also reads Kiro, Amazon Q, Roo Code, Cline and VS Code user config files.
 
-GitHub Action (builds from source, nothing is sent anywhere):
+GitHub Action (runs the npm package on the runner, nothing is sent anywhere):
 
 ```yaml
-- uses: akshay1410/agent-permissions-check@main
+- uses: akshay1410/agent-permissions-check@v0.1.0
   with:
     fail-on: high
     upload-sarif: true
 ```
+
+The `version` input picks which npm release runs (default `0.1.0`).
 
 Check an access token (who it is for, who is acting, audience, scopes, lifetime). It reads claims only: no signature check, no network, and the token is never printed. Pipe it in so it stays out of shell history:
 
