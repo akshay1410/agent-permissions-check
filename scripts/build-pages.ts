@@ -34,7 +34,9 @@ const CONTENT = 'content';
 const REPO = 'https://github.com/akshay1410/agent-permissions-check';
 const ARTICLES = 'https://akshay1410.github.io/writing/';
 const FRAMEWORK = 'https://akshay1410.github.io/framework/';
-const SITE_PATH = '/agent-permissions-check/'; // used only by the 404 page, which can be served from any depth
+const ORIGIN = 'https://agentgovern.org/'; // custom domain; also written to site/CNAME
+const AUTHOR_SITE = 'https://akshay1410.github.io/';
+const SITE_PATH = '/'; // used only by the 404 page, which can be served from any depth
 
 interface NavItem {
   label: string;
@@ -193,7 +195,7 @@ function footer(base: string): string {
       </div>
       <div><h4>Use it</h4><ul>${link('Check a config', `${base}check/`)}${link('Check a token', `${base}check/#token`)}${link('Run it locally', `${base}run-locally/`)}${link('Command line', `${base}cli/`)}${link('Examples', `${base}examples/`)}</ul></div>
       <div><h4>Learn</h4><ul>${link('How it works', `${base}how-it-works/`)}${link('Rules', `${base}rules/`)}${link('Roadmap', `${base}roadmap/`)}${link('Help', `${base}troubleshooting/`)}</ul></div>
-      <div><h4>Project</h4><ul>${link('Source and issues', REPO, true)}${link('The articles', ARTICLES, true)}${link('Five-control framework', FRAMEWORK, true)}${link('Licence: Apache-2.0', `${REPO}/blob/main/LICENSE`, true)}</ul></div>
+      <div><h4>Project</h4><ul>${link('Source and issues', REPO, true)}${link('The articles', ARTICLES, true)}${link('Author site', AUTHOR_SITE, true)}${link('Five-control framework', FRAMEWORK, true)}${link('Licence: Apache-2.0', `${REPO}/blob/main/LICENSE`, true)}</ul></div>
     </div>
     <p class="foot-base">Results are indicators from what you give it. A clean result does not mean a setup is safe.</p>
   </footer>`;
@@ -211,8 +213,9 @@ function shell(opts: {
   body: string;
   script?: boolean;
   skipTarget: string;
+  path: string | null; // page path under the site root, or null to keep it out of search
 }): string {
-  const { name, base, title, description, body, script, skipTarget } = opts;
+  const { name, base, title, description, body, script, skipTarget, path } = opts;
   const full = name === 'home' ? 'Agent permissions check: see what your AI agents are allowed to do' : `${title} | Agent permissions check`;
   return `<!doctype html>
 <html lang="en">
@@ -223,7 +226,18 @@ function shell(opts: {
   <meta name="referrer" content="no-referrer">
   <meta name="color-scheme" content="light dark">
   <meta name="description" content="${escape(description)}">
-  <title>${escape(full)}</title>
+  <title>${escape(full)}</title>${
+    path === null
+      ? '\n  <meta name="robots" content="noindex">'
+      : `
+  <link rel="canonical" href="${ORIGIN}${path}">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Agent permissions check">
+  <meta property="og:title" content="${escape(full)}">
+  <meta property="og:description" content="${escape(description)}">
+  <meta property="og:url" content="${ORIGIN}${path}">
+  <meta name="twitter:card" content="summary">`
+  }
   <meta name="theme-color" content="#0b7285">
   <link rel="icon" type="image/svg+xml" href="${base}favicon.svg">
   <link rel="stylesheet" href="${base}style.css">
@@ -253,6 +267,7 @@ ${rest}
 }
 
 let count = 0;
+const paths: string[] = [];
 for (const file of readdirSync(CONTENT).filter((f) => f.endsWith('.html'))) {
   const name = file.replace(/\.html$/, '');
   const raw = codeBlocks(macros(readFileSync(join(CONTENT, file), 'utf8')));
@@ -273,7 +288,9 @@ for (const file of readdirSync(CONTENT).filter((f) => f.endsWith('.html'))) {
     body: isHome || isTool ? body : docBody(body),
     script: isTool,
     skipTarget: isHome || isTool ? 'main' : 'content',
+    path: name === '404' ? null : isHome ? '' : `${name}/`,
   });
+  if (name !== '404') paths.push(isHome ? '' : `${name}/`);
   if (isHome) {
     writeFileSync(join(SITE, 'index.html'), html);
   } else if (name === '404') {
@@ -284,4 +301,13 @@ for (const file of readdirSync(CONTENT).filter((f) => f.endsWith('.html'))) {
   }
   count++;
 }
+writeFileSync(join(SITE, 'CNAME'), `${new URL(ORIGIN).hostname}\n`);
+writeFileSync(join(SITE, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${ORIGIN}sitemap.xml\n`);
+writeFileSync(
+  join(SITE, 'sitemap.xml'),
+  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${paths
+    .sort()
+    .map((p) => `  <url><loc>${ORIGIN}${p}</loc></url>\n`)
+    .join('')}</urlset>\n`,
+);
 process.stdout.write(`built ${count} pages\n`);

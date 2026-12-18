@@ -8,9 +8,9 @@ A local-first check of MCP and AI agent configuration. It reads the config files
 
 Status: early prototype. The rule set is small on purpose, and each rule is tested.
 
-Try it in the browser: [akshay1410.github.io/agent-permissions-check](https://akshay1410.github.io/agent-permissions-check/). The [check page](https://akshay1410.github.io/agent-permissions-check/check/) has a Config tab and a Token tab. Add `#example` (config) or `#token-example` (token) to the address to see a result straight away.
+Try it in the browser: [agentgovern.org](https://agentgovern.org/). The [check page](https://agentgovern.org/check/) has a Config tab and a Token tab. Add `#example` (config) or `#token-example` (token) to the address to see a result straight away.
 
-Docs on the site: [how it works](https://akshay1410.github.io/agent-permissions-check/how-it-works/), [run it locally](https://akshay1410.github.io/agent-permissions-check/run-locally/), [CLI](https://akshay1410.github.io/agent-permissions-check/cli/), [examples](https://akshay1410.github.io/agent-permissions-check/examples/), [rules](https://akshay1410.github.io/agent-permissions-check/rules/), [roadmap](https://akshay1410.github.io/agent-permissions-check/roadmap/), [troubleshooting](https://akshay1410.github.io/agent-permissions-check/troubleshooting/) and [articles](https://akshay1410.github.io/agent-permissions-check/articles/).
+Docs on the site: [how it works](https://agentgovern.org/how-it-works/), [run it locally](https://agentgovern.org/run-locally/), [CLI](https://agentgovern.org/cli/), [examples](https://agentgovern.org/examples/), [rules](https://agentgovern.org/rules/), [roadmap](https://agentgovern.org/roadmap/), [troubleshooting](https://agentgovern.org/troubleshooting/) and [articles](https://agentgovern.org/articles/).
 
 ![The check page before a config is pasted: a diagram of how a tool call is checked](docs/images/empty-light.png)
 

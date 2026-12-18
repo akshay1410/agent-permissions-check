@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://agentgovern.org/</loc></url>
+  <url><loc>https://agentgovern.org/articles/</loc></url>
+  <url><loc>https://agentgovern.org/check/</loc></url>
+  <url><loc>https://agentgovern.org/cli/</loc></url>
+  <url><loc>https://agentgovern.org/examples/</loc></url>
+  <url><loc>https://agentgovern.org/how-it-works/</loc></url>
+  <url><loc>https://agentgovern.org/roadmap/</loc></url>
+  <url><loc>https://agentgovern.org/rules/</loc></url>
+  <url><loc>https://agentgovern.org/run-locally/</loc></url>
+  <url><loc>https://agentgovern.org/troubleshooting/</loc></url>
+</urlset>
