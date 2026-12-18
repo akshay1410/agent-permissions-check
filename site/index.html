@@ -238,7 +238,7 @@
       <h2>Ask your assistant to check its own setup.</h2>
       <p class="muted">Add one server to VS Code (Copilot), Claude Code, Claude Desktop or Cursor. Then ask in chat. The tool never calls a model and holds no key; your assistant runs the check and reads a short answer.</p>
       <ul class="points">
-        <li><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span><strong>Three read-only tools</strong><code>check_config</code>, <code>explain_rule</code> and <code>redact_config</code>. It never edits a file.</span></li>
+        <li><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span><strong>Four read-only tools</strong><code>check_config</code>, <code>review_instructions</code>, <code>explain_rule</code> and <code>redact_config</code>. It never edits a file.</span></li>
         <li><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M8 18.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/><path d="M10.5 13l8-8"/><path d="M15.5 8l2.5 2.5"/><path d="M18 5.5l1.8 1.8"/></svg><span><strong>No token tool, on purpose</strong>Pasting a token into a chat sends it to the model provider, so tokens are checked in the page or the terminal.</span></li>
         <li><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M8 7l-5 5 5 5"/><path d="M16 7l5 5-5 5"/><path d="M13.5 5l-3 14"/></svg><span><strong>Short answers</strong>About 300 tokens for a two-server config, so it costs little in your assistant.</span></li>
       </ul>
@@ -250,7 +250,7 @@
 { "servers": { "agentgovern": {
     "type": "stdio",
     "command": "npx",
-    "args": ["-y", "agentgovern@0.8.0", "mcp"] } } }
+    "args": ["-y", "agentgovern@0.9.0", "mcp"] } } }
 
 <span class="p">You</span>      Check my MCP setup with agentgovern.
 <span class="p">Copilot</span>  <span class="c">calls check_config, then summarises:</span>
@@ -286,7 +286,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: akshay1410/agent-permissions-check@v0.8.0
+      - uses: akshay1410/agent-permissions-check@v0.9.0
         with:
           fail-on: high
           upload-sarif: true
@@ -354,7 +354,7 @@ jobs:
     <div class="cards">
       <a class="card linkcard" href="learn/"><h3>How it works</h3><p class="muted">What is read, how it decides, and what a config file cannot show.</p><span class="more">Read the page</span></a>
       <a class="card linkcard" href="learn/#examples"><h3>Examples</h3><p class="muted">A risky config and a careful one, with the findings for each.</p><span class="more">See both</span></a>
-      <a class="card linkcard" href="rules/"><h3>The 36 config rules</h3><p class="muted">What each one checks, why it matters, and how to fix it.</p><span class="more">Browse the rules</span></a>
+      <a class="card linkcard" href="rules/"><h3>The 39 config rules</h3><p class="muted">What each one checks, why it matters, and how to fix it.</p><span class="more">Browse the rules</span></a>
       <a class="card linkcard" href="help/#roadmap"><h3>Roadmap</h3><p class="muted">What is available, what comes next, and what is only planned.</p><span class="more">See the plan</span></a>
     </div>
   </div>
@@ -390,7 +390,7 @@ jobs:
       <h2>Quick answers.</h2>
     </div>
     <div class="faq">
-      <details><summary>Does my config or token leave my device?</summary><p>No. The check page carries a content policy that blocks every network connection, and the command line makes no network calls, apart from <code>apc probe</code>, which you must ask for and which asks again for each server. There is no server to send anything to.</p></details>
+      <details><summary>Does my config or token leave my device?</summary><p>No. The check page carries a content policy that blocks every network connection, and the command line makes no network calls, apart from <code>apc probe</code>, <code>apc packages</code> and <code>--judge</code>, which you must ask for and which ask first. They send, in turn, a request to a server you configured, package names and versions, and instruction text with credentials removed. There is no server to send anything to.</p></details>
       <details><summary>Does a clean result mean my setup is safe?</summary><p>No. The tool gives indicators from the file you give it. It cannot see what runs, who is logged in, or what is in your logs. Read the Evidence control as "not assessable here".</p></details>
       <details><summary>Which config files does it read?</summary><p>MCP servers under <code>mcpServers</code> (Claude, Cursor, Windsurf, Gemini CLI), <code>servers</code> (VS Code), <code>mcp.servers</code>, and per-project entries in <code>~/.claude.json</code>. Also Codex (<code>.codex/config.toml</code>), OpenCode and Zed, the Claude Code permission files and hooks (<code>.claude/settings.json</code>), the chat approval settings in VS Code <code>settings.json</code>, and skill and instruction files such as <code>SKILL.md</code>, <code>AGENTS.md</code> and <code>CLAUDE.md</code>. See <a href="learn/">how it works</a>.</p></details>
       <details><summary>Does the token check verify the signature?</summary><p>No. It reads the claims only, to show who the token is for, who is acting, its audience, scopes and lifetime. It never prints the token, and a decoded token is not proof that it is valid.</p></details>
@@ -403,7 +403,7 @@ jobs:
 <section class="cta band-dark">
   <div class="wrap">
     <h2>Find out what your agents can really do.</h2>
-    <p>It takes a minute, costs nothing, and nothing leaves your device.</p>
+    <p>It takes a minute, costs nothing, and nothing leaves your device unless you opt in to a lookup.</p>
     <div class="hero-actions">
       <a class="btn primary lg" href="check/"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M8.5 4C6.5 4 6 5 6 6.5v2C6 10 5 11.5 3.5 12 5 12.5 6 14 6 15.5v2C6 19 6.5 20 8.5 20"/><path d="M15.5 4c2 0 2.5 1 2.5 2.5v2c0 1.5 1 3 2.5 3.5-1.5.5-2.5 2-2.5 3.5v2c0 1.5-.5 2.5-2.5 2.5"/></svg> Check a config</a>
       <a class="btn outline lg" href="check/#token"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M3.5 6h17v12h-17z"/><path d="M8.5 12a1.8 1.8 0 1 0 0-.01"/><path d="M6 16c.5-1.4 1.5-2 2.5-2s2 .6 2.5 2"/><path d="M14 10h4"/><path d="M14 14h3"/></svg> Check a token</a>

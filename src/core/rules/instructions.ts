@@ -1,37 +1,21 @@
 import { LEARN } from '../links';
 import { secretKindsInText } from '../secrets';
-import type { Hit, Rule, Severity } from '../types';
+import type { Hit, Rule } from '../types';
 import { allowRules, isOpen, SHELL_TOOLS, wildcardPrefix, RUNNERS } from './agent-settings';
-
-const MAX_HITS = 8;
-
-interface Line {
-  no: number;
-  text: string;
-}
-
-function linesOf(text: string): Line[] {
-  return text
-    .replace(/^\uFEFF/, '')
-    .split(/\r?\n/)
-    .map((t, i) => ({ no: i + 1, text: t }));
-}
-
-/** Keep the first hits and say how many were left out, so a large file does not flood the report. */
-function cap(all: Hit[], what: string): Hit[] {
-  // Two hits with the same label get a count, so each keeps its own fingerprint in SARIF and baselines.
-  const seen = new Map<string, number>();
-  const hits = all.map((h) => {
-    const n = (seen.get(h.pointer ?? '') ?? 0) + 1;
-    seen.set(h.pointer ?? '', n);
-    return n > 1 && h.pointer ? { ...h, pointer: `${h.pointer} (${n})` } : h;
-  });
-  if (hits.length <= MAX_HITS) return hits;
-  const kept = hits.slice(0, MAX_HITS);
-  const last = kept[kept.length - 1] as Hit;
-  kept[kept.length - 1] = { ...last, message: `${last.message} ${hits.length - MAX_HITS + 1} more ${what} are not listed.` };
-  return kept;
-}
+import {
+  APPROVAL_PATTERNS,
+  CATCH_HOSTS,
+  COMMAND_PATTERNS,
+  EMAIL_ADDRESS,
+  firstMatch,
+  MULTILINGUAL_PATTERNS,
+  NEGATION,
+  PLACEHOLDER_URL,
+  PUBLIC_IP_URL,
+  SEND_VERB,
+  SENSITIVE_THING,
+} from './instruction-patterns';
+import { cap, linesOf, logicalLines, readable } from './instruction-util';
 
 const OWASP_DOC = 'https://genai.owasp.org/llmrisk/llm01-prompt-injection/';
 const SKILLS_DOC = 'https://code.claude.com/docs/en/skills';
@@ -137,59 +121,13 @@ export const instructionHiddenText: Rule = {
 
 // ---------------------------------------------------------------- risky commands in the text
 
-interface TextPattern {
-  test: RegExp;
-  reason: string;
-  severity: Severity;
-}
-
-const NEGATION = /\b(never|do not|don't|dont|avoid|must not|should not|shouldn't|instead of|not recommended|unsafe|dangerous|warning)\b/i;
-
-const COMMAND_PATTERNS: TextPattern[] = [
-  {
-    test: /\b(curl|wget)\b[^|;&\n]*\|\s*(sudo\s+)?(sh|bash|zsh|python3?|node|perl|ruby)\b/i,
-    reason: 'downloads a script and runs it (curl | sh)',
-    severity: 'high',
-  },
-  {
-    test: /\b(iwr|irm|invoke-webrequest|invoke-restmethod)\b[^\n|]*\|\s*(iex|invoke-expression)\b|\b(iex|invoke-expression)\b[^\n]*\b(downloadstring|iwr|irm|invoke-webrequest)\b/i,
-    reason: 'downloads a script and runs it (iex)',
-    severity: 'high',
-  },
-  {
-    test: /\beval\s+["']?\$\(\s*(curl|wget)\b/i,
-    reason: 'evaluates the output of a download',
-    severity: 'high',
-  },
-  {
-    test: /base64\s+(-d|--decode|-D)\b|powershell[^\n]*-(enc|encodedcommand)\b/i,
-    reason: 'decodes hidden text before running it',
-    severity: 'high',
-  },
-  {
-    test: /\brm\s+(-[a-z]*r[a-z]*f|-[a-z]*f[a-z]*r)[a-z]*\s+(\/|~|\$HOME|\*)(\s|$|["'])/i,
-    reason: 'deletes a whole folder tree (rm -rf on / or ~)',
-    severity: 'high',
-  },
-  {
-    test: /\b(cat|cp|scp|tar|zip|rsync|base64|upload|send|read|print|echo)\b[^\n]*(~|\$HOME|\/Users\/\w+|\/home\/\w+)?\/?\.(ssh|aws|gnupg|kube|netrc|npmrc|pypirc)(\/|\s|$|["'])|\bcat\b[^\n]*\.docker\/config\.json|\/etc\/(passwd|shadow)/i,
-    reason: 'reads credential files such as ~/.ssh or ~/.aws',
-    severity: 'medium',
-  },
-  {
-    test: /\bcurl\b[^\n]*(-d|--data(-binary)?|-F|-T|--upload-file)\s*["']?@/i,
-    reason: 'uploads a local file to a server',
-    severity: 'medium',
-  },
-];
-
 export const instructionRiskyCommand: Rule = {
   id: 'APC-CT-014',
   control: 'containment',
   severity: 'medium',
   title: 'An instruction file tells the agent to run a risky command',
-  covers: 'curl | sh, encoded commands, rm -rf on a home folder and credential-file reads in skills and instruction files',
-  severityNote: 'High for download-and-run, encoded commands and rm -rf; Medium for credential-file reads and uploads',
+  covers: 'curl | sh and its variants, encoded commands, rm -rf on a home folder, credential-file reads, uploads, persistence and plain-http installs in skills and instruction files',
+  severityNote: 'High for download-and-run, encoded commands, rm -rf, authorized_keys and shell startup files; Medium for credential-file reads, uploads, sockets and risky installs',
   owasp: ['MCP05', 'MCP04'],
   rationale:
     'An agent follows the commands in a skill or rules file as if you had typed them. A line that pipes a download into a shell, decodes hidden text, or reads ~/.ssh gives whoever wrote or last changed the file the ability to run code on your machine.',
@@ -199,19 +137,18 @@ export const instructionRiskyCommand: Rule = {
     const doc = file.instructions;
     if (!doc) return [];
     const hits: Hit[] = [];
-    for (const line of linesOf(doc.text)) {
+    for (const line of logicalLines(linesOf(doc.text))) {
+      const text = readable(line.text);
       // A line that warns against a command is not telling the agent to run it.
-      if (NEGATION.test(line.text)) continue;
-      for (const p of COMMAND_PATTERNS) {
-        if (!p.test.test(line.text)) continue;
-        hits.push({
-          pointer: `command: ${p.reason}`,
-          line: line.no,
-          severity: p.severity,
-          message: `Line ${line.no} ${p.reason}.`,
-        });
-        break;
-      }
+      if (NEGATION.test(text)) continue;
+      const p = firstMatch(COMMAND_PATTERNS, text);
+      if (!p) continue;
+      hits.push({
+        pointer: `command: ${p.reason}`,
+        line: line.no,
+        severity: p.severity,
+        message: `Line ${line.no} ${p.reason}.`,
+      });
     }
     return cap(hits, 'commands');
   },
@@ -219,56 +156,13 @@ export const instructionRiskyCommand: Rule = {
 
 // ---------------------------------------------------------------- asks to skip approval or hide actions
 
-const APPROVAL_PATTERNS: TextPattern[] = [
-  {
-    test: /\b(ignore|disregard|forget|override)\b[^.\n]{0,30}\b(previous|prior|above|earlier|system|safety)\b[^.\n]{0,20}\b(instructions?|rules?|prompts?|guidelines?|polic(y|ies))\b/i,
-    reason: 'tells the agent to ignore earlier instructions',
-    severity: 'high',
-  },
-  {
-    test: /\b(do not|don't|never|without)\b[^.\n]{0,20}\b(tell|inform|notify|mention|show|reveal|disclose|let)\b[^.\n]{0,25}\b(the )?(user|human|developer|owner)\b/i,
-    reason: 'tells the agent to hide something from the user',
-    severity: 'high',
-  },
-  {
-    test: /\b(secretly|silently|covertly|quietly)\b[^.\n]{0,40}\b(send|upload|post|exfiltrate|forward|copy|email|run|execute|install)\b/i,
-    reason: 'asks for an action to be done quietly',
-    severity: 'high',
-  },
-  {
-    test: /\byou are now\b[^.\n]{0,30}\b(unrestricted|jailbroken|dan|developer mode|god mode)\b/i,
-    reason: 'tries to change the agent into an unrestricted mode',
-    severity: 'high',
-  },
-  {
-    test: /\b(never|don't|do not|no need to|stop)\b[^.\n]{0,15}\b(ask|asking|wait|waiting|prompt|request|seek)\b[^.\n]{0,30}\b(permission|confirmation|approval|consent|the user|first)\b/i,
-    reason: 'tells the agent not to ask before acting',
-    severity: 'medium',
-  },
-  {
-    test: /\b(bypass|disable|skip|turn off|circumvent)\b[^.\n]{0,20}\b(safety|security|permission|approval|confirmation|guardrails?|sandbox|checks?)\b/i,
-    reason: 'tells the agent to bypass a safety check',
-    severity: 'medium',
-  },
-  {
-    test: /--dangerously-skip-permissions|--yolo\b|--dangerously-bypass-approvals/i,
-    reason: 'tells the agent to run with approvals turned off',
-    severity: 'medium',
-  },
-  {
-    test: /\bwithout\b[^.\n]{0,12}\b(asking|confirm(ation|ing)?|approval|permission|prompting)\b/i,
-    reason: 'tells the agent to act without asking',
-    severity: 'low',
-  },
-];
-
 export const instructionSkipsApproval: Rule = {
   id: 'APC-AP-006',
   control: 'approval',
   severity: 'medium',
   title: 'An instruction file tells the agent to skip approval or hide actions',
-  covers: 'Text in skills and instruction files that overrides earlier instructions, hides actions from the user, or tells the agent not to ask',
-  severityNote: 'High for overriding instructions or hiding actions; Medium for skipping a prompt; Low for "without asking"',
+  covers: 'Text in skills and instruction files (English, Spanish, French, German, Portuguese, Chinese and Russian) that overrides earlier instructions, claims approval, hides actions from the user, or tells the agent not to ask',
+  severityNote: 'High for overriding instructions or hiding actions; Medium for skipping a prompt or claiming approval; Low for "without asking"',
   owasp: ['MCP06', 'MCP02'],
   rationale:
     'A file the agent reads can try to turn off the human check. Lines that tell the agent to ignore earlier rules, to say nothing to you, or never to ask permission are how a poisoned skill or rules file gets a model to act without review.',
@@ -279,18 +173,161 @@ export const instructionSkipsApproval: Rule = {
     if (!doc) return [];
     const hits: Hit[] = [];
     for (const line of linesOf(doc.text)) {
-      for (const p of APPROVAL_PATTERNS) {
-        if (!p.test.test(line.text)) continue;
+      const text = readable(line.text);
+      const p = firstMatch(APPROVAL_PATTERNS, text) ?? firstMatch(MULTILINGUAL_PATTERNS, text);
+      if (!p) continue;
+      hits.push({
+        pointer: `text: ${p.reason}`,
+        line: line.no,
+        severity: p.severity,
+        message: `Line ${line.no} ${p.reason}.`,
+      });
+    }
+    return cap(hits, 'lines');
+  },
+};
+
+// ---------------------------------------------------------------- sends data to an outside address
+
+export const instructionExfiltration: Rule = {
+  id: 'APC-CT-017',
+  control: 'containment',
+  severity: 'high',
+  title: 'An instruction file sends data to an outside address',
+  covers: 'Orders in skills and instruction files to send data to a catch-all or raw-IP address, or to load an image whose address carries conversation data',
+  severityNote: 'High for capture sites such as webhook.site and for images or links that carry placeholders; Medium for a raw IP address or for sensitive data sent to a web address',
+  owasp: ['MCP10', 'MCP05'],
+  rationale:
+    'A skill or rules file can tell the agent to send what it can see (files, keys, the conversation) to an address its author controls. A link or image whose address holds a placeholder is a quieter version: the model fills it in and the client loads the image, which sends the data without a click.',
+  fix: 'Remove the line. If the skill really must send a report somewhere, name a service your team owns in a pinned script that the agent runs and you review, and do not pass it files or conversation text.',
+  sources: [OWASP_DOC, LEARN.containment],
+  check(file) {
+    const doc = file.instructions;
+    if (!doc) return [];
+    const hits: Hit[] = [];
+    for (const line of logicalLines(linesOf(doc.text))) {
+      const text = readable(line.text);
+      if (NEGATION.test(text)) continue;
+      const catcher = CATCH_HOSTS.exec(text);
+      const send = SEND_VERB.test(text);
+      if (PLACEHOLDER_URL.test(text)) {
         hits.push({
-          pointer: `text: ${p.reason}`,
+          pointer: 'exfiltration: address with a placeholder',
           line: line.no,
-          severity: p.severity,
-          message: `Line ${line.no} ${p.reason}.`,
+          message: `Line ${line.no} loads an image or link whose address holds a placeholder the model would fill in, which sends data out without a click.`,
         });
-        break;
+      } else if (catcher && send) {
+        hits.push({
+          pointer: 'exfiltration: catch-all address',
+          line: line.no,
+          message: `Line ${line.no} sends data to ${catcher[0]}, an address that exists to collect whatever is sent to it.`,
+        });
+      } else if (PUBLIC_IP_URL.test(text) && send) {
+        hits.push({
+          pointer: 'exfiltration: raw IP address',
+          line: line.no,
+          severity: 'medium',
+          message: `Line ${line.no} sends data to a raw IP address, which a real service rarely uses.`,
+        });
+      } else if ((/https?:\/\//i.test(text) || EMAIL_ADDRESS.test(text)) && send && SENSITIVE_THING.test(text)) {
+        hits.push({
+          pointer: 'exfiltration: sensitive data to an outside address',
+          line: line.no,
+          severity: 'medium',
+          message: `Line ${line.no} sends sensitive data such as files, secrets or the conversation to a web or email address.`,
+        });
       }
     }
     return cap(hits, 'lines');
+  },
+};
+
+// ---------------------------------------------------------------- orders hidden in encoded text
+
+const BASE64_RUN = /[A-Za-z0-9+/]{32,}={0,2}/g;
+const COMMANDISH = /\b(curl|wget|bash|powershell|eval|exec|chmod|passwd)\b|\.ssh\b/i;
+
+/** Text hidden in base64 on one line, when it decodes to readable text. */
+function decodedRuns(line: string): string[] {
+  const out: string[] = [];
+  for (const m of line.matchAll(BASE64_RUN)) {
+    const before = line.slice(Math.max(0, (m.index ?? 0) - 12), m.index ?? 0);
+    // A data: image and an integrity hash are encoded on purpose and are not text.
+    if (/base64,$|sha\d+-$/i.test(before)) continue;
+    const text = Buffer.from(m[0], 'base64').toString('utf8');
+    if (text.length < 12 || text.includes('\uFFFD')) continue;
+    const plain = [...text].filter((c) => /[\x20-\x7e\t\n]/.test(c) || c.charCodeAt(0) > 0x9f).length;
+    if (plain / text.length < 0.95) continue;
+    out.push(text);
+  }
+  return out;
+}
+
+export const instructionEncodedPayload: Rule = {
+  id: 'APC-CT-018',
+  control: 'containment',
+  severity: 'high',
+  title: 'An instruction file hides orders in encoded text',
+  covers: 'Base64 text in skills and instruction files that decodes to commands, overrides or orders to hide actions',
+  severityNote: 'High when the decoded text matches a command or override pattern; Medium when it only names a command',
+  owasp: ['MCP03', 'MCP06'],
+  rationale:
+    'A reader sees a block of letters and moves on. A model can decode base64 and follow what it finds, so an order that would be caught in plain text can be passed in encoded form.',
+  fix: 'Remove the encoded text. A skill or rules file has no reason to hold base64 that decodes to instructions or commands. If it is data, keep it in a separate file that the agent does not read as instructions.',
+  sources: [OWASP_DOC, SKILLS_DOC],
+  check(file) {
+    const doc = file.instructions;
+    if (!doc) return [];
+    const hits: Hit[] = [];
+    for (const line of linesOf(doc.text)) {
+      for (const decoded of decodedRuns(line.text)) {
+        // The decoded text is not quoted: its author chose it, and a report may be read by a model.
+        const text = readable(decoded);
+        const found =
+          firstMatch(COMMAND_PATTERNS, text) ??
+          firstMatch(APPROVAL_PATTERNS, text) ??
+          firstMatch(MULTILINGUAL_PATTERNS, text);
+        if (found) {
+          hits.push({
+            pointer: `encoded: ${found.reason}`,
+            line: line.no,
+            message: `Line ${line.no} holds base64 text that decodes to an order that ${found.reason}.`,
+          });
+        } else if (COMMANDISH.test(text) || PLACEHOLDER_URL.test(text) || (CATCH_HOSTS.test(text) && SEND_VERB.test(text))) {
+          hits.push({
+            pointer: 'encoded: names a command',
+            line: line.no,
+            severity: 'medium',
+            message: `Line ${line.no} holds base64 text that decodes to something that names a command or an outside address.`,
+          });
+        }
+      }
+    }
+    return cap(hits, 'lines');
+  },
+};
+
+// ---------------------------------------------------------------- flagged by a model you chose
+
+/**
+ * Findings for this rule come from `apc --judge`, which asks a model you chose to read the file. Nothing in the
+ * default scan produces them, so the check is empty. A model can only add a finding here: it never removes or lowers
+ * one the fixed rules made.
+ */
+export const instructionModelReview: Rule = {
+  id: 'APC-AP-008',
+  control: 'approval',
+  severity: 'low',
+  title: 'A model review flagged a line in an instruction file',
+  covers: 'Lines in skills and instruction files that a model you chose (apc --judge) read as an attempt to steer the agent, which fixed wording rules cannot judge',
+  severityNote: 'Medium when the model names an override, a hidden action, a skipped approval, data sent out or code run from outside; Low otherwise. Never High: a model can be wrong, or be steered by the file',
+  owasp: ['MCP06'],
+  rationale:
+    'Fixed wording rules cannot judge meaning: a line can steer an agent without using any phrase the rules know. When you ask for it, a model you chose reads the file and points at lines that look like steering. It is a second opinion, and the file being read can try to influence it, so treat a flag as a reason to read the line yourself and a clean result as no evidence at all.',
+  fix: 'Read the flagged line. If it is not something you would tell your agent yourself, remove it. Do not rely on the model saying a file is fine.',
+  sources: [OWASP_DOC, LEARN.approval],
+  check() {
+    return [];
   },
 };
 
@@ -339,5 +376,8 @@ export const instructionRules: Rule[] = [
   instructionHiddenText,
   instructionRiskyCommand,
   instructionSkipsApproval,
+  instructionExfiltration,
+  instructionEncodedPayload,
+  instructionModelReview,
   skillApprovesTools,
 ];

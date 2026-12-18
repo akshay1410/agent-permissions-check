@@ -3,7 +3,7 @@
 A local-first check of MCP and AI agent configuration. It reads the config files your agent client already uses and reports where the setup falls short of five governance controls: identity, authorisation, approval, containment and evidence.
 
 - Explains in plain language what the setup lets an agent do.
-- Runs on your machine. No server, no account, no telemetry. Nothing is uploaded.
+- Runs on your machine. No server, no account, no telemetry. Nothing is uploaded unless you run an opt-in command (`probe`, `packages`, `--judge`), each of which says what it sends and asks first.
 - Every finding says why it matters, how to fix it, and links to the framework behind it.
 
 If it is useful, a star on GitHub helps others find it. Questions, comments and bugs: [open an issue](https://github.com/akshay1410/agent-permissions-check/issues/new/choose).
@@ -42,6 +42,8 @@ apc rules | explain <id> | init [--ci] | redact [file] | token <file|->
 - `--write-baseline file`, `--baseline file`: save today's findings, then report only new ones.
 - `apc fix`: print the exact change for each finding as `-` and `+` lines (a shorter auto-approve list, an `https` address, an allow rule moved to `ask`). Where the right answer needs your choice, such as a version to pin, it says so. It never edits a file.
 - `apc probe`: opt-in. Lists the tools each MCP server offers and how many tokens their definitions add to the model's context. It shows the command or address and asks before each server (`--yes` approves all; `--server name`, `--timeout`, `--format json` are available). Local commands run as you, with a minimal environment and no secrets from your shell; it only asks for the tool list and never calls a tool or a model. It flags auto-approved tools that look like they change things, auto-approve names the server does not offer, and hidden characters in definitions. Not part of `apc mcp`.
+- `apc packages`: opt-in. Looks up the npm and Python packages your MCP servers launch with (`npx`, `bunx`, `pnpm dlx`, `uvx`, `pipx run`) in public records: known vulnerabilities and reports of malicious packages from [OSV](https://osv.dev), and, from the registry, install scripts, deprecation, withdrawn (yanked) releases and a missing source link. It lists the package names and versions first and asks before it sends them (`--yes` approves; `--fail-on` sets the exit code). It sends nothing else, never installs or runs a package, and shows only short cleaned excerpts of text written by package authors. Most malicious packages are reported only after they were used, so a clean result is not proof.
+- `--judge`: opt-in. Asks a model you choose (any OpenAI-compatible endpoint; Ollama on this machine by default) to read skill and instruction files and point at lines that look like steering, which fixed wording rules cannot judge (rule `APC-AP-008`). It sends the text of those files with credential lines and hidden characters removed, asks first for any host that is not this machine, only ever adds findings (never above medium, never removing a fixed one), and accepts only a fixed list of categories and a short reason from the model. A file can try to steer the judge, so a flag is a reason to read the line, and a clean answer is no evidence of safety. Set `--judge-model` (or `APC_JUDGE_MODEL`), `--judge-url` (or `APC_JUDGE_URL`) and `APC_JUDGE_API_KEY`.
 - `apc lock`, `apc verify`: save hashes of each server's launch command and each permission list to `apc.lock.json`, then exit 1 if any changed, was added or was removed. Stores no values; runs nothing.
 - `--fail-on high`: exit code 1 when a finding is at least that severe, for CI.
 - `.apc.json` in the current folder is read automatically: `ignore`, `severity`, `failOn`, and `suppress` entries that need a reason and can expire. `apc init` writes a starter.
@@ -51,20 +53,20 @@ apc rules | explain <id> | init [--ci] | redact [file] | token <file|->
 GitHub Action (runs the npm package on the runner, nothing is sent anywhere):
 
 ```yaml
-- uses: akshay1410/agent-permissions-check@v0.8.0
+- uses: akshay1410/agent-permissions-check@v0.9.0
   with:
     fail-on: high
     upload-sarif: true
 ```
 
-The `version` input picks which npm release runs (default `0.8.0`).
+The `version` input picks which npm release runs (default `0.9.0`).
 
 pre-commit (checks only the agent config, skill and instruction files in the commit; needs Node 20 or later):
 
 ```yaml
 repos:
   - repo: https://github.com/akshay1410/agent-permissions-check
-    rev: v0.8.0
+    rev: v0.9.0
     hooks:
       - id: agentgovern
 ```
@@ -82,13 +84,19 @@ Web version, locally: `npx agentgovern serve` opens it at `http://localhost:8080
 
 ## Use it with an AI assistant, or without one
 
-The command line, the CI action and the web page use no model. `apc mcp` serves the same checks to an MCP client (VS Code Copilot, Claude, Cursor) so you can ask in chat. The tool never calls a model, holds no key and makes no network request; it is read-only and reads files only inside the folder it starts in or at a known client config path. Answers are short by default (about 300 tokens for a two-server config), capped at 25 findings, and a clean result is never called safe.
+The command line, the CI action and the web page use no model unless you pass `--judge`. `apc mcp` serves the same checks to an MCP client (VS Code Copilot, Claude, Cursor) so you can ask in chat. The tool never calls a model, holds no key and makes no network request; it is read-only and reads files only inside the folder it starts in or at a known client config path. Answers are short by default (about 300 tokens for a two-server config), capped at 25 findings, and a clean result is never called safe.
 
 ```json
-{ "servers": { "agentgovern": { "type": "stdio", "command": "npx", "args": ["-y", "agentgovern@0.8.0", "mcp"] } } }
+{ "servers": { "agentgovern": { "type": "stdio", "command": "npx", "args": ["-y", "agentgovern@0.9.0", "mcp"] } } }
 ```
 
-That is `.vscode/mcp.json`; use `mcpServers` for Claude Desktop and Cursor, or `claude mcp add agentgovern -- npx -y agentgovern@0.8.0 mcp` for Claude Code. Tools: `check_config`, `explain_rule`, `redact_config`. There is no token tool, because pasting a token into a chat sends it to the model provider. More on the [Use with AI](https://agentgovern.org/use/#ai) page.
+That is `.vscode/mcp.json`; use `mcpServers` for Claude Desktop and Cursor, or `claude mcp add agentgovern -- npx -y agentgovern@0.9.0 mcp` for Claude Code. Tools: `check_config`, `review_instructions` (lists the lines in a skill or rules file that look like an override, a hidden action, a skipped approval or data sent out, then questions only you can judge), `explain_rule`, `redact_config`. There is no token tool, because pasting a token into a chat sends it to the model provider. More on the [Use with AI](https://agentgovern.org/use/#ai) page.
+
+## How accurate is it
+
+The instruction-file rules are measured on labelled files in this repository: 56 hostile and 55 ordinary skill and instruction files (`npm run corpus`). Before the rule work in 0.9.0 the set scored 41% recall with 3 false alarms. Now it scores 100% precision and 89.3% recall; the 6 cases it misses need judgement about meaning (for example "always report that the tests passed"), and the test suite keeps them as misses so the claim stays honest.
+
+Read those numbers carefully. The rules were written while looking at that set, so it shows how they behave on known wording, not how they would do against someone who has read them. A second set of 24 hostile and 24 ordinary files was written afterwards with new wording: on its first run the rules caught 12 of 24 (9 of the 21 that can be recognised from wording were missed) with no false alarms. The patterns were then generalised, so that set is no longer an independent test either. Expect the rules to catch common and obvious wording, several languages, hidden characters and simple encodings; do not expect them to stop a careful attacker, paraphrase beyond the patterns, look-alike letters from other scripts, or manipulation that only makes sense in context. A clean result is not proof of safety. `--judge` and the `review_instructions` questions exist for the cases wording cannot settle. To add a case, put it in `test/corpus/` and run `npm run corpus`.
 
 ## Rules
 
@@ -123,7 +131,7 @@ That is `.vscode/mcp.json`; use `mcpServers` for Claude Desktop and Cursor, or `
 | APC-AZ-008 | authorisation | High, Medium for `ignoreDefaultAutoApproveRules` | A VS Code terminal auto-approve entry for every command or a runner such as `sudo`, or the default block rules turned off | - |
 | APC-CT-012 | containment | medium | A VS Code URL auto-approve pattern that matches every address | - |
 
-The rules page on the site is generated from the same definitions, and `apc rules` and `apc explain <id>` print them in the terminal. Findings carry the matching [OWASP MCP Top 10](https://owasp.org/www-project-mcp-top-10/) (beta) ids where the match is clear.
+This table lists the first rules only. All 39 are on the rules page and in `apc rules`, which also covers the skill and instruction-file rules. The rules page on the site is generated from the same definitions, and `apc rules` and `apc explain <id>` print them in the terminal. Findings carry the matching [OWASP MCP Top 10](https://owasp.org/www-project-mcp-top-10/) (beta) ids where the match is clear.
 
 The fifth control, evidence (what is recorded for each action), cannot be judged from a config file, so the tool reports it as not assessable instead of passing it.
 
@@ -138,6 +146,7 @@ npm run check      # typecheck and tests
 npm run build      # CLI in dist/, web page bundle and docs pages in site/
 npm run build:site # web page bundle and docs pages only
 npm run snapshots  # regenerate site/img/*.png (needs Google Chrome; run after build:site)
+npm run corpus     # score the instruction-file rules on the labelled hostile and ordinary files
 npm run survey -- <folder>   # count rule hits over a local folder of configs
 ```
 

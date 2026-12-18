@@ -6,7 +6,7 @@ import { parseArgs } from 'node:util';
 import { compareLock, makeLock, parseLock } from './core/lock';
 import pkg from '../package.json';
 import { applyConfig, EMPTY_CONFIG, parseApcConfig, type ApcConfig } from './core/config';
-import { meetsThreshold, scan } from './core/engine';
+import { meetsThreshold, scan, SEVERITY_RANK, summariseControls } from './core/engine';
 import { findRule, formatRuleExplain, formatRuleList } from './core/explain';
 import { formatFixes, formatFixesJson, suggestFixes } from './core/fixes';
 import { parseConfig } from './core/parse';
@@ -15,17 +15,19 @@ import { applyBaseline, formatGitlab, formatJunit, makeBaseline, parseBaseline }
 import { redactConfig } from './core/redact';
 import { formatSarif } from './core/sarif';
 import { formatTokenJson, formatTokenText, inspectToken, tokenMeetsThreshold } from './core/token';
-import type { ConfigFile, Severity } from './core/types';
+import type { ConfigFile, ScanResult, Severity } from './core/types';
 import { isUserScopePath, resolveTargets, userFiles } from './discover';
 import { runMcp } from './mcp';
 import { createLocalServer, listenLocal } from './serve';
 import { cannotProbe, describeAction, formatProbe, probeServer, type ProbeResult } from './probe';
+import { judgeEndpoint, judgeFiles, judgeable } from './judge';
+import { checkPackage, describeLookup, formatPackages, HOSTS, packageRef, worstSeverity, type PackageResult } from './packages';
 import { createInterface } from 'node:readline/promises';
 
 const HELP = `AgentGovern ${pkg.version} (short command: apc)
 Check MCP and agent config files against five governance controls.
-Everything runs on your machine. Nothing is sent anywhere, except by apc probe,
-which you must ask for and which asks before it contacts each server.
+Everything runs on your machine. Nothing is sent anywhere, except by apc probe
+and apc packages, which you must ask for and which ask first.
 
 Usage
   apc [paths...] [options]
@@ -42,6 +44,11 @@ Usage
   apc probe [paths] [--user] [--server name] [--yes] [--timeout seconds] [--format text|json]
                             Opt in: start or contact each MCP server (after you confirm it) and
                             list its tools and their size in tokens. Never calls a tool or a model.
+  apc packages [paths] [--user] [--yes] [--fail-on high|medium|low|none] [--format text|json]
+                            Opt in: look up the npm and Python packages your MCP servers launch
+                            with in public records (OSV for known vulnerabilities and reported
+                            malicious packages, the registry for install scripts and deprecation).
+                            Sends only package names and versions. Never installs or runs anything.
   apc lock [paths] [--user]   Save a hash of every server's launch command and every
                             permission list to apc.lock.json
   apc verify [paths] [--user] Exit 1 if any of them changed, was added or was removed
@@ -74,6 +81,15 @@ Options
   --fail-on <high|medium|low|none>
                       Exit with code 1 if a finding is at least this severe
                       (default: the file's failOn, else none)
+  --judge             Opt in: ask a model you choose to read the skill and instruction
+                      files and point at lines that look like steering (rule APC-AP-008).
+                      It only adds findings, and a clean answer is not evidence of safety.
+                      Sends the text of those files with credential lines removed.
+  --judge-url <url>   OpenAI-compatible endpoint (default: APC_JUDGE_URL, else Ollama on
+                      this machine, http://127.0.0.1:11434/v1). A model on another host
+                      needs https:// and your confirmation, or --yes.
+  --judge-model <id>  Model to ask (or APC_JUDGE_MODEL). Set a key in APC_JUDGE_API_KEY.
+  --yes               Approve a --judge request to a host that is not this machine
   --no-color          Turn off colors
   -h, --help          Show this help
   -v, --version       Show the version
@@ -390,10 +406,138 @@ async function runProbe(args: string[]): Promise<void> {
   process.stdout.write(`${results.length + skipped.length === 0 ? 'No servers to probe.' : formatProbe(results, skipped)}\n`);
 }
 
-function main(): void {
+async function runPackages(args: string[]): Promise<void> {
+  let parsed;
+  try {
+    parsed = parseArgs({
+      args,
+      allowPositionals: true,
+      options: {
+        user: { type: 'boolean', default: false },
+        yes: { type: 'boolean', default: false },
+        timeout: { type: 'string', default: '10' },
+        'fail-on': { type: 'string', default: 'none' },
+        format: { type: 'string', default: 'text' },
+      },
+    });
+  } catch (err) {
+    return fail((err as Error).message);
+  }
+  if (parsed.values.format !== 'text' && parsed.values.format !== 'json') return fail('--format must be "text" or "json".');
+  const failOn = parsed.values['fail-on'] as string;
+  if (!['high', 'medium', 'low', 'none'].includes(failOn)) return fail('--fail-on must be high, medium, low or none.');
+  const seconds = Number(parsed.values.timeout);
+  if (!Number.isFinite(seconds) || seconds < 1 || seconds > 120) return fail('--timeout must be between 1 and 120 seconds.');
+  const interactive = Boolean(process.stdin.isTTY && process.stderr.isTTY);
+  if (!parsed.values.yes && !interactive) return fail('packages contacts public registries, so it asks first. Run it in a terminal, or pass --yes.');
+
+  const cwd = process.cwd();
+  const targets = resolveTargets(parsed.positionals, { user: parsed.values.user, cwd });
+  if (targets.missing.length > 0) fail(`not found: ${targets.missing.join(', ')}`);
+  if (targets.files.length === 0) fail('no config files found. Pass a path, or use --user.');
+
+  const wanted: { file: string; server: string; ref: NonNullable<ReturnType<typeof packageRef>> }[] = [];
+  const skipped: { file: string; server: string; reason: string }[] = [];
+  for (const abs of targets.files) {
+    const shown = relative(cwd, abs) || abs;
+    const path = shown.startsWith('..') ? abs : shown;
+    let file: ConfigFile;
+    try {
+      file = parseConfig(path, readFileSync(abs, 'utf8'), { user: isUserScopePath(abs) });
+    } catch (err) {
+      fail(`could not read ${shown}: ${(err as Error).message}`);
+    }
+    for (const server of file.servers) {
+      const ref = packageRef(server);
+      if (ref) wanted.push({ file: path, server: server.name, ref });
+      else if (server.command) skipped.push({ file: path, server: server.name, reason: 'not an npm or Python package from a public registry' });
+    }
+  }
+  if (wanted.length === 0) {
+    process.stdout.write(`${parsed.values.format === 'json' ? JSON.stringify({ results: [], skipped }, null, 2) : 'No npm or Python packages to look up.'}\n`);
+    return;
+  }
+
+  if (!parsed.values.yes) {
+    const unique = [...new Set(wanted.map((w) => describeLookup(w.ref)))];
+    process.stderr.write(`This will send these package names and versions to ${HOSTS.npm}, ${HOSTS.PyPI} and ${HOSTS.osv}:\n${unique.map((u) => `  ${u}`).join('\n')}\nNothing else is sent: no config, paths or keys. Nothing is installed or run.\n`);
+    const rl = createInterface({ input: process.stdin, output: process.stderr });
+    try {
+      const answer = (await rl.question('Look them up? [y/N] ')).trim().toLowerCase();
+      if (answer !== 'y' && answer !== 'yes') return fail('not approved, nothing was sent.');
+    } finally {
+      rl.close();
+    }
+  }
+
+  const cache = new Map<string, Awaited<ReturnType<typeof checkPackage>>>();
+  const results: PackageResult[] = [];
+  for (const w of wanted) {
+    const key = describeLookup(w.ref);
+    let got = cache.get(key);
+    if (!got) {
+      got = await checkPackage(w.ref, { fetch: (url, init) => fetch(url, init), timeoutMs: seconds * 1000 });
+      cache.set(key, got);
+    }
+    results.push({ file: w.file, server: w.server, ecosystem: w.ref.ecosystem, name: w.ref.name, requested: w.ref.requested, ...got });
+  }
+  if (parsed.values.format === 'json') process.stdout.write(`${JSON.stringify({ results, skipped }, null, 2)}\n`);
+  else process.stdout.write(`${formatPackages(results, skipped)}\n`);
+  const worst = worstSeverity(results);
+  const rank = ['high', 'medium', 'low'];
+  if (failOn !== 'none' && worst && rank.indexOf(worst) !== -1 && rank.indexOf(worst) <= rank.indexOf(failOn)) process.exitCode = 1;
+}
+
+async function runJudge(files: ConfigFile[], scanned: ScanResult, opt: { url: string; model: string | undefined; yes: boolean }): Promise<ScanResult> {
+  if (!opt.model) return fail('--judge needs a model: pass --judge-model <id> or set APC_JUDGE_MODEL.');
+  let endpoint;
+  try {
+    endpoint = judgeEndpoint(opt.url);
+  } catch (err) {
+    return fail((err as Error).message);
+  }
+  const sending = judgeable(files);
+  if (sending.length === 0) {
+    process.stderr.write('apc: --judge found no skill or instruction files to read.\n');
+    return scanned;
+  }
+  if (!endpoint.loopback && !opt.yes) {
+    if (!(process.stdin.isTTY && process.stderr.isTTY)) return fail(`--judge would send instruction text to ${endpoint.host}, so it asks first. Run it in a terminal, or pass --yes.`);
+    process.stderr.write(`This will send the text of ${sending.length} instruction file${sending.length === 1 ? '' : 's'} (credential lines removed) to ${endpoint.host}:\n${sending.map((f) => `  ${f.path}`).join('\n')}\n`);
+    const rl = createInterface({ input: process.stdin, output: process.stderr });
+    try {
+      const answer = (await rl.question('Send it? [y/N] ')).trim().toLowerCase();
+      if (answer !== 'y' && answer !== 'yes') return fail('not approved, nothing was sent.');
+    } finally {
+      rl.close();
+    }
+  } else if (endpoint.loopback) {
+    process.stderr.write(`apc: --judge is sending instruction text to ${endpoint.host}, a model on this machine.\n`);
+  }
+  const outcome = await judgeFiles(files, scanned.findings, {
+    url: opt.url,
+    model: opt.model,
+    ...(process.env.APC_JUDGE_API_KEY ? { apiKey: process.env.APC_JUDGE_API_KEY } : {}),
+    fetch: (url, init) => fetch(url, init),
+  });
+  for (const e of outcome.errors) process.stderr.write(`apc: model review of ${e.file} failed: ${e.reason}\n`);
+  process.stderr.write(
+    `apc: model review read ${outcome.filesSent} file${outcome.filesSent === 1 ? '' : 's'}, left out ${outcome.linesRemoved} credential line${outcome.linesRemoved === 1 ? '' : 's'}, added ${outcome.findings.length} finding${outcome.findings.length === 1 ? '' : 's'}. A model can be wrong or be steered by the file: an unflagged file is not shown to be safe.\n`,
+  );
+  const findings = [...scanned.findings, ...outcome.findings].sort(
+    (a, b) => SEVERITY_RANK[a.severity] - SEVERITY_RANK[b.severity] || a.file.localeCompare(b.file) || a.ruleId.localeCompare(b.ruleId),
+  );
+  return { ...scanned, findings, controls: summariseControls(findings, files) };
+}
+
+async function main(): Promise<void> {
   const sub = process.argv[2];
   if (sub === 'probe') {
     void runProbe(process.argv.slice(3)).catch((err: Error) => fail(err.message));
+    return;
+  }
+  if (sub === 'packages') {
+    void runPackages(process.argv.slice(3)).catch((err: Error) => fail(err.message));
     return;
   }
   if (sub === 'fix') {
@@ -468,6 +612,10 @@ function main(): void {
         config: { type: 'string' },
         'no-config': { type: 'boolean', default: false },
         'no-color': { type: 'boolean', default: false },
+        judge: { type: 'boolean', default: false },
+        'judge-url': { type: 'string' },
+        'judge-model': { type: 'string' },
+        yes: { type: 'boolean', default: false },
         verbose: { type: 'boolean', default: false },
         help: { type: 'boolean', short: 'h', default: false },
         version: { type: 'boolean', short: 'v', default: false },
@@ -523,7 +671,15 @@ function main(): void {
     }
   }
 
-  let result = applyConfig(scan(files), config, extraIgnore);
+  let scanned = scan(files);
+  if (values.judge) {
+    scanned = await runJudge(files, scanned, {
+      url: values['judge-url'] ?? process.env.APC_JUDGE_URL ?? 'http://127.0.0.1:11434/v1',
+      model: values['judge-model'] ?? process.env.APC_JUDGE_MODEL,
+      yes: values.yes,
+    });
+  }
+  let result = applyConfig(scanned, config, extraIgnore);
   const writeBaseline = values['write-baseline'];
   if (writeBaseline) {
     const base = makeBaseline(result);
@@ -563,4 +719,4 @@ function main(): void {
   if (meetsThreshold(result.findings, failOn as Severity | 'none')) process.exit(1);
 }
 
-main();
+main().catch((err: Error) => fail(err.message));
