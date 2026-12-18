@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; connect-src 'none'; style-src 'self'; img-src 'none'; form-action 'none'; base-uri 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="Paste an MCP config or an access token and see what it allows, who is acting, and what to fix. Runs in your browser; nothing is uploaded.">
+  <title>Check | Agent permissions check</title>
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to the content</a>
+  <header class="top">
+    <div class="top-in">
+      <a class="brand" href="../" aria-label="Agent permissions check, home">
+        <span class="brand-mark"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M12 2.5l8 3v6c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10v-6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></span>
+        <span class="brand-name">Agent permissions check</span>
+      </a>
+      <nav class="nav" aria-label="Main"><ul><li><a href="../check/" aria-current="page">Check</a></li><li><a href="../how-it-works/">How it works</a></li><li><a href="../cli/">CLI</a></li><li><a href="../examples/">Examples</a></li><li><a href="../rules/">Rules</a></li><li><a href="../roadmap/">Roadmap</a></li><li><a href="../troubleshooting/">Help</a></li><li><a href="../articles/">Articles</a></li><li><a href="https://github.com/akshay1410/agent-permissions-check" rel="noopener noreferrer">GitHub</a></li></ul></nav>
+      <a class="btn primary small top-cta" href="../check/">Check a config</a>
+    </div>
+  </header>
+<main id="main">
+
+<div class="tool-head">
+  <div>
+    <h1>Check an agent setup</h1>
+    <p>Choose what to check. Everything is read in this tab and nothing is sent anywhere.</p>
+  </div>
+  <span class="privacy"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M5 11h14v9H5z"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/><path d="M12 15v2"/></svg> Runs in your browser. Nothing is uploaded.</span>
+</div>
+
+<div class="tool-bar">
+  <div class="modes" role="tablist" aria-label="What to check">
+    <button id="mode-config" class="mode" type="button" role="tab" aria-selected="true" aria-controls="view-config"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M8.5 4C6.5 4 6 5 6 6.5v2C6 10 5 11.5 3.5 12 5 12.5 6 14 6 15.5v2C6 19 6.5 20 8.5 20"/><path d="M15.5 4c2 0 2.5 1 2.5 2.5v2c0 1.5 1 3 2.5 3.5-1.5.5-2.5 2-2.5 3.5v2c0 1.5-.5 2.5-2.5 2.5"/></svg> Config</button>
+    <button id="mode-token" class="mode" type="button" role="tab" aria-selected="false" aria-controls="view-token" tabindex="-1"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M8 18.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/><path d="M10.5 13l8-8"/><path d="M15.5 8l2.5 2.5"/><path d="M18 5.5l1.8 1.8"/></svg> Token</button>
+  </div>
+</div>
+
+<div id="view-config" class="layout" role="tabpanel" aria-labelledby="mode-config">
+  <section class="input-pane" aria-label="Config input">
+    <div class="tabs" role="tablist" aria-label="Config view">
+      <button id="tab-edit" class="tab" type="button" role="tab" aria-selected="true" aria-controls="panel-edit">Edit</button>
+      <button id="tab-annotated" class="tab" type="button" role="tab" aria-selected="false" aria-controls="panel-annotated" tabindex="-1" aria-disabled="true">Annotated</button>
+    </div>
+
+    <div id="panel-edit" role="tabpanel" aria-labelledby="tab-edit">
+      <label class="sr-only" for="input">MCP or agent config (JSON, comments allowed)</label>
+      <textarea id="input" rows="18" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder='Paste a config here, for example:&#10;{ "mcpServers": { ... } }'></textarea>
+      <div class="row">
+        <button id="sample" class="btn" type="button">Load a sample</button>
+        <label class="btn file">Open a file<input id="file" type="file" accept=".json,application/json"></label>
+        <button id="clear" class="btn ghost" type="button">Clear</button>
+      </div>
+      <p class="hint">You can also drop a file onto the box. Comments and trailing commas are fine. Secret values are never shown in results.</p>
+    </div>
+
+    <div id="panel-annotated" role="tabpanel" aria-labelledby="tab-annotated" hidden>
+      <ol id="annotated" class="code" aria-label="Config with flagged servers marked"></ol>
+      <p class="hint">Flagged servers are marked in the left margin. Use "Show in config" on a finding to jump here.</p>
+    </div>
+  </section>
+
+  <section class="results-pane" aria-live="polite" aria-label="Config results">
+    <div id="empty" class="empty">
+      <h2>Paste a config to begin</h2>
+      <p class="lede">You will see what it lets an agent do, where risky capabilities combine, and how it stands against the five controls.</p>
+      <ol class="step-list">
+        <li><span><strong>Paste or open a file.</strong> JSON with comments is fine.</span></li>
+        <li><span><strong>Read the picture.</strong> A severity bar, five control tiles, and a table of what each server can reach.</span></li>
+        <li><span><strong>Fix what matters.</strong> Open a finding for the reason and a change you can copy.</span></li>
+      </ol>
+      <p><button id="sample-empty" class="btn primary" type="button">Try it with a sample</button></p>
+
+      <div class="card soft">
+        <h3>Where is my config?</h3>
+        <table class="plain">
+          <tbody>
+            <tr><th scope="row">Claude Code</th><td><code>.mcp.json</code> in a project, or <code>~/.claude.json</code></td></tr>
+            <tr><th scope="row">Cursor</th><td><code>.cursor/mcp.json</code> or <code>~/.cursor/mcp.json</code></td></tr>
+            <tr><th scope="row">VS Code</th><td><code>.vscode/mcp.json</code></td></tr>
+            <tr><th scope="row">Claude Desktop</th><td><code>claude_desktop_config.json</code> in the Claude settings folder</td></tr>
+            <tr><th scope="row">Windsurf, Gemini CLI</th><td><code>~/.codeium/windsurf/mcp_config.json</code>, <code>.gemini/settings.json</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="output" class="output" hidden></div>
+  </section>
+</div>
+
+<div id="view-token" class="layout" role="tabpanel" aria-labelledby="mode-token" hidden>
+  <section class="input-pane" aria-label="Token input">
+    <label for="token-input"><strong>Access token (JWT)</strong></label>
+    <textarea id="token-input" class="short" rows="7" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="Paste an access token. A &quot;Bearer&quot; prefix is fine."></textarea>
+    <div class="row">
+      <button id="token-sample" class="btn" type="button">Load a sample token</button>
+      <button id="token-clear" class="btn ghost" type="button">Clear</button>
+    </div>
+    <p class="hint">The token is decoded in this tab. It is not sent, not stored, and not shown back. Use a short-lived or test token when you can. This does not check the signature.</p>
+  </section>
+
+  <section class="results-pane" aria-live="polite" aria-label="Token results">
+    <div id="token-empty" class="empty">
+      <h2>Paste a token to see who is acting</h2>
+      <p class="lede">A config shows how an agent is set up to sign in. A token shows what it actually received.</p>
+      <ol class="step-list">
+        <li><span><strong>Who it represents.</strong> The person, and whether the agent is recorded as the one acting for them.</span></li>
+        <li><span><strong>Where it works.</strong> The server it is meant for, and the scopes it carries.</span></li>
+        <li><span><strong>How long it lasts.</strong> A leaked token is useful for as long as it lives.</span></li>
+      </ol>
+      <p><button id="token-sample-empty" class="btn primary" type="button">Try it with a sample token</button></p>
+      <p class="callout info">Opaque tokens (not three dot-separated parts) cannot be read from here. Ask the issuer's introspection endpoint instead.</p>
+    </div>
+    <div id="token-output" class="output" hidden></div>
+  </section>
+</div>
+
+</main>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <div>
+        <a class="brand" href="../"><span class="brand-mark"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M12 2.5l8 3v6c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10v-6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></span><span class="brand-name">Agent permissions check</span></a>
+        <p class="about">An open-source check for AI agent identity and permissions. It runs on your machine and sends nothing anywhere.</p>
+      </div>
+      <div><h4>Use it</h4><ul><li><a href="../check/">Check a config</a></li><li><a href="../check/#token">Check a token</a></li><li><a href="../cli/">Command line</a></li><li><a href="../examples/">Examples</a></li></ul></div>
+      <div><h4>Learn</h4><ul><li><a href="../how-it-works/">How it works</a></li><li><a href="../rules/">Rules</a></li><li><a href="../roadmap/">Roadmap</a></li><li><a href="../troubleshooting/">Help</a></li></ul></div>
+      <div><h4>Project</h4><ul><li><a href="https://github.com/akshay1410/agent-permissions-check" rel="noopener noreferrer">Source and issues</a></li><li><a href="https://akshay1410.github.io/writing/" rel="noopener noreferrer">The articles</a></li><li><a href="https://akshay1410.github.io/framework/" rel="noopener noreferrer">Five-control framework</a></li><li><a href="https://github.com/akshay1410/agent-permissions-check/blob/main/LICENSE" rel="noopener noreferrer">Licence: Apache-2.0</a></li></ul></div>
+    </div>
+    <p class="foot-base">Results are indicators from what you give it. A clean result does not mean a setup is safe.</p>
+  </footer>
+  <script src="../app.js"></script>
+</body>
+</html>

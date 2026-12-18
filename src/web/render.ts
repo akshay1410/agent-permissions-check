@@ -20,7 +20,7 @@ export interface RenderContext {
   onShow: (range: LineRange) => void;
 }
 
-const SEVERITY_LABEL: Record<Severity, string> = {
+export const SEVERITY_LABEL: Record<Severity, string> = {
   high: 'High',
   medium: 'Medium',
   low: 'Low',
@@ -47,7 +47,7 @@ function flash(button: HTMLElement, text: string): void {
   }, 1400);
 }
 
-async function copyText(text: string, button: HTMLElement): Promise<void> {
+export async function copyText(text: string, button: HTMLElement): Promise<void> {
   try {
     await navigator.clipboard.writeText(text);
     flash(button, 'Copied');
@@ -56,7 +56,7 @@ async function copyText(text: string, button: HTMLElement): Promise<void> {
   }
 }
 
-function download(name: string, mime: string, content: string): void {
+export function download(name: string, mime: string, content: string): void {
   const url = URL.createObjectURL(new Blob([content], { type: mime }));
   const link = h('a', { href: url, download: name });
   document.body.append(link);
@@ -67,7 +67,7 @@ function download(name: string, mime: string, content: string): void {
 
 // ---------------------------------------------------------------- verdict
 
-function severityBar(counts: ReturnType<typeof countBySeverity>): SVGElement {
+export function severityBar(counts: ReturnType<typeof countBySeverity>): SVGElement {
   const root = svg('svg', {
     class: 'sevbar',
     viewBox: '0 0 100 10',

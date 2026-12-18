@@ -13,16 +13,17 @@
 <body>
   <a class="skip" href="#content">Skip to the content</a>
   <header class="top">
-    <a class="brand" href="../">
-      <svg class="logo" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 2.5l8 3v6c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10v-6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>
-      <span class="brand-name">Agent permissions check</span>
-    </a>
-    <nav class="nav" aria-label="Main"><ul><li><a href="../">Check a config</a></li><li><a href="../how-it-works/">How it works</a></li><li><a href="../cli/">Use the CLI</a></li><li><a href="../examples/">Examples</a></li><li><a href="../rules/" aria-current="page">Rules</a></li><li><a href="../troubleshooting/">Troubleshooting</a></li><li><a href="../articles/">Articles</a></li><li><a href="https://github.com/akshay1410/agent-permissions-check" rel="noopener noreferrer">GitHub</a></li></ul></nav>
+    <div class="top-in">
+      <a class="brand" href="../" aria-label="Agent permissions check, home">
+        <span class="brand-mark"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M12 2.5l8 3v6c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10v-6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></span>
+        <span class="brand-name">Agent permissions check</span>
+      </a>
+      <nav class="nav" aria-label="Main"><ul><li><a href="../check/">Check</a></li><li><a href="../how-it-works/">How it works</a></li><li><a href="../cli/">CLI</a></li><li><a href="../examples/">Examples</a></li><li><a href="../rules/" aria-current="page">Rules</a></li><li><a href="../roadmap/">Roadmap</a></li><li><a href="../troubleshooting/">Help</a></li><li><a href="../articles/">Articles</a></li><li><a href="https://github.com/akshay1410/agent-permissions-check" rel="noopener noreferrer">GitHub</a></li></ul></nav>
+      <a class="btn primary small top-cta" href="../check/">Check a config</a>
+    </div>
   </header>
+  <div class="doc-hero"><div class="doc-hero-in"><div class="wrap"><h1>Rules</h1><p class="lead">Eight rules, kept small on purpose. Each has an id, a control, a default severity, a reason and a fix. Severity can go up or down with context, for example plain http is high when a token is sent over it.</p></div></div></div>
   <main id="content" class="doc">
-<h1>Rules</h1>
-<p class="lead">Eight rules, kept small on purpose. Each has an id, a control, a default severity, a reason and a fix. Severity can go up or down with context, for example plain http is high when a token is sent over it.</p>
-
 <table class="plain">
   <thead><tr><th scope="col">Id</th><th scope="col">Control</th><th scope="col">Severity</th><th scope="col">Checks for</th></tr></thead>
   <tbody>
@@ -91,7 +92,16 @@
 
   </main>
   <footer class="foot">
-    <p>Open source under Apache-2.0: <a href="https://github.com/akshay1410/agent-permissions-check" rel="noopener noreferrer">source and issues</a>. Written to go with the <a href="https://akshay1410.github.io/framework/" rel="noopener noreferrer">five-control framework</a> and the <a href="https://akshay1410.github.io/writing/" rel="noopener noreferrer">articles</a>. Results are indicators from a config file; a clean result does not mean a setup is safe.</p>
+    <div class="foot-in">
+      <div>
+        <a class="brand" href="../"><span class="brand-mark"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M12 2.5l8 3v6c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10v-6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></span><span class="brand-name">Agent permissions check</span></a>
+        <p class="about">An open-source check for AI agent identity and permissions. It runs on your machine and sends nothing anywhere.</p>
+      </div>
+      <div><h4>Use it</h4><ul><li><a href="../check/">Check a config</a></li><li><a href="../check/#token">Check a token</a></li><li><a href="../cli/">Command line</a></li><li><a href="../examples/">Examples</a></li></ul></div>
+      <div><h4>Learn</h4><ul><li><a href="../how-it-works/">How it works</a></li><li><a href="../rules/">Rules</a></li><li><a href="../roadmap/">Roadmap</a></li><li><a href="../troubleshooting/">Help</a></li></ul></div>
+      <div><h4>Project</h4><ul><li><a href="https://github.com/akshay1410/agent-permissions-check" rel="noopener noreferrer">Source and issues</a></li><li><a href="https://akshay1410.github.io/writing/" rel="noopener noreferrer">The articles</a></li><li><a href="https://akshay1410.github.io/framework/" rel="noopener noreferrer">Five-control framework</a></li><li><a href="https://github.com/akshay1410/agent-permissions-check/blob/main/LICENSE" rel="noopener noreferrer">Licence: Apache-2.0</a></li></ul></div>
+    </div>
+    <p class="foot-base">Results are indicators from what you give it. A clean result does not mean a setup is safe.</p>
   </footer>
 </body>
 </html>

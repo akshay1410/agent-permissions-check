@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'none'; form-action 'none'; base-uri 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="What the tool checks today, what is being built next, and what is planned for checking agent identity.">
+  <title>Roadmap | Agent permissions check</title>
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <a class="skip" href="#content">Skip to the content</a>
+  <header class="top">
+    <div class="top-in">
+      <a class="brand" href="../" aria-label="Agent permissions check, home">
+        <span class="brand-mark"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M12 2.5l8 3v6c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10v-6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></span>
+        <span class="brand-name">Agent permissions check</span>
+      </a>
+      <nav class="nav" aria-label="Main"><ul><li><a href="../check/">Check</a></li><li><a href="../how-it-works/">How it works</a></li><li><a href="../cli/">CLI</a></li><li><a href="../examples/">Examples</a></li><li><a href="../rules/">Rules</a></li><li><a href="../roadmap/" aria-current="page">Roadmap</a></li><li><a href="../troubleshooting/">Help</a></li><li><a href="../articles/">Articles</a></li><li><a href="https://github.com/akshay1410/agent-permissions-check" rel="noopener noreferrer">GitHub</a></li></ul></nav>
+      <a class="btn primary small top-cta" href="../check/">Check a config</a>
+    </div>
+  </header>
+  <div class="doc-hero"><div class="doc-hero-in"><div class="wrap"><h1>Roadmap</h1><p class="lead">A config file shows how an agent is set up to sign in. It cannot show who is acting when a call happens. The next checks look at the running system: tokens, logs, and live server metadata.</p></div></div></div>
+  <main id="content" class="doc">
+<div class="lanes">
+  <section class="lane" aria-labelledby="lane-built">
+    <h2 id="lane-built"><span class="chip built"><span class="dotc"></span>Available</span></h2>
+    <ul>
+      <li><b>Config check</b><span>8 rules over MCP and agent config files, grouped under five controls. Web page and command line.</span></li>
+      <li id="token"><b>Token check</b><span>Reads the claims of a JWT: who it represents, who is acting, which server, which scopes, how long it lives. 17 checks. Web tab and <code>apc token</code>. Signature not verified.</span></li>
+    </ul>
+  </section>
+
+  <section class="lane" aria-labelledby="lane-next">
+    <h2 id="lane-next"><span class="chip next"><span class="dotc"></span>Next</span></h2>
+    <ul>
+      <li id="logs"><b>Log check</b><span>Reads JSON lines from an agent or gateway and reports how many records say who, which agent, which tool, with what arguments, what was decided, and what came back. Lists the gaps. Web tab and <code>apc logs</code>.</span></li>
+      <li id="remote"><b>Server metadata check</b><span><code>apc remote &lt;url&gt;</code> reads the protected-resource metadata and the 401 challenge of a remote server and compares them with the config. Network only when you run it. Command line only.</span></li>
+    </ul>
+  </section>
+
+  <section class="lane" aria-labelledby="lane-planned">
+    <h2 id="lane-planned"><span class="chip planned"><span class="dotc"></span>Planned</span></h2>
+    <ul>
+      <li id="sources"><b>More config sources</b><span>Claude Code permissions, Codex config, editor settings, and deployment manifests.</span></li>
+      <li id="sarif"><b>SARIF output and a GitHub Action</b><span>Show findings in code scanning in your own pipeline.</span></li>
+      <li><b>Policy playground</b><span>Try a Cedar policy against a sample tool call, for rules that depend on arguments.</span></li>
+      <li><b>Public-config survey</b><span>Run the rules over public config files so that only rules with real findings are kept. Needs a decision before it starts.</span></li>
+    </ul>
+  </section>
+</div>
+
+<h2>How each one is held to the same standard</h2>
+<ul>
+  <li>It runs on your machine. The only network use is a check you start yourself.</li>
+  <li>Secret values and tokens are never printed, stored, or shown back.</li>
+  <li>Every finding gives a reason and a change you can make.</li>
+  <li>Each rule is tested with cases that should and should not fire.</li>
+</ul>
+<p class="callout info">Ideas and corrections are welcome as issues on the project page. A check that reports things that are not real is worse than none, so rules are kept only when their findings hold up.</p>
+
+  </main>
+  <footer class="foot">
+    <div class="foot-in">
+      <div>
+        <a class="brand" href="../"><span class="brand-mark"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M12 2.5l8 3v6c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10v-6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></span><span class="brand-name">Agent permissions check</span></a>
+        <p class="about">An open-source check for AI agent identity and permissions. It runs on your machine and sends nothing anywhere.</p>
+      </div>
+      <div><h4>Use it</h4><ul><li><a href="../check/">Check a config</a></li><li><a href="../check/#token">Check a token</a></li><li><a href="../cli/">Command line</a></li><li><a href="../examples/">Examples</a></li></ul></div>
+      <div><h4>Learn</h4><ul><li><a href="../how-it-works/">How it works</a></li><li><a href="../rules/">Rules</a></li><li><a href="../roadmap/">Roadmap</a></li><li><a href="../troubleshooting/">Help</a></li></ul></div>
+      <div><h4>Project</h4><ul><li><a href="https://github.com/akshay1410/agent-permissions-check" rel="noopener noreferrer">Source and issues</a></li><li><a href="https://akshay1410.github.io/writing/" rel="noopener noreferrer">The articles</a></li><li><a href="https://akshay1410.github.io/framework/" rel="noopener noreferrer">Five-control framework</a></li><li><a href="https://github.com/akshay1410/agent-permissions-check/blob/main/LICENSE" rel="noopener noreferrer">Licence: Apache-2.0</a></li></ul></div>
+    </div>
+    <p class="foot-base">Results are indicators from what you give it. A clean result does not mean a setup is safe.</p>
+  </footer>
+</body>
+</html>

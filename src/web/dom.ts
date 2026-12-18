@@ -1,3 +1,5 @@
+import { GLYPHS } from './glyphs';
+
 type Value = string | number | boolean | undefined | ((event: Event) => void);
 type Child = Node | string | null | undefined | false;
 
@@ -62,6 +64,20 @@ const PATHS: Record<string, string[]> = {
 };
 
 export type IconName = keyof typeof PATHS;
+
+/** Larger stroke icon (24 grid) from the shared glyph set. */
+export function glyph(name: string): SVGElement {
+  const root = svg('svg', {
+    class: 'glyph',
+    viewBox: '0 0 24 24',
+    width: 24,
+    height: 24,
+    'aria-hidden': 'true',
+    focusable: 'false',
+  });
+  for (const d of GLYPHS[name] ?? []) root.append(svg('path', { d }));
+  return root;
+}
 
 export function icon(name: IconName): SVGElement {
   const root = svg('svg', {

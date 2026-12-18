@@ -46,11 +46,53 @@ Go/no-go after the survey. If most findings are noise or already covered by othe
 - Grow `data/servers.json` through pull requests; add a check that entries are well-formed
 - Suppress a rule with an ignore file, with a required reason
 
-### Phase 3: more checks
+### Phase 3: other ways to check identity
 
-- Token inspector (browser): `aud`, `act`, `azp`, `sub`, scopes, expiry, for delegation debugging
-- Audit-record schema and a local log viewer (the evidence control)
-- Cedar policy playground (WASM) for argument-aware rules
+A config file shows how an agent is set up to sign in. It cannot show who is acting when a call happens. These checks use the running system. Order is by value for effort.
+
+| # | Check | Input | Network | Status | Basis |
+|---|-------|-------|---------|--------|-------|
+| 1 | Token check | A JWT, from stdin or a file | None | Built (`apc token`) | RFC 8693 (`sub`, `act`, `may_act`), RFC 8707 and MCP authorization (`aud`), MCP security guidance (scope breadth, short life) |
+| 2 | Log check | JSON lines from an agent or gateway | None | Next | Evidence control: who, which agent, which tool, arguments, decision, result |
+| 3 | Server metadata check | A remote server URL | Yes, opt-in, CLI only | Planned | RFC 9728 `/.well-known/oauth-protected-resource`; the 401 `WWW-Authenticate` header |
+| 4 | More config sources | Claude Code permissions, Codex config, editor settings, deployment manifests | None | Planned | Extends the existing parser |
+| 5 | SARIF output and GitHub Action | Any of the above | None | Planned | Code scanning in the user's own CI |
+| 6 | Token check in the web page | Pasted token | None | In progress | Same core as 1; text nodes only |
+| 7 | Policy playground | A Cedar policy and a sample tool call | None | Later | Argument-aware rules that a config file cannot express |
+| 8 | Public-config survey | Public `mcp.json` files | GitHub API, by the owner only | Needs approval | Keeps only rules whose findings are real |
+
+Build order and what "done" means for each:
+
+| Check | Done when |
+|-------|-----------|
+| Log check | `apc logs <file or ->` reads JSON lines, reports the share of records that have user, agent, tool, arguments, decision and result, and lists the gaps. Same core is used by a web tab. Tests include records with and without each field. |
+| Server metadata check | `apc remote <url>` fetches the protected-resource metadata and the 401 challenge, validates `resource`, `authorization_servers`, `scopes_supported` and `bearer_methods_supported`, and compares with the config. Network code is isolated and tested against a local fake server. Off unless the command is run. |
+| More config sources | Parsers and rules for Claude Code permissions (`allow`, `deny`, `ask`), Codex config, and Docker Compose or Kubernetes manifests for agent services, each with fixtures. |
+| SARIF and Action | `--format sarif` validates against the SARIF 2.1.0 schema; a composite Action runs the CLI and uploads results to code scanning. |
+| Web: logs and token tabs | Same inputs as the CLI. No network, text nodes only, covered by the existing page tests. |
+
+### Site and experience
+
+Goal: a product site that looks like a product, with one clear action on the first screen.
+
+1. Landing page: headline, three actions (check a config, check a token, source), an animated picture of a tool call passing the five controls, a trust strip (nothing uploaded, no account, no dependencies), a preview of the result, the five controls with pictures, the four ways to check, a terminal example, and a privacy section.
+2. Tool page at `/check/` with a Config mode and a Token mode, and later a Logs mode. The result shows pictures first (identity chain, severity bar, control strip, reach table) and detail second.
+3. One design system: tokens for colour, spacing, type and motion, light and dark, shared by every page. Inline SVG only (the Content Security Policy blocks images and inline styles).
+4. Roadmap page that shows what is built, next and planned, so visitors can see direction.
+5. Accessibility kept as a rule: meaning never by colour alone, keyboard paths, reduced motion respected, contrast checked.
+6. Later: rule pages with one picture each, a "before and after" config diff for each fix, a short animated walkthrough of a delegated token.
+
+
+Rules for all of these:
+
+- Local by default. Only check 3 touches the network, only when asked, and never from the web page (the Content Security Policy blocks it).
+- Never echo a token or a credential. A test asserts this for check 1.
+- Check 3 guards against server-side request forgery: refuse private, link-local and cloud-metadata addresses, require https, do not follow redirects, set a short timeout.
+- State what each check cannot know. The token check does not verify signatures, so it cannot say a token is genuine.
+
+How this differs from existing scanners: Snyk Agent Scan (formerly mcp-scan) focuses on tool descriptions and needs an account and an upload. This tool stays local, needs no account, and maps findings to the five controls.
+
+Later in this phase: audit-record schema and a local log viewer.
 
 ### Phase 4: only if people ask
 

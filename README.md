@@ -8,9 +8,9 @@ A local-first check of MCP and AI agent configuration. It reads the config files
 
 Status: early prototype. The rule set is small on purpose.
 
-Try it in the browser: [akshay1410.github.io/agent-permissions-check](https://akshay1410.github.io/agent-permissions-check/). Open it with `#sample` on the end to see a result straight away.
+Try it in the browser: [akshay1410.github.io/agent-permissions-check](https://akshay1410.github.io/agent-permissions-check/). The [check page](https://akshay1410.github.io/agent-permissions-check/check/) has a Config tab and a Token tab. Add `#sample` (config) or `#token-sample` (token) to the address to see a result straight away.
 
-Docs on the site: [how it works](https://akshay1410.github.io/agent-permissions-check/how-it-works/), [CLI](https://akshay1410.github.io/agent-permissions-check/cli/), [examples](https://akshay1410.github.io/agent-permissions-check/examples/), [rules](https://akshay1410.github.io/agent-permissions-check/rules/), [troubleshooting](https://akshay1410.github.io/agent-permissions-check/troubleshooting/) and [articles](https://akshay1410.github.io/agent-permissions-check/articles/).
+Docs on the site: [how it works](https://akshay1410.github.io/agent-permissions-check/how-it-works/), [CLI](https://akshay1410.github.io/agent-permissions-check/cli/), [examples](https://akshay1410.github.io/agent-permissions-check/examples/), [rules](https://akshay1410.github.io/agent-permissions-check/rules/), [roadmap](https://akshay1410.github.io/agent-permissions-check/roadmap/), [troubleshooting](https://akshay1410.github.io/agent-permissions-check/troubleshooting/) and [articles](https://akshay1410.github.io/agent-permissions-check/articles/).
 
 ![The check page before a config is pasted: a diagram of how a tool call is checked](docs/images/empty-light.png)
 
@@ -34,7 +34,14 @@ apc [paths...] [--user] [--format text|json|markdown] [--verbose] [--fail-on hig
 - `--format markdown`: a report you can paste into a pull request or ticket.
 - `--fail-on high`: exit code 1 when a finding is at least that severe, for CI.
 
-Web version: `npm run build:web`, then open `site/index.html`. It makes no network requests; the page policy blocks them. It shows a severity bar, the five controls as a strip with a status each, a table of what every server can reach, findings grouped by control with copyable fixes, and an annotated copy of your config with the flagged servers marked. Reports can be downloaded as Markdown or JSON.
+Check an access token (who it is for, who is acting, audience, scopes, lifetime). It reads claims only: no signature check, no network, and the token is never printed. Pipe it in so it stays out of shell history:
+
+```
+pbpaste | apc token -
+apc token token.txt --format json --fail-on high
+```
+
+Web version: `npm run build:web`, then open `site/check/index.html`. It makes no network requests; the page policy blocks them. It shows a severity bar, the five controls as a strip with a status each, a table of what every server can reach, findings grouped by control with copyable fixes, and an annotated copy of your config with the flagged servers marked. Reports can be downloaded as Markdown or JSON.
 
 ## Rules
 

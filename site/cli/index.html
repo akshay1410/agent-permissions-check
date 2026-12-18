@@ -13,16 +13,17 @@
 <body>
   <a class="skip" href="#content">Skip to the content</a>
   <header class="top">
-    <a class="brand" href="../">
-      <svg class="logo" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 2.5l8 3v6c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10v-6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>
-      <span class="brand-name">Agent permissions check</span>
-    </a>
-    <nav class="nav" aria-label="Main"><ul><li><a href="../">Check a config</a></li><li><a href="../how-it-works/">How it works</a></li><li><a href="../cli/" aria-current="page">Use the CLI</a></li><li><a href="../examples/">Examples</a></li><li><a href="../rules/">Rules</a></li><li><a href="../troubleshooting/">Troubleshooting</a></li><li><a href="../articles/">Articles</a></li><li><a href="https://github.com/akshay1410/agent-permissions-check" rel="noopener noreferrer">GitHub</a></li></ul></nav>
+    <div class="top-in">
+      <a class="brand" href="../" aria-label="Agent permissions check, home">
+        <span class="brand-mark"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M12 2.5l8 3v6c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10v-6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></span>
+        <span class="brand-name">Agent permissions check</span>
+      </a>
+      <nav class="nav" aria-label="Main"><ul><li><a href="../check/">Check</a></li><li><a href="../how-it-works/">How it works</a></li><li><a href="../cli/" aria-current="page">CLI</a></li><li><a href="../examples/">Examples</a></li><li><a href="../rules/">Rules</a></li><li><a href="../roadmap/">Roadmap</a></li><li><a href="../troubleshooting/">Help</a></li><li><a href="../articles/">Articles</a></li><li><a href="https://github.com/akshay1410/agent-permissions-check" rel="noopener noreferrer">GitHub</a></li></ul></nav>
+      <a class="btn primary small top-cta" href="../check/">Check a config</a>
+    </div>
   </header>
+  <div class="doc-hero"><div class="doc-hero-in"><div class="wrap"><h1>Use the command line tool</h1><p class="lead">The <code>apc</code> command checks config files on your machine and prints a report. Use it for a quick look, or in CI to fail a build on serious findings.</p></div></div></div>
   <main id="content" class="doc">
-<h1>Use the command line tool</h1>
-<p class="lead">The <code>apc</code> command checks config files on your machine and prints a report. Use it for a quick look, or in CI to fail a build on serious findings.</p>
-
 <h2>Run it</h2>
 <p>It is not on npm yet, so run it from a clone. You need Node 20 or later.</p>
 <pre><code>git clone https://github.com/akshay1410/agent-permissions-check.git
@@ -116,13 +117,29 @@ jobs:
       - run: node apc/dist/cli.js . --fail-on high</code></pre>
 <p>A published package and a ready-made GitHub Action are on the roadmap, not built yet.</p>
 
+<h2 id="token">Check an access token</h2>
+<p>A config file shows how an agent is set up to sign in. A token shows what it actually got. <code>apc token</code> reads a JWT access token and reports who it is for, who is acting, which server it is meant for, its scopes and how long it lives. It reads the claims only: there is no signature check, no network request, and the token is never printed.</p>
+<pre><code>pbpaste | node dist/cli.js token -
+node dist/cli.js token token.txt --fail-on high</code></pre>
+<p>Pipe or redirect the token. Do not paste it as an argument, because shell history keeps it; the command refuses an argument that looks like a token. An opaque (non-JWT) token cannot be read this way, and the tool says so.</p>
+<p>It checks for: an unsigned token, no record of who is acting (the <code>act</code> claim of RFC 8693), no audience or a wildcard audience (RFC 8707), broad scopes, no expiry or a lifetime over a day, and a non-https issuer. Findings use the ids <code>APC-TK-001</code> to <code>APC-TK-017</code>.</p>
+
 <h2>JSON output</h2>
 <p>With <code>--format json</code> the output has <code>files</code>, <code>findings</code>, <code>controls</code> and a <code>disclaimer</code>. Each finding has <code>ruleId</code>, <code>severity</code>, <code>control</code>, <code>server</code>, <code>title</code>, <code>message</code>, <code>rationale</code>, <code>fix</code> and <code>learnMore</code>. Secret values are not included.</p>
 <pre><code>node dist/cli.js . --format json | jq '.findings[] | select(.severity=="high") | .ruleId'</code></pre>
 
   </main>
   <footer class="foot">
-    <p>Open source under Apache-2.0: <a href="https://github.com/akshay1410/agent-permissions-check" rel="noopener noreferrer">source and issues</a>. Written to go with the <a href="https://akshay1410.github.io/framework/" rel="noopener noreferrer">five-control framework</a> and the <a href="https://akshay1410.github.io/writing/" rel="noopener noreferrer">articles</a>. Results are indicators from a config file; a clean result does not mean a setup is safe.</p>
+    <div class="foot-in">
+      <div>
+        <a class="brand" href="../"><span class="brand-mark"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M12 2.5l8 3v6c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10v-6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></span><span class="brand-name">Agent permissions check</span></a>
+        <p class="about">An open-source check for AI agent identity and permissions. It runs on your machine and sends nothing anywhere.</p>
+      </div>
+      <div><h4>Use it</h4><ul><li><a href="../check/">Check a config</a></li><li><a href="../check/#token">Check a token</a></li><li><a href="../cli/">Command line</a></li><li><a href="../examples/">Examples</a></li></ul></div>
+      <div><h4>Learn</h4><ul><li><a href="../how-it-works/">How it works</a></li><li><a href="../rules/">Rules</a></li><li><a href="../roadmap/">Roadmap</a></li><li><a href="../troubleshooting/">Help</a></li></ul></div>
+      <div><h4>Project</h4><ul><li><a href="https://github.com/akshay1410/agent-permissions-check" rel="noopener noreferrer">Source and issues</a></li><li><a href="https://akshay1410.github.io/writing/" rel="noopener noreferrer">The articles</a></li><li><a href="https://akshay1410.github.io/framework/" rel="noopener noreferrer">Five-control framework</a></li><li><a href="https://github.com/akshay1410/agent-permissions-check/blob/main/LICENSE" rel="noopener noreferrer">Licence: Apache-2.0</a></li></ul></div>
+    </div>
+    <p class="foot-base">Results are indicators from what you give it. A clean result does not mean a setup is safe.</p>
   </footer>
 </body>
 </html>

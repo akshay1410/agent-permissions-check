@@ -1,0 +1,99 @@
+<!-- title: Check | description: Paste an MCP config or an access token and see what it allows, who is acting, and what to fix. Runs in your browser; nothing is uploaded. -->
+<main id="main">
+
+<div class="tool-head">
+  <div>
+    <h1>Check an agent setup</h1>
+    <p>Choose what to check. Everything is read in this tab and nothing is sent anywhere.</p>
+  </div>
+  <span class="privacy">{{icon:lock}} Runs in your browser. Nothing is uploaded.</span>
+</div>
+
+<div class="tool-bar">
+  <div class="modes" role="tablist" aria-label="What to check">
+    <button id="mode-config" class="mode" type="button" role="tab" aria-selected="true" aria-controls="view-config">{{icon:braces}} Config</button>
+    <button id="mode-token" class="mode" type="button" role="tab" aria-selected="false" aria-controls="view-token" tabindex="-1">{{icon:key}} Token</button>
+  </div>
+</div>
+
+<div id="view-config" class="layout" role="tabpanel" aria-labelledby="mode-config">
+  <section class="input-pane" aria-label="Config input">
+    <div class="tabs" role="tablist" aria-label="Config view">
+      <button id="tab-edit" class="tab" type="button" role="tab" aria-selected="true" aria-controls="panel-edit">Edit</button>
+      <button id="tab-annotated" class="tab" type="button" role="tab" aria-selected="false" aria-controls="panel-annotated" tabindex="-1" aria-disabled="true">Annotated</button>
+    </div>
+
+    <div id="panel-edit" role="tabpanel" aria-labelledby="tab-edit">
+      <label class="sr-only" for="input">MCP or agent config (JSON, comments allowed)</label>
+      <textarea id="input" rows="18" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder='Paste a config here, for example:&#10;{ "mcpServers": { ... } }'></textarea>
+      <div class="row">
+        <button id="sample" class="btn" type="button">Load a sample</button>
+        <label class="btn file">Open a file<input id="file" type="file" accept=".json,application/json"></label>
+        <button id="clear" class="btn ghost" type="button">Clear</button>
+      </div>
+      <p class="hint">You can also drop a file onto the box. Comments and trailing commas are fine. Secret values are never shown in results.</p>
+    </div>
+
+    <div id="panel-annotated" role="tabpanel" aria-labelledby="tab-annotated" hidden>
+      <ol id="annotated" class="code" aria-label="Config with flagged servers marked"></ol>
+      <p class="hint">Flagged servers are marked in the left margin. Use "Show in config" on a finding to jump here.</p>
+    </div>
+  </section>
+
+  <section class="results-pane" aria-live="polite" aria-label="Config results">
+    <div id="empty" class="empty">
+      <h2>Paste a config to begin</h2>
+      <p class="lede">You will see what it lets an agent do, where risky capabilities combine, and how it stands against the five controls.</p>
+      <ol class="step-list">
+        <li><span><strong>Paste or open a file.</strong> JSON with comments is fine.</span></li>
+        <li><span><strong>Read the picture.</strong> A severity bar, five control tiles, and a table of what each server can reach.</span></li>
+        <li><span><strong>Fix what matters.</strong> Open a finding for the reason and a change you can copy.</span></li>
+      </ol>
+      <p><button id="sample-empty" class="btn primary" type="button">Try it with a sample</button></p>
+
+      <div class="card soft">
+        <h3>Where is my config?</h3>
+        <table class="plain">
+          <tbody>
+            <tr><th scope="row">Claude Code</th><td><code>.mcp.json</code> in a project, or <code>~/.claude.json</code></td></tr>
+            <tr><th scope="row">Cursor</th><td><code>.cursor/mcp.json</code> or <code>~/.cursor/mcp.json</code></td></tr>
+            <tr><th scope="row">VS Code</th><td><code>.vscode/mcp.json</code></td></tr>
+            <tr><th scope="row">Claude Desktop</th><td><code>claude_desktop_config.json</code> in the Claude settings folder</td></tr>
+            <tr><th scope="row">Windsurf, Gemini CLI</th><td><code>~/.codeium/windsurf/mcp_config.json</code>, <code>.gemini/settings.json</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="output" class="output" hidden></div>
+  </section>
+</div>
+
+<div id="view-token" class="layout" role="tabpanel" aria-labelledby="mode-token" hidden>
+  <section class="input-pane" aria-label="Token input">
+    <label for="token-input"><strong>Access token (JWT)</strong></label>
+    <textarea id="token-input" class="short" rows="7" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="Paste an access token. A &quot;Bearer&quot; prefix is fine."></textarea>
+    <div class="row">
+      <button id="token-sample" class="btn" type="button">Load a sample token</button>
+      <button id="token-clear" class="btn ghost" type="button">Clear</button>
+    </div>
+    <p class="hint">The token is decoded in this tab. It is not sent, not stored, and not shown back. Use a short-lived or test token when you can. This does not check the signature.</p>
+  </section>
+
+  <section class="results-pane" aria-live="polite" aria-label="Token results">
+    <div id="token-empty" class="empty">
+      <h2>Paste a token to see who is acting</h2>
+      <p class="lede">A config shows how an agent is set up to sign in. A token shows what it actually received.</p>
+      <ol class="step-list">
+        <li><span><strong>Who it represents.</strong> The person, and whether the agent is recorded as the one acting for them.</span></li>
+        <li><span><strong>Where it works.</strong> The server it is meant for, and the scopes it carries.</span></li>
+        <li><span><strong>How long it lasts.</strong> A leaked token is useful for as long as it lives.</span></li>
+      </ol>
+      <p><button id="token-sample-empty" class="btn primary" type="button">Try it with a sample token</button></p>
+      <p class="callout info">Opaque tokens (not three dot-separated parts) cannot be read from here. Ask the issuer's introspection endpoint instead.</p>
+    </div>
+    <div id="token-output" class="output" hidden></div>
+  </section>
+</div>
+
+</main>

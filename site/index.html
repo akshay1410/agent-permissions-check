@@ -3,132 +3,293 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; img-src 'none'; form-action 'none'; base-uri 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'none'; form-action 'none'; base-uri 'none'">
   <meta name="referrer" content="no-referrer">
   <meta name="color-scheme" content="light dark">
-  <title>Agent permissions check</title>
+  <meta name="description" content="See what your AI agents are allowed to do. Check an MCP config or an access token against five governance controls. Open source, runs on your machine, uploads nothing.">
+  <title>Agent permissions check: see what your AI agents are allowed to do</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <a class="skip" href="#input">Skip to the config input</a>
-
+  <a class="skip" href="#main">Skip to the content</a>
   <header class="top">
-    <div class="brand">
-      <svg class="logo" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-        <path d="M12 2.5l8 3v6c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10v-6z"/>
-        <path d="M8.5 12l2.5 2.5 4.5-5"/>
-      </svg>
-      <span class="brand-name">Agent permissions check</span>
+    <div class="top-in">
+      <a class="brand" href="./" aria-label="Agent permissions check, home">
+        <span class="brand-mark"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M12 2.5l8 3v6c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10v-6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></span>
+        <span class="brand-name">Agent permissions check</span>
+      </a>
+      <nav class="nav" aria-label="Main"><ul><li><a href="check/">Check</a></li><li><a href="how-it-works/">How it works</a></li><li><a href="cli/">CLI</a></li><li><a href="examples/">Examples</a></li><li><a href="rules/">Rules</a></li><li><a href="roadmap/">Roadmap</a></li><li><a href="troubleshooting/">Help</a></li><li><a href="articles/">Articles</a></li><li><a href="https://github.com/akshay1410/agent-permissions-check" rel="noopener noreferrer">GitHub</a></li></ul></nav>
+      <a class="btn primary small top-cta" href="check/">Check a config</a>
     </div>
-    <nav class="nav" aria-label="Main"><ul>
-      <li><a href="./" aria-current="page">Check a config</a></li>
-      <li><a href="how-it-works/">How it works</a></li>
-      <li><a href="cli/">Use the CLI</a></li>
-      <li><a href="examples/">Examples</a></li>
-      <li><a href="rules/">Rules</a></li>
-      <li><a href="troubleshooting/">Troubleshooting</a></li>
-      <li><a href="articles/">Articles</a></li>
-      <li><a href="https://github.com/akshay1410/agent-permissions-check" rel="noopener noreferrer">GitHub</a></li>
-    </ul></nav>
-    <p class="privacy">
-      <svg class="icon" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3.5 7h9v6.5h-9z"/><path d="M5.5 7V5.2a2.5 2.5 0 0 1 5 0V7"/></svg>
-      Runs in your browser. Nothing is uploaded.
-    </p>
   </header>
+<main id="main">
 
-  <main class="layout">
-    <section class="pane input-pane" aria-label="Config input">
-      <div class="tabs" role="tablist" aria-label="Config view">
-        <button id="tab-edit" class="tab" type="button" role="tab" aria-selected="true" aria-controls="panel-edit">Edit</button>
-        <button id="tab-annotated" class="tab" type="button" role="tab" aria-selected="false" aria-controls="panel-annotated" tabindex="-1" aria-disabled="true">Annotated</button>
+<section class="hero">
+  <div class="wrap">
+    <div class="hero-copy">
+      <span class="eyebrow"><span class="pulse"></span>Open source. Runs on your machine. No account.</span>
+      <h1>See what your AI agents are <span class="grad">allowed to do.</span></h1>
+      <p class="sub">Paste an MCP config or an access token. Get a plain-language read of who is acting, what the agent can reach, and what to fix, checked against five governance controls. Nothing leaves your device.</p>
+      <div class="hero-actions">
+        <a class="btn primary lg" href="check/"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M8.5 4C6.5 4 6 5 6 6.5v2C6 10 5 11.5 3.5 12 5 12.5 6 14 6 15.5v2C6 19 6.5 20 8.5 20"/><path d="M15.5 4c2 0 2.5 1 2.5 2.5v2c0 1.5 1 3 2.5 3.5-1.5.5-2.5 2-2.5 3.5v2c0 1.5-.5 2.5-2.5 2.5"/></svg> Check a config</a>
+        <a class="btn outline lg" href="check/#token"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M3.5 6h17v12h-17z"/><path d="M8.5 12a1.8 1.8 0 1 0 0-.01"/><path d="M6 16c.5-1.4 1.5-2 2.5-2s2 .6 2.5 2"/><path d="M14 10h4"/><path d="M14 14h3"/></svg> Check a token</a>
+        <a class="btn ghost lg" href="how-it-works/">How it works</a>
       </div>
+      <p class="hero-note">Try it without your own data: <a href="check/#sample">load the sample config</a>.</p>
+    </div>
 
-      <div id="panel-edit" role="tabpanel" aria-labelledby="tab-edit">
-        <label class="sr-only" for="input">MCP or agent config (JSON, comments allowed)</label>
-        <textarea id="input" rows="18" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder='Paste a config here, for example:&#10;{ "mcpServers": { ... } }'></textarea>
-        <div class="row">
-          <button id="sample" class="btn" type="button">Load a sample</button>
-          <label class="btn file">Open a file<input id="file" type="file" accept=".json,application/json"></label>
-          <button id="clear" class="btn ghost" type="button">Clear</button>
+    <figure class="flow-card" aria-labelledby="flow-title">
+      <div class="flow-title">
+        <strong id="flow-title">How every tool call should be checked</strong>
+        <span>Four gates, one record. The tool tests for each.</span>
+      </div>
+      <svg class="flow" viewBox="0 0 960 190" role="img" aria-labelledby="flow-t flow-d">
+        <title id="flow-t">A tool call passing four checks</title>
+        <desc id="flow-d">A person asks an agent, which calls a tool. Between them sit four checks: identity, authorisation, approval and containment. A fifth control, evidence, records every step.</desc>
+
+        <line class="rail" x1="60" y1="100" x2="840" y2="100"/>
+
+        <g class="node">
+          <rect x="12" y="8" width="96" height="84" rx="12"/>
+          <svg class="glyph" x="48" y="16" width="24" height="24" viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"/><path d="M4.5 20.5c.8-3.6 3.8-5.5 7.5-5.5s6.7 1.9 7.5 5.5"/></svg>
+          <text x="60" y="62">Person</text><text class="tiny" x="60" y="78">asks</text>
+        </g>
+        <g class="node">
+          <rect x="124" y="8" width="96" height="84" rx="12"/>
+          <svg class="glyph" x="160" y="16" width="24" height="24" viewBox="0 0 24 24"><path d="M5 9h14v10H5z"/><path d="M12 9V5.5"/><path d="M9 13.5v1.2"/><path d="M15 13.5v1.2"/><path d="M2.5 13v3"/><path d="M21.5 13v3"/></svg>
+          <text x="172" y="62">Agent</text><text class="tiny" x="172" y="78">acts</text>
+        </g>
+        <g class="gate g1">
+          <rect x="248" y="8" width="104" height="84" rx="12"/>
+          <svg class="glyph" x="288" y="16" width="24" height="24" viewBox="0 0 24 24"><path d="M3.5 6h17v12h-17z"/><path d="M14 10h4"/><path d="M14 14h3"/><path d="M6 16c.5-1.4 1.5-2 2.5-2s2 .6 2.5 2"/></svg>
+          <text x="300" y="62">Identity</text><text class="tiny" x="300" y="78">who acts?</text>
+        </g>
+        <g class="gate g2">
+          <rect x="368" y="8" width="104" height="84" rx="12"/>
+          <svg class="glyph" x="408" y="16" width="24" height="24" viewBox="0 0 24 24"><path d="M5 11h14v9H5z"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/><path d="M12 15v2"/></svg>
+          <text x="420" y="62">Authorisation</text><text class="tiny" x="420" y="78">may it run?</text>
+        </g>
+        <g class="gate g3">
+          <rect x="488" y="8" width="104" height="84" rx="12"/>
+          <svg class="glyph" x="528" y="16" width="24" height="24" viewBox="0 0 24 24"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z"/><path d="M8 12.5l3 3 5-6"/></svg>
+          <text x="540" y="62">Approval</text><text class="tiny" x="540" y="78">who confirms?</text>
+        </g>
+        <g class="gate g4">
+          <rect x="608" y="8" width="104" height="84" rx="12"/>
+          <svg class="glyph" x="648" y="16" width="24" height="24" viewBox="0 0 24 24"><path d="M12 3l8 4v10l-8 4-8-4V7z"/><path d="M4 7l8 4 8-4"/><path d="M12 11v10"/></svg>
+          <text x="660" y="62">Containment</text><text class="tiny" x="660" y="78">what can it reach?</text>
+        </g>
+        <g class="node">
+          <rect x="792" y="8" width="96" height="84" rx="12"/>
+          <svg class="glyph" x="828" y="16" width="24" height="24" viewBox="0 0 24 24"><path d="M4 4.5h16v6H4z"/><path d="M4 13.5h16v6H4z"/><path d="M7.5 7.5h.01"/><path d="M7.5 16.5h.01"/></svg>
+          <text x="840" y="62">Tool</text><text class="tiny" x="840" y="78">runs</text>
+        </g>
+
+        <g class="record"><rect x="124" y="124" width="764" height="44" rx="12"/><text x="506" y="151">5  Evidence: who, which agent, which tool, what arguments, what was decided, what came back</text></g>
+
+        <circle class="packet" cx="0" cy="0" r="6"/>
+      </svg>
+    </figure>
+
+    <div class="trust">
+      <div class="trust-item"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M7 18h10a4 4 0 0 0 .8-7.9A6 6 0 0 0 6.3 9.6 4.2 4.2 0 0 0 7 18z"/><path d="M4 4l16 16"/></svg><span><strong>Nothing uploaded</strong>Browser or terminal only</span></div>
+      <div class="trust-item"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M5 11h14v9H5z"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/><path d="M12 15v2"/></svg><span><strong>No account</strong>No sign-up, no telemetry</span></div>
+      <div class="trust-item"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M8 7l-5 5 5 5"/><path d="M16 7l5 5-5 5"/><path d="M13.5 5l-3 14"/></svg><span><strong>Zero dependencies</strong>Small enough to audit</span></div>
+      <div class="trust-item"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M12 2.5l8 3v6c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10v-6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg><span><strong>Apache-2.0</strong>Free to use and change</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="section alt" id="result">
+  <div class="wrap split">
+    <div>
+      <p class="kicker">The result</p>
+      <h2>An answer you can act on, not a wall of warnings.</h2>
+      <p class="muted">Every finding says why it matters and gives a concrete fix, and points at the lines in your config.</p>
+      <ul class="points">
+        <li><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><path d="M12 14.8a2.8 2.8 0 1 0 0-5.6 2.8 2.8 0 0 0 0 5.6z"/></svg><span><strong>What it can reach</strong>A table of what each server can read, send, and run without asking.</span></li>
+        <li><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg><span><strong>Five controls, one status each</strong>See at a glance where a setup is weak, and where it cannot be judged.</span></li>
+        <li><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z"/><path d="M8 12.5l3 3 5-6"/></svg><span><strong>Fixes you can copy</strong>Short, specific changes, in plain words.</span></li>
+      </ul>
+    </div>
+    <div class="window" role="img" aria-label="Preview of a result: 7 findings, 3 high and 4 medium, with the five controls and two findings">
+      <div class="window-bar"><i></i><i></i><i></i><span>result</span></div>
+      <div class="window-body">
+        <div class="pv-verdict">
+          <strong>7 findings: 3 high, 4 medium</strong>
+          <div class="pv-bar"><i class="s-high"></i><i class="s-medium"></i></div>
         </div>
-        <p class="hint">You can also drop a file onto the box. Comments and trailing commas are fine. Secret values are never shown in results.</p>
-      </div>
-
-      <div id="panel-annotated" role="tabpanel" aria-labelledby="tab-annotated" hidden>
-        <ol id="annotated" class="code" aria-label="Config with flagged servers marked"></ol>
-        <p class="hint">Flagged servers are marked in the left margin. Use "Show in config" on a finding to jump here.</p>
-      </div>
-    </section>
-
-    <section class="pane results-pane" aria-live="polite">
-      <div id="empty" class="empty">
-        <h1>Check what your agent setup allows</h1>
-        <p class="lede">Paste an MCP config. See what it lets an agent do, where risky capabilities combine, and how it stands against five governance controls.</p>
-        <p><button id="sample-empty" class="btn primary" type="button">Try it with a sample</button></p>
-
-        <figure class="card diagram">
-          <figcaption>How a tool call should be checked</figcaption>
-          <svg viewBox="0 0 780 150" role="img" aria-labelledby="diagram-title diagram-desc">
-            <title id="diagram-title">How a tool call is checked</title>
-            <desc id="diagram-desc">A person asks an agent, which calls a tool. Between the agent and the tool sit four checks: identity, authorisation, approval and containment. A fifth control, evidence, records every step.</desc>
-            <defs>
-              <marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto">
-                <path d="M0 0l8 4-8 4z" class="arrowhead"/>
-              </marker>
-            </defs>
-
-            <g class="links">
-              <line x1="96" y1="37" x2="114" y2="37" marker-end="url(#arrow)"/>
-              <line x1="210" y1="37" x2="228" y2="37" marker-end="url(#arrow)"/>
-              <line x1="324" y1="37" x2="342" y2="37" marker-end="url(#arrow)"/>
-              <line x1="438" y1="37" x2="456" y2="37" marker-end="url(#arrow)"/>
-              <line x1="552" y1="37" x2="570" y2="37" marker-end="url(#arrow)"/>
-              <line x1="666" y1="37" x2="684" y2="37" marker-end="url(#arrow)"/>
-            </g>
-
-            <g class="ticks">
-              <line x1="276" y1="60" x2="276" y2="96"/>
-              <line x1="390" y1="60" x2="390" y2="96"/>
-              <line x1="504" y1="60" x2="504" y2="96"/>
-              <line x1="618" y1="60" x2="618" y2="96"/>
-            </g>
-
-            <g class="actor"><rect x="0" y="14" width="96" height="46" rx="8"/><text x="48" y="42">Person</text></g>
-            <g class="actor"><rect x="114" y="14" width="96" height="46" rx="8"/><text x="162" y="42">Agent</text></g>
-
-            <g class="gate"><rect x="228" y="14" width="96" height="46" rx="8"/><text class="num" x="276" y="30">1</text><text x="276" y="48">Identity</text></g>
-            <g class="gate"><rect x="342" y="14" width="96" height="46" rx="8"/><text class="num" x="390" y="30">2</text><text x="390" y="48">Authorisation</text></g>
-            <g class="gate"><rect x="456" y="14" width="96" height="46" rx="8"/><text class="num" x="504" y="30">3</text><text x="504" y="48">Approval</text></g>
-            <g class="gate"><rect x="570" y="14" width="96" height="46" rx="8"/><text class="num" x="618" y="30">4</text><text x="618" y="48">Containment</text></g>
-
-            <g class="actor"><rect x="684" y="14" width="96" height="46" rx="8"/><text x="732" y="42">Tool</text></g>
-
-            <g class="evidence"><rect x="228" y="96" width="438" height="40" rx="8"/><text x="447" y="121">5  Evidence: every step is recorded</text></g>
-          </svg>
-        </figure>
-
-        <ul class="points">
-          <li><strong>What it can reach.</strong> A table of what each server can read, send and run without asking.</li>
-          <li><strong>Five controls.</strong> Identity, authorisation, approval, containment and evidence, each with a clear status.</li>
-          <li><strong>Fixes you can copy.</strong> Every finding says what to change, and points at the lines in your config.</li>
-        </ul>
-
-        <div class="cards">
-          <a class="card linkcard" href="how-it-works/"><h2>How it works</h2><p class="muted">What is read, how it decides, and what a config file cannot show.</p></a>
-          <a class="card linkcard" href="cli/"><h2>Use the CLI</h2><p class="muted">Run it on your machine or in CI, with options and exit codes.</p></a>
-          <a class="card linkcard" href="examples/"><h2>Examples</h2><p class="muted">A risky config and a careful one, with the findings for each.</p></a>
-          <a class="card linkcard" href="troubleshooting/"><h2>Troubleshooting</h2><p class="muted">Fixes for common problems, and answers to common questions.</p></a>
-          <a class="card linkcard" href="https://akshay1410.github.io/writing/" rel="noopener noreferrer"><h2>The articles</h2><p class="muted">The reasoning behind the five controls, written in plain terms.</p></a>
+        <div class="pv-tiles">
+          <div class="pv-tile t-high"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M3.5 6h17v12h-17z"/><path d="M8.5 12a1.8 1.8 0 1 0 0-.01"/><path d="M6 16c.5-1.4 1.5-2 2.5-2s2 .6 2.5 2"/><path d="M14 10h4"/><path d="M14 14h3"/></svg><b>Identity</b><small>1 high</small></div>
+          <div class="pv-tile t-high"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M5 11h14v9H5z"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/><path d="M12 15v2"/></svg><b>Authorisation</b><small>1 high</small></div>
+          <div class="pv-tile t-high"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z"/><path d="M8 12.5l3 3 5-6"/></svg><b>Approval</b><small>1 high</small></div>
+          <div class="pv-tile t-medium"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M12 3l8 4v10l-8 4-8-4V7z"/><path d="M4 7l8 4 8-4"/><path d="M12 11v10"/></svg><b>Containment</b><small>4 medium</small></div>
+          <div class="pv-tile t-none"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M6 3.5h9l3 3v14H6z"/><path d="M15 3.5v3h3"/><path d="M9 11h6"/><path d="M9 14.5h6"/><path d="M9 18h3"/></svg><b>Evidence</b><small>not assessable</small></div>
         </div>
+        <div class="pv-find"><b>Credential written directly in the config</b><span>A secret in a config file is copied into backups, screenshots and chat.</span><span class="pv-tag">github</span></div>
+        <div class="pv-find m"><b>Private data, untrusted content and a way out in one setup</b><span>The combination prompt injection needs.</span><span class="pv-tag">files + web + github</span></div>
       </div>
+    </div>
+  </div>
+</section>
 
-      <div id="output" class="output" hidden></div>
-    </section>
-  </main>
+<section class="section" id="controls">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="kicker">The method</p>
+      <h2>Five controls decide whether an agent is safe to run.</h2>
+      <p>Each control answers one question. A good setup has an answer to all five. The tool shows which ones your setup answers, and which it cannot see.</p>
+    </div>
+    <div class="ctl-grid">
+      <div class="ctl-card"><span class="num">1</span><span class="ctl-ico"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M3.5 6h17v12h-17z"/><path d="M8.5 12a1.8 1.8 0 1 0 0-.01"/><path d="M6 16c.5-1.4 1.5-2 2.5-2s2 .6 2.5 2"/><path d="M14 10h4"/><path d="M14 14h3"/></svg></span><h3>Identity</h3><p class="q">Who is acting?</p><p>The person, the agent, and the service must each be distinguishable, with credentials that are not copied around.</p></div>
+      <div class="ctl-card"><span class="num">2</span><span class="ctl-ico"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M5 11h14v9H5z"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/><path d="M12 15v2"/></svg></span><h3>Authorisation</h3><p class="q">May this run?</p><p>Access is limited to what the task needs, for this server, with the narrowest scope.</p></div>
+      <div class="ctl-card"><span class="num">3</span><span class="ctl-ico"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z"/><path d="M8 12.5l3 3 5-6"/></svg></span><h3>Approval</h3><p class="q">Does a person confirm?</p><p>Actions that change things, send things or delete things ask first.</p></div>
+      <div class="ctl-card"><span class="num">4</span><span class="ctl-ico"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M12 3l8 4v10l-8 4-8-4V7z"/><path d="M4 7l8 4 8-4"/><path d="M12 11v10"/></svg></span><h3>Containment</h3><p class="q">What can it reach?</p><p>Pinned code, encrypted connections, narrow folders, and no mix of private data, untrusted input and a way out.</p></div>
+      <div class="ctl-card"><span class="num">5</span><span class="ctl-ico"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M6 3.5h9l3 3v14H6z"/><path d="M15 3.5v3h3"/><path d="M9 11h6"/><path d="M9 14.5h6"/><path d="M9 18h3"/></svg></span><h3>Evidence</h3><p class="q">What happened?</p><p>Every action is recorded with who, which agent, what, and the outcome. Visible only in logs.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section alt" id="ways">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="kicker">Ways to check</p>
+      <h2>A config file is only the start.</h2>
+      <p>A config shows how an agent is set up to sign in. It cannot show who is acting when a call is made. So the tool grows past config files, one check at a time.</p>
+    </div>
+    <div class="way-grid">
+      <a class="way" href="check/">
+        <div class="way-top"><span class="ctl-ico"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M8.5 4C6.5 4 6 5 6 6.5v2C6 10 5 11.5 3.5 12 5 12.5 6 14 6 15.5v2C6 19 6.5 20 8.5 20"/><path d="M15.5 4c2 0 2.5 1 2.5 2.5v2c0 1.5 1 3 2.5 3.5-1.5.5-2.5 2-2.5 3.5v2c0 1.5-.5 2.5-2.5 2.5"/></svg></span><span class="chip built"><span class="dotc"></span>Available</span></div>
+        <h3>Config check</h3>
+        <p>Read an MCP config and see what it grants, where risky capabilities combine, and what to change.</p>
+        <dl><dt>Input</dt><dd>MCP config (JSON)</dd><dt>Covers</dt><dd>Controls 1 to 4</dd><dt>Runs</dt><dd>Browser or CLI</dd></dl>
+        <span class="go">Open the check <svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M4 12h15"/><path d="M13.5 6.5L19 12l-5.5 5.5"/></svg></span>
+      </a>
+      <a class="way" href="check/#token">
+        <div class="way-top"><span class="ctl-ico"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M8 18.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/><path d="M10.5 13l8-8"/><path d="M15.5 8l2.5 2.5"/><path d="M18 5.5l1.8 1.8"/></svg></span><span class="chip built"><span class="dotc"></span>Available</span></div>
+        <h3>Token check</h3>
+        <p>Read an access token to see who it is for, who is acting, which server it fits, its scopes and its lifetime.</p>
+        <dl><dt>Input</dt><dd>A JWT</dd><dt>Covers</dt><dd>Controls 1 and 2</dd><dt>Runs</dt><dd>Browser or CLI</dd></dl>
+        <span class="go">Check a token <svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M4 12h15"/><path d="M13.5 6.5L19 12l-5.5 5.5"/></svg></span>
+      </a>
+      <a class="way" href="roadmap/#logs">
+        <div class="way-top"><span class="ctl-ico"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M6 3.5h9l3 3v14H6z"/><path d="M15 3.5v3h3"/><path d="M9 11h6"/><path d="M9 14.5h6"/><path d="M9 18h3"/></svg></span><span class="chip next"><span class="dotc"></span>Next</span></div>
+        <h3>Log check</h3>
+        <p>Read agent logs and see whether each action records who, which agent, what was called, and what happened.</p>
+        <dl><dt>Input</dt><dd>JSON lines</dd><dt>Covers</dt><dd>Control 5</dd><dt>Runs</dt><dd>Browser or CLI</dd></dl>
+        <span class="go">See the plan <svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M4 12h15"/><path d="M13.5 6.5L19 12l-5.5 5.5"/></svg></span>
+      </a>
+      <a class="way" href="roadmap/#remote">
+        <div class="way-top"><span class="ctl-ico"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z"/><path d="M3 12h18"/><path d="M12 3c2.5 2.5 3.5 5.5 3.5 9s-1 6.5-3.5 9c-2.5-2.5-3.5-5.5-3.5-9s1-6.5 3.5-9z"/></svg></span><span class="chip planned"><span class="dotc"></span>Planned</span></div>
+        <h3>Server check</h3>
+        <p>Ask a remote MCP server how it expects callers to sign in, and compare that with your config.</p>
+        <dl><dt>Input</dt><dd>A server URL</dd><dt>Covers</dt><dd>Controls 1 and 2</dd><dt>Runs</dt><dd>CLI only, opt-in</dd></dl>
+        <span class="go">See the plan <svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M4 12h15"/><path d="M13.5 6.5L19 12l-5.5 5.5"/></svg></span>
+      </a>
+      <a class="way" href="roadmap/#sources">
+        <div class="way-top"><span class="ctl-ico"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg></span><span class="chip planned"><span class="dotc"></span>Planned</span></div>
+        <h3>More config sources</h3>
+        <p>Agent permission files, editor settings, and container or deployment files for agent services.</p>
+        <dl><dt>Input</dt><dd>Several file types</dd><dt>Covers</dt><dd>Controls 2 to 4</dd><dt>Runs</dt><dd>Browser or CLI</dd></dl>
+        <span class="go">See the plan <svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M4 12h15"/><path d="M13.5 6.5L19 12l-5.5 5.5"/></svg></span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="cli">
+  <div class="wrap split">
+    <div>
+      <p class="kicker">In your terminal and CI</p>
+      <h2>The same checks, scriptable.</h2>
+      <p class="muted">Run it on a repository, fail a pull request on a high-severity finding, or pipe in a token without leaving it in your shell history.</p>
+      <ul class="points">
+        <li><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M3.5 5h17v14h-17z"/><path d="M7 10l3 2.5L7 15"/><path d="M12.5 15h4.5"/></svg><span><strong>Exit codes for CI</strong>Use <code>--fail-on high</code> to block risky changes.</span></li>
+        <li><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M8 7l-5 5 5 5"/><path d="M16 7l5 5-5 5"/><path d="M13.5 5l-3 14"/></svg><span><strong>Text, JSON or Markdown</strong>Paste a report into a pull request or a ticket.</span></li>
+        <li><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M8 18.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/><path d="M10.5 13l8-8"/><path d="M15.5 8l2.5 2.5"/><path d="M18 5.5l1.8 1.8"/></svg><span><strong>Tokens stay private</strong>Piped in, read locally, never printed.</span></li>
+      </ul>
+      <p class="mt"><a class="btn" href="cli/">Read the CLI guide <svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M4 12h15"/><path d="M13.5 6.5L19 12l-5.5 5.5"/></svg></a></p>
+    </div>
+    <div class="term" role="img" aria-label="Terminal showing the command line output for a risky config">
+      <div class="term-bar"><i></i><i></i><i></i><span>terminal</span></div>
+<pre><span class="p">$</span> node dist/cli.js examples/risky --fail-on high
+
+<span class="k">examples/risky/.mcp.json</span>  Claude Code (project), 4 servers
+
+  <span class="c">What this setup lets an agent do</span>
+    files   read, write, move and delete files
+            runs without asking: read_file, write_file
+    github  read repositories; create issues; change code
+
+  Findings (10)
+    <span class="hi">HIGH</span>    Tools run without asking          <span class="c">APC-AP-001</span>
+    <span class="hi">HIGH</span>    Access to a whole home folder     <span class="c">APC-AZ-001</span>
+    <span class="hi">HIGH</span>    Credential written in the config  <span class="c">APC-ID-001</span>
+    <span class="md">MEDIUM</span>  Server code is not pinned         <span class="c">APC-CT-001</span>
+
+<span class="p">$</span> pbpaste | node dist/cli.js token -
+  <span class="c">Reads claims only. No signature check. Not printed.</span>
+  Acting party    <span class="md">not recorded</span>
+  Audience        <span class="md">not set</span>
+  <span class="hi">HIGH</span>    Broad scope: "repo:*"</pre>
+    </div>
+  </div>
+</section>
+
+<section class="section band-dark" id="privacy">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="kicker">Privacy by design</p>
+      <h2>Your configs and tokens never leave your device.</h2>
+      <p>The people who most need this check are the ones who should not paste secrets into a stranger's website. So the site is built so that it cannot send them.</p>
+    </div>
+    <div class="privacy-grid">
+      <div class="p-card"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M7 18h10a4 4 0 0 0 .8-7.9A6 6 0 0 0 6.3 9.6 4.2 4.2 0 0 0 7 18z"/><path d="M4 4l16 16"/></svg><h3>The page cannot make requests</h3><p>A content policy blocks every network connection from the check page. There is no server to send data to.</p></div>
+      <div class="p-card"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><path d="M12 14.8a2.8 2.8 0 1 0 0-5.6 2.8 2.8 0 0 0 0 5.6z"/></svg><h3>Secrets are named, not shown</h3><p>Findings say where a credential sits, never what it is. A test fails the build if a secret value appears in a result.</p></div>
+      <div class="p-card"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M8 7l-5 5 5 5"/><path d="M16 7l5 5-5 5"/><path d="M13.5 5l-3 14"/></svg><h3>Small and readable</h3><p>No runtime dependencies and no build-time surprises. The source is short enough to read before you trust it.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="learn">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="kicker">Go deeper</p>
+      <h2>Learn the reasoning behind the controls.</h2>
+    </div>
+    <div class="cards">
+      <a class="card linkcard" href="how-it-works/"><h3>How it works</h3><p class="muted">What is read, how it decides, and what a config file cannot show.</p><span class="more">Read the page</span></a>
+      <a class="card linkcard" href="examples/"><h3>Examples</h3><p class="muted">A risky config and a careful one, with the findings for each.</p><span class="more">See both</span></a>
+      <a class="card linkcard" href="rules/"><h3>The 8 config rules</h3><p class="muted">What each one checks, why it matters, and how to fix it.</p><span class="more">Browse the rules</span></a>
+      <a class="card linkcard" href="https://akshay1410.github.io/writing/" rel="noopener noreferrer"><h3>The articles</h3><p class="muted">The five-control framework, written in plain terms.</p><span class="more">Read the articles</span></a>
+    </div>
+  </div>
+</section>
+
+<section class="cta band-dark">
+  <div class="wrap">
+    <h2>Find out what your agents can really do.</h2>
+    <p>It takes a minute, costs nothing, and nothing leaves your device.</p>
+    <div class="hero-actions">
+      <a class="btn primary lg" href="check/"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M8.5 4C6.5 4 6 5 6 6.5v2C6 10 5 11.5 3.5 12 5 12.5 6 14 6 15.5v2C6 19 6.5 20 8.5 20"/><path d="M15.5 4c2 0 2.5 1 2.5 2.5v2c0 1.5 1 3 2.5 3.5-1.5.5-2.5 2-2.5 3.5v2c0 1.5-.5 2.5-2.5 2.5"/></svg> Check a config</a>
+      <a class="btn outline lg" href="check/#token"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M3.5 6h17v12h-17z"/><path d="M8.5 12a1.8 1.8 0 1 0 0-.01"/><path d="M6 16c.5-1.4 1.5-2 2.5-2s2 .6 2.5 2"/><path d="M14 10h4"/><path d="M14 14h3"/></svg> Check a token</a>
+    </div>
+  </div>
+</section>
+
+</main>
 
   <footer class="foot">
-    <p>Source and rules: <a href="https://github.com/akshay1410/agent-permissions-check" rel="noopener noreferrer">github.com/akshay1410/agent-permissions-check</a>. Based on the <a href="https://akshay1410.github.io/framework/" rel="noopener noreferrer">five-control framework</a> and the <a href="https://akshay1410.github.io/writing/" rel="noopener noreferrer">articles</a>. Results are indicators from the config only; a clean result does not mean a setup is safe.</p>
+    <div class="foot-in">
+      <div>
+        <a class="brand" href="./"><span class="brand-mark"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M12 2.5l8 3v6c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10v-6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></span><span class="brand-name">Agent permissions check</span></a>
+        <p class="about">An open-source check for AI agent identity and permissions. It runs on your machine and sends nothing anywhere.</p>
+      </div>
+      <div><h4>Use it</h4><ul><li><a href="check/">Check a config</a></li><li><a href="check/#token">Check a token</a></li><li><a href="cli/">Command line</a></li><li><a href="examples/">Examples</a></li></ul></div>
+      <div><h4>Learn</h4><ul><li><a href="how-it-works/">How it works</a></li><li><a href="rules/">Rules</a></li><li><a href="roadmap/">Roadmap</a></li><li><a href="troubleshooting/">Help</a></li></ul></div>
+      <div><h4>Project</h4><ul><li><a href="https://github.com/akshay1410/agent-permissions-check" rel="noopener noreferrer">Source and issues</a></li><li><a href="https://akshay1410.github.io/writing/" rel="noopener noreferrer">The articles</a></li><li><a href="https://akshay1410.github.io/framework/" rel="noopener noreferrer">Five-control framework</a></li><li><a href="https://github.com/akshay1410/agent-permissions-check/blob/main/LICENSE" rel="noopener noreferrer">Licence: Apache-2.0</a></li></ul></div>
+    </div>
+    <p class="foot-base">Results are indicators from what you give it. A clean result does not mean a setup is safe.</p>
   </footer>
-  <script src="app.js"></script>
 </body>
 </html>

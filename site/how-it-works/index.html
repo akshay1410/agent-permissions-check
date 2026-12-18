@@ -13,16 +13,17 @@
 <body>
   <a class="skip" href="#content">Skip to the content</a>
   <header class="top">
-    <a class="brand" href="../">
-      <svg class="logo" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 2.5l8 3v6c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10v-6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>
-      <span class="brand-name">Agent permissions check</span>
-    </a>
-    <nav class="nav" aria-label="Main"><ul><li><a href="../">Check a config</a></li><li><a href="../how-it-works/" aria-current="page">How it works</a></li><li><a href="../cli/">Use the CLI</a></li><li><a href="../examples/">Examples</a></li><li><a href="../rules/">Rules</a></li><li><a href="../troubleshooting/">Troubleshooting</a></li><li><a href="../articles/">Articles</a></li><li><a href="https://github.com/akshay1410/agent-permissions-check" rel="noopener noreferrer">GitHub</a></li></ul></nav>
+    <div class="top-in">
+      <a class="brand" href="../" aria-label="Agent permissions check, home">
+        <span class="brand-mark"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M12 2.5l8 3v6c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10v-6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></span>
+        <span class="brand-name">Agent permissions check</span>
+      </a>
+      <nav class="nav" aria-label="Main"><ul><li><a href="../check/">Check</a></li><li><a href="../how-it-works/" aria-current="page">How it works</a></li><li><a href="../cli/">CLI</a></li><li><a href="../examples/">Examples</a></li><li><a href="../rules/">Rules</a></li><li><a href="../roadmap/">Roadmap</a></li><li><a href="../troubleshooting/">Help</a></li><li><a href="../articles/">Articles</a></li><li><a href="https://github.com/akshay1410/agent-permissions-check" rel="noopener noreferrer">GitHub</a></li></ul></nav>
+      <a class="btn primary small top-cta" href="../check/">Check a config</a>
+    </div>
   </header>
+  <div class="doc-hero"><div class="doc-hero-in"><div class="wrap"><h1>How it works</h1><p class="lead">The tool reads an MCP or agent config file, works out what each server lets an agent do, runs a small set of rules, and groups the results under five governance controls. It never starts a server and never makes a network request.</p></div></div></div>
   <main id="content" class="doc">
-<h1>How it works</h1>
-<p class="lead">The tool reads an MCP or agent config file, works out what each server lets an agent do, runs a small set of rules, and groups the results under five governance controls. It never starts a server and never makes a network request.</p>
-
 <figure class="card diagram">
   <figcaption>From config file to report</figcaption>
   <svg viewBox="0 0 780 110" role="img" aria-labelledby="flow-title flow-desc">
@@ -75,7 +76,7 @@
   <thead><tr><th scope="col">Signal</th><th scope="col">What it can answer</th><th scope="col">Status here</th></tr></thead>
   <tbody>
     <tr><th scope="row">Config file</th><td>Are secrets written in the file? Is there a fixed token? Does anything run unattended?</td><td>Built. This is what the tool does today.</td></tr>
-    <tr><th scope="row">The token itself</th><td>Who is the subject, is there an acting-party claim, which audience and scopes does it carry, when does it expire? A token meant for one service should not be accepted by another.</td><td>Not built. Planned as a paste-a-token check that decodes locally and never sends it anywhere.</td></tr>
+    <tr><th scope="row">The token itself</th><td>Who is the subject, is there an acting-party claim, which audience and scopes does it carry, when does it expire? A token meant for one service should not be accepted by another.</td><td>Built. Run <a href="../cli/#token"><code>apc token</code></a>: it decodes locally, never sends the token anywhere and never prints it. It does not verify the signature.</td></tr>
     <tr><th scope="row">The server's sign-in metadata</th><td>Does a remote server advertise OAuth, and does it name the resource a token is for?</td><td>Not built. Needs a network request, so it would be a separate, opt-in command.</td></tr>
     <tr><th scope="row">Logs and traces</th><td>Does each action record who asked, which agent acted, what was called, with which arguments, whether it was allowed, and what came back? This is the evidence control.</td><td>Not built. Planned as a paste-a-log check that looks for those fields.</td></tr>
     <tr><th scope="row">Other config sources</th><td>Agent permission files (for example Claude Code settings), editor settings, container and deployment files for agent services.</td><td>Not built. The config reader is the part most easily extended.</td></tr>
@@ -94,7 +95,16 @@
 
   </main>
   <footer class="foot">
-    <p>Open source under Apache-2.0: <a href="https://github.com/akshay1410/agent-permissions-check" rel="noopener noreferrer">source and issues</a>. Written to go with the <a href="https://akshay1410.github.io/framework/" rel="noopener noreferrer">five-control framework</a> and the <a href="https://akshay1410.github.io/writing/" rel="noopener noreferrer">articles</a>. Results are indicators from a config file; a clean result does not mean a setup is safe.</p>
+    <div class="foot-in">
+      <div>
+        <a class="brand" href="../"><span class="brand-mark"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M12 2.5l8 3v6c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10v-6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></span><span class="brand-name">Agent permissions check</span></a>
+        <p class="about">An open-source check for AI agent identity and permissions. It runs on your machine and sends nothing anywhere.</p>
+      </div>
+      <div><h4>Use it</h4><ul><li><a href="../check/">Check a config</a></li><li><a href="../check/#token">Check a token</a></li><li><a href="../cli/">Command line</a></li><li><a href="../examples/">Examples</a></li></ul></div>
+      <div><h4>Learn</h4><ul><li><a href="../how-it-works/">How it works</a></li><li><a href="../rules/">Rules</a></li><li><a href="../roadmap/">Roadmap</a></li><li><a href="../troubleshooting/">Help</a></li></ul></div>
+      <div><h4>Project</h4><ul><li><a href="https://github.com/akshay1410/agent-permissions-check" rel="noopener noreferrer">Source and issues</a></li><li><a href="https://akshay1410.github.io/writing/" rel="noopener noreferrer">The articles</a></li><li><a href="https://akshay1410.github.io/framework/" rel="noopener noreferrer">Five-control framework</a></li><li><a href="https://github.com/akshay1410/agent-permissions-check/blob/main/LICENSE" rel="noopener noreferrer">Licence: Apache-2.0</a></li></ul></div>
+    </div>
+    <p class="foot-base">Results are indicators from what you give it. A clean result does not mean a setup is safe.</p>
   </footer>
 </body>
 </html>

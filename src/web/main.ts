@@ -2,6 +2,7 @@ import { scan } from '../core/engine';
 import type { LineRange } from '../core/locate';
 import { parseConfig } from '../core/parse';
 import { renderAnnotated, renderMessage, renderResults } from './render';
+import { initTokenView, sampleToken } from './token-view';
 import { annotate, type Annotations } from './viewmodel';
 
 const SAMPLE = `{
@@ -166,7 +167,49 @@ for (const tab of [tabEdit, tabAnnotated]) {
     }
   });
 }
+// Modes: Config and Token, with arrow keys between them.
+const modeConfig = $('mode-config');
+const modeToken = $('mode-token');
+const viewConfig = $('view-config');
+const viewToken = $('view-token');
+const tokenView = initTokenView();
 
-// A link ending in #sample opens the page with the sample already checked.
-if (window.location.hash === '#sample') loadText(SAMPLE);
-else showEmpty();
+type Mode = 'config' | 'token';
+
+function selectMode(mode: Mode, focus = false): void {
+  const config = mode === 'config';
+  modeConfig.setAttribute('aria-selected', String(config));
+  modeToken.setAttribute('aria-selected', String(!config));
+  modeConfig.tabIndex = config ? 0 : -1;
+  modeToken.tabIndex = config ? -1 : 0;
+  viewConfig.hidden = !config;
+  viewToken.hidden = config;
+  if (focus) (config ? modeConfig : modeToken).focus();
+}
+
+modeConfig.addEventListener('click', () => selectMode('config'));
+modeToken.addEventListener('click', () => selectMode('token'));
+for (const tab of [modeConfig, modeToken]) {
+  tab.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+      e.preventDefault();
+      selectMode(tab === modeConfig ? 'token' : 'config', true);
+    }
+  });
+}
+
+function applyHash(): void {
+  const hash = window.location.hash;
+  if (hash === '#token') selectMode('token');
+  else if (hash === '#sample') {
+    selectMode('config');
+    loadText(SAMPLE);
+  } else if (hash === '#token-sample') {
+    selectMode('token');
+    tokenView.load(sampleToken());
+  }
+}
+
+showEmpty();
+applyHash();
+window.addEventListener('hashchange', applyHash);

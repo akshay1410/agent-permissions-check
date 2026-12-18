@@ -13,7 +13,7 @@ import { CONTROLS } from '../core/types';
 
 export type Counts = Record<Severity, number> & { total: number };
 
-export function countBySeverity(findings: Finding[]): Counts {
+export function countBySeverity(findings: Array<{ severity: Severity }>): Counts {
   const counts: Counts = { high: 0, medium: 0, low: 0, info: 0, total: findings.length };
   for (const f of findings) counts[f.severity]++;
   return counts;

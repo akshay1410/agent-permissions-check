@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
 
-const html = readFileSync(resolve(process.cwd(), 'site/index.html'), 'utf8');
+const html = readFileSync(resolve(process.cwd(), 'site/check/index.html'), 'utf8');
 
 function $(id: string): HTMLElement {
   const node = document.getElementById(id);
@@ -71,5 +71,40 @@ describe('web page', () => {
   it('returns to the empty state when cleared', () => {
     $('clear').click();
     expect($('empty').hidden).toBe(false);
+  });
+
+  it('switches to the token mode and shows a sample token without echoing it', () => {
+    $('mode-token').click();
+    expect($('view-token').hidden).toBe(false);
+    expect($('view-config').hidden).toBe(true);
+    expect($('mode-token').getAttribute('aria-selected')).toBe('true');
+    expect($('token-empty').hidden).toBe(false);
+
+    $('token-sample-empty').click();
+    const out = $('token-output');
+    expect($('token-empty').hidden).toBe(true);
+    expect(out.hidden).toBe(false);
+    expect(out.querySelector('.verdict h2')?.textContent).toMatch(/to look at/);
+    expect(out.querySelectorAll('.chain-node')).toHaveLength(3);
+    expect(out.querySelectorAll('.scope.broad').length).toBeGreaterThan(0);
+    expect(out.querySelectorAll('details.finding').length).toBeGreaterThan(0);
+    const token = ($('token-input') as HTMLTextAreaElement).value;
+    expect(out.textContent).not.toContain(token);
+    expect(out.textContent).not.toContain('c2FtcGxl');
+    expect(document.querySelectorAll('[style]')).toHaveLength(0);
+  });
+
+  it('shows a soft message for a token it cannot read, and clears', () => {
+    const input = $('token-input') as HTMLTextAreaElement;
+    input.value = 'opaque-token-value';
+    input.dispatchEvent(new Event('paste'));
+    return new Promise<void>((resolve) =>
+      setTimeout(() => {
+        expect($('token-output').textContent).toContain('cannot be read');
+        $('token-clear').click();
+        expect($('token-empty').hidden).toBe(false);
+        resolve();
+      }, 30),
+    );
   });
 });

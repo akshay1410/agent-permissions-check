@@ -95,6 +95,13 @@ jobs:
       - run: node apc/dist/cli.js . --fail-on high</code></pre>
 <p>A published package and a ready-made GitHub Action are on the roadmap, not built yet.</p>
 
+<h2 id="token">Check an access token</h2>
+<p>A config file shows how an agent is set up to sign in. A token shows what it actually got. <code>apc token</code> reads a JWT access token and reports who it is for, who is acting, which server it is meant for, its scopes and how long it lives. It reads the claims only: there is no signature check, no network request, and the token is never printed.</p>
+<pre><code>pbpaste | node dist/cli.js token -
+node dist/cli.js token token.txt --fail-on high</code></pre>
+<p>Pipe or redirect the token. Do not paste it as an argument, because shell history keeps it; the command refuses an argument that looks like a token. An opaque (non-JWT) token cannot be read this way, and the tool says so.</p>
+<p>It checks for: an unsigned token, no record of who is acting (the <code>act</code> claim of RFC 8693), no audience or a wildcard audience (RFC 8707), broad scopes, no expiry or a lifetime over a day, and a non-https issuer. Findings use the ids <code>APC-TK-001</code> to <code>APC-TK-017</code>.</p>
+
 <h2>JSON output</h2>
 <p>With <code>--format json</code> the output has <code>files</code>, <code>findings</code>, <code>controls</code> and a <code>disclaimer</code>. Each finding has <code>ruleId</code>, <code>severity</code>, <code>control</code>, <code>server</code>, <code>title</code>, <code>message</code>, <code>rationale</code>, <code>fix</code> and <code>learnMore</code>. Secret values are not included.</p>
 <pre><code>node dist/cli.js . --format json | jq '.findings[] | select(.severity=="high") | .ruleId'</code></pre>
