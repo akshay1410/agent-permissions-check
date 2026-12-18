@@ -48,27 +48,10 @@ apc --user --fail-on high</code></pre>
 <h2>3. Pick what else you want</h2>
 
 <h3>The web page</h3>
-<p>The web page is built from the repository. Clone it and build once:</p>
-<pre data-title="Terminal"><code class="lang-bash">git clone https://github.com/akshay1410/agent-permissions-check.git
-cd agent-permissions-check
-npm install
-npm run build:site</code></pre>
-<p>Then serve the <code>site</code> folder and open it in a browser. Any static server works. These need nothing extra installed:</p>
-<div class="tabgroup">
-  <div data-label="macOS" data-os="mac">
-<pre><code class="lang-bash">python3 -m http.server 8080 --directory site
-open http://localhost:8080/check/</code></pre>
-  </div>
-  <div data-label="Linux" data-os="linux">
-<pre><code class="lang-bash">python3 -m http.server 8080 --directory site
-xdg-open http://localhost:8080/check/</code></pre>
-  </div>
-  <div data-label="Windows" data-os="windows">
-<pre><code class="lang-bash">py -m http.server 8080 --directory site
-start http://localhost:8080/check/</code></pre>
-  </div>
-</div>
-<p>Stop the server with Ctrl+C. The page makes no network requests, so you can also save it and use it offline. The hosted copy at agentgovern.org is the same page.</p>
+<p>The web page ships inside the same package, so there is nothing to clone or build. One command starts it and opens your browser:</p>
+<pre data-title="Terminal"><code class="lang-bash">npx agent-permissions-check serve</code></pre>
+<p>It runs at <code>http://localhost:8080/check/</code> and listens on your machine only. It refuses requests addressed to any other host name. If the port is busy it uses the next free one, or pick one with <code>--port 9000</code>. Add <code>--no-open</code> to skip opening the browser. Stop it with Ctrl+C.</p>
+<p>The page makes no network requests, and the version you run is the version of the package, so it is always the same rules as the command line. The hosted copy at agentgovern.org is the same page.</p>
 
 <h3>Check an access token</h3>
 <p>Copy the token, then pipe it in. Do not paste the token into the command itself: shell history would keep it. You can copy a whole token response or an <code>Authorization</code> header too, and the tool finds the token inside it.</p>
@@ -103,7 +86,7 @@ npx agent-permissions-check . --format json | jq '.findings[] | .ruleId'</code><
 <p>More options and a CI job are on the <a href="../cli/">command line page</a>.</p>
 
 <h2>Keep it up to date</h2>
-<p><code>npx</code> uses the latest release each time you run it. If you installed it globally, run <code>npm update -g agent-permissions-check</code>. For a clone of the repository:</p>
+<p><code>npx</code> uses the latest release each time you run it. If you installed it globally, run <code>npm update -g agent-permissions-check</code>. To work on the source, clone the repository and build it:</p>
 <pre data-title="Terminal"><code class="lang-bash">git pull
 npm install
 npm run build:site</code></pre>
@@ -115,8 +98,8 @@ npm run build:site</code></pre>
   <tbody>
     <tr><th scope="row"><code>command not found: node</code></th><td>Install Node 20 or later (step 1) and open a new terminal.</td></tr>
     <tr><th scope="row"><code>command not found: apc</code></th><td>Run it as <code>npx agent-permissions-check</code>, or install it with <code>npm install -g agent-permissions-check</code>. Inside a clone of the repository, <code>npx</code> may not find it: run from another folder.</td></tr>
-    <tr><th scope="row">The web page loads but has no styling or buttons do nothing</th><td>Run <code>npm run build:site</code>, then reload. The scripts are built, not committed.</td></tr>
-    <tr><th scope="row">The port is already in use</th><td>Change <code>8080</code> to another number, for example <code>8090</code>.</td></tr>
+    <tr><th scope="row">The page does not open by itself</th><td>Open the address that <code>serve</code> printed. Some systems without a desktop cannot open a browser.</td></tr>
+    <tr><th scope="row"><code>serve</code> says the web page is not part of this install</th><td>You are running a source clone that is not built. Run <code>npm run build:site</code>, or use <code>npx agent-permissions-check serve</code> from another folder.</td></tr>
     <tr><th scope="row">The tool says it cannot read a token</th><td>See <a href="../troubleshooting/">Help</a>: opaque and encrypted tokens cannot be read.</td></tr>
   </tbody>
 </table>

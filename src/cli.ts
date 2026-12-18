@@ -1,5 +1,7 @@
+import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { dirname, relative, resolve } from 'node:path';
+import { dirname, join, relative, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import pkg from '../package.json';
 import { applyConfig, EMPTY_CONFIG, parseApcConfig, type ApcConfig } from './core/config';
@@ -12,6 +14,7 @@ import { formatSarif } from './core/sarif';
 import { formatTokenJson, formatTokenText, inspectToken, tokenMeetsThreshold } from './core/token';
 import type { ConfigFile, Severity } from './core/types';
 import { resolveTargets } from './discover';
+import { createLocalServer, listenLocal } from './serve';
 
 const HELP = `apc ${pkg.version}
 Check MCP and agent config files against five governance controls.
@@ -24,6 +27,8 @@ Usage
   apc explain <rule-id>     Why a rule exists and how to fix it
   apc init [--ci]           Create a starter .apc.json (and a GitHub workflow with --ci)
   apc redact [-|file]       Print a config with credentials replaced, safe to share
+  apc serve [--port N] [--no-open]
+                            Open the web check on this machine (127.0.0.1 only)
 
   With no path, checks the current directory for .mcp.json, .cursor/mcp.json,
   .vscode/mcp.json, .gemini/settings.json, .kiro/settings/mcp.json,
@@ -141,6 +146,49 @@ function writeIfAbsent(path: string, content: string): void {
   process.stdout.write(`created  ${path}\n`);
 }
 
+function findSiteDir(): string | undefined {
+  const here = dirname(fileURLToPath(import.meta.url));
+  return [join(here, 'site'), join(here, '..', 'site')].find((dir) => existsSync(join(dir, 'check', 'index.html')) && existsSync(join(dir, 'app.js')));
+}
+
+function openBrowser(url: string): void {
+  const [cmd, args]: [string, string[]] =
+    process.platform === 'darwin' ? ['open', [url]] : process.platform === 'win32' ? ['cmd', ['/c', 'start', '', url]] : ['xdg-open', [url]];
+  try {
+    const child = spawn(cmd, args, { stdio: 'ignore', detached: true });
+    child.on('error', () => undefined);
+    child.unref();
+  } catch {
+    // The address is printed, so opening is a convenience only.
+  }
+}
+
+async function runServe(args: string[]): Promise<void> {
+  let parsed;
+  try {
+    parsed = parseArgs({
+      args,
+      options: { port: { type: 'string', default: '8080' }, 'no-open': { type: 'boolean', default: false } },
+    });
+  } catch (err) {
+    return fail(`${(err as Error).message}\n\nUsage: apc serve [--port N] [--no-open]`);
+  }
+  const port = Number(parsed.values.port);
+  if (!Number.isInteger(port) || port < 0 || port > 65535) return fail('--port must be a number from 0 to 65535.');
+  const root = findSiteDir();
+  if (!root) return fail('the web page is not part of this install. Reinstall: npm install -g agent-permissions-check');
+  const server = createLocalServer(root);
+  let bound: number;
+  try {
+    bound = await listenLocal(server, port);
+  } catch (err) {
+    return fail(`could not start the server: ${(err as Error).message}`);
+  }
+  const url = `http://localhost:${bound}/check/`;
+  process.stdout.write(`Web check running at ${url}\nIt listens on this machine only and sends nothing anywhere. Press Ctrl+C to stop.\n`);
+  if (!parsed.values['no-open']) openBrowser(url);
+}
+
 function useColor(noColorFlag: boolean): boolean {
   return !noColorFlag && !process.env.NO_COLOR && Boolean(process.stdout.isTTY);
 }
@@ -163,6 +211,10 @@ function main(): void {
   const sub = process.argv[2];
   if (sub === 'token') {
     runToken(process.argv.slice(3));
+    return;
+  }
+  if (sub === 'serve') {
+    void runServe(process.argv.slice(3));
     return;
   }
   if (sub === 'rules') {

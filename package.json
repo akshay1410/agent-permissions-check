@@ -31,7 +31,8 @@
     "test": "vitest run",
     "check": "npm run typecheck && npm run test",
     "survey": "tsx scripts/survey.ts",
-    "prepublishOnly": "npm run check && npm run build:cli"
+    "build:pkg": "npm run build:site && npm run build:cli && tsx scripts/copy-site.ts",
+    "prepublishOnly": "npm run check && npm run build:pkg"
   },
   "keywords": [
     "mcp",

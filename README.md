@@ -59,7 +59,7 @@ pbpaste | apc token -
 apc token token.txt --format json --fail-on high
 ```
 
-Web version, locally: `npm run build:site`, then `python3 -m http.server 8080 --directory site` and open `http://localhost:8080/check/`. Opening `site/check/index.html` directly also works. The site has a light and a dark theme (toggle in the header, or `?theme=dark`). It makes no network requests; the page policy blocks them. It shows a severity bar, the five controls as a strip with a status each, a table of what every server can reach, findings grouped by control with copyable fixes, and an annotated copy of your config with the flagged servers marked. Findings can be filtered by severity and copied as a checklist. Reports can be downloaded as Markdown, JSON or SARIF, and a config that contains credentials can be copied with the secrets removed.
+Web version, locally: `npx agent-permissions-check serve` opens it at `http://localhost:8080/check/` (loopback only; `--port` and `--no-open` are available). From a source clone, `npm run build:site` and open `site/check/index.html`. The site has a light and a dark theme (toggle in the header, or `?theme=dark`). It makes no network requests; the page policy blocks them. It shows a severity bar, the five controls as a strip with a status each, a table of what every server can reach, findings grouped by control with copyable fixes, and an annotated copy of your config with the flagged servers marked. Findings can be filtered by severity and copied as a checklist. Reports can be downloaded as Markdown, JSON or SARIF, and a config that contains credentials can be copied with the secrets removed.
 
 ## Rules
 
