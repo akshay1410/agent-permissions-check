@@ -64,7 +64,7 @@ interface NavItem {
 const NAV: NavItem[] = [
   { label: 'Check', href: 'check/', page: 'check' },
   {
-    label: 'Use it',
+    label: 'Get started',
     href: 'use/',
     page: 'use',
     children: [
@@ -255,7 +255,7 @@ function footer(base: string): string {
         <a class="brand" href="${base || './'}"><span class="brand-mark">${glyphSvg('shield')}</span><span class="brand-name">AgentGovern</span></a>
         <p class="about">An open-source check for AI agent identity and permissions. It runs on your machine and sends nothing anywhere.</p>
       </div>
-      <div><h4>Use it</h4><ul>${link('Check a config', `${base}check/`)}${link('Check a token', `${base}check/#token`)}${link('Run it locally', `${base}use/#terminal`)}${link('Use with AI', `${base}use/#ai`)}${link('Command line', `${base}use/#reference`)}${link('Examples', `${base}learn/#examples`)}</ul></div>
+      <div><h4>Get started</h4><ul>${link('Check a config', `${base}check/`)}${link('Check a token', `${base}check/#token`)}${link('Run it locally', `${base}use/#terminal`)}${link('Use with AI', `${base}use/#ai`)}${link('Command line', `${base}use/#reference`)}${link('Examples', `${base}learn/#examples`)}</ul></div>
       <div><h4>Learn</h4><ul>${link('How it works', `${base}learn/`)}${link('Rules', `${base}rules/`)}${link('Roadmap', `${base}help/#roadmap`)}${link('Help', `${base}help/`)}</ul></div>
       <div><h4>Project</h4><ul>${link('Source and issues', REPO, true)}${link('Report a problem', `${REPO}/issues/new/choose`, true)}${link('The articles', ARTICLES, true)}${link('Author site', AUTHOR_SITE, true)}${link('Five-control framework', FRAMEWORK, true)}${link('Licence: Apache-2.0', `${REPO}/blob/main/LICENSE`, true)}</ul></div>
     </div>

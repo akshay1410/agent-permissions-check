@@ -1024,19 +1024,30 @@ td.sev-low { color: var(--low); }
 
 .nav .has-menu { position: relative; }
 .nav .submenu {
-  display: none; position: absolute; top: 100%; left: 0; z-index: 30; min-width: 210px;
-  flex-direction: column; gap: 2px; padding: 6px; margin-top: 2px;
+  display: flex; position: absolute; top: 100%; left: 0; z-index: 30; min-width: 210px;
+  flex-direction: column; gap: 2px; padding: 6px;
   background: var(--surface); border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow);
+  /* Hidden but not removed, so it can close with a short delay. A pointer that drifts off the
+     menu for a moment, or crosses the gap below the label, no longer loses it. */
+  visibility: hidden; opacity: 0; transform: translateY(-4px);
+  transition: opacity 0.14s ease, transform 0.14s ease, visibility 0s linear 0.28s;
 }
+/* An invisible strip that joins the label to the menu, so there is no gap to fall through. */
+.nav .submenu::before { content: ''; position: absolute; left: 0; right: 0; top: -12px; height: 12px; }
 .nav .has-menu:hover > .submenu,
-.nav .has-menu:focus-within > .submenu { display: flex; }
+.nav .has-menu:focus-within > .submenu {
+  visibility: visible; opacity: 1; transform: none;
+  transition: opacity 0.14s ease, transform 0.14s ease, visibility 0s;
+}
 .nav .submenu a { padding: 8px 10px; }
 
 @media (max-width: 1100px) {
   .nav .submenu {
-    display: flex; position: static; min-width: 0; margin: 0 0 2px 12px; padding: 0;
+    position: static; min-width: 0; margin: 0 0 2px 12px; padding: 0;
     background: none; border: 0; box-shadow: none;
+    visibility: visible; opacity: 1; transform: none; transition: none;
   }
+  .nav .submenu::before { display: none; }
   .nav .submenu a { padding: 6px 12px; font-size: 0.85rem; }
 }
 
