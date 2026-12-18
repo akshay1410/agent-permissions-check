@@ -1,0 +1,48 @@
+{
+  "name": "agent-permissions-check",
+  "version": "0.1.0",
+  "description": "Local-first check of MCP and AI agent configuration against five governance controls: identity, authorisation, approval, containment and evidence.",
+  "license": "Apache-2.0",
+  "author": "Akshay Kumar",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/akshay1410/agent-permissions-check.git"
+  },
+  "type": "module",
+  "bin": {
+    "apc": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "npm run build:cli && npm run build:web",
+    "build:cli": "esbuild src/cli.ts --bundle --platform=node --format=esm --target=node20 --outfile=dist/cli.js --banner:js=\"#!/usr/bin/env node\"",
+    "build:web": "esbuild src/web/main.ts --bundle --format=iife --target=es2022 --minify --outfile=site/app.js",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "check": "npm run typecheck && npm run test",
+    "survey": "tsx scripts/survey.ts",
+    "prepublishOnly": "npm run check && npm run build:cli"
+  },
+  "keywords": [
+    "mcp",
+    "ai-agents",
+    "governance",
+    "security",
+    "identity"
+  ],
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "esbuild": "^0.28.2",
+    "jsdom": "^31.3.0",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}

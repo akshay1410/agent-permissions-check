@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; img-src 'none'; form-action 'none'; base-uri 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="color-scheme" content="light dark">
+  <title>Agent permissions check</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip" href="#input">Skip to the config input</a>
+
+  <header class="top">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+        <path d="M12 2.5l8 3v6c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10v-6z"/>
+        <path d="M8.5 12l2.5 2.5 4.5-5"/>
+      </svg>
+      <span class="brand-name">Agent permissions check</span>
+    </div>
+    <p class="privacy">
+      <svg class="icon" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3.5 7h9v6.5h-9z"/><path d="M5.5 7V5.2a2.5 2.5 0 0 1 5 0V7"/></svg>
+      Runs in your browser. Nothing is uploaded.
+    </p>
+  </header>
+
+  <main class="layout">
+    <section class="pane input-pane" aria-label="Config input">
+      <div class="tabs" role="tablist" aria-label="Config view">
+        <button id="tab-edit" class="tab" type="button" role="tab" aria-selected="true" aria-controls="panel-edit">Edit</button>
+        <button id="tab-annotated" class="tab" type="button" role="tab" aria-selected="false" aria-controls="panel-annotated" tabindex="-1" aria-disabled="true">Annotated</button>
+      </div>
+
+      <div id="panel-edit" role="tabpanel" aria-labelledby="tab-edit">
+        <label class="sr-only" for="input">MCP or agent config (JSON, comments allowed)</label>
+        <textarea id="input" rows="18" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder='Paste a config here, for example:&#10;{ "mcpServers": { ... } }'></textarea>
+        <div class="row">
+          <button id="sample" class="btn" type="button">Load a sample</button>
+          <label class="btn file">Open a file<input id="file" type="file" accept=".json,application/json"></label>
+          <button id="clear" class="btn ghost" type="button">Clear</button>
+        </div>
+        <p class="hint">You can also drop a file onto the box. Comments and trailing commas are fine. Secret values are never shown in results.</p>
+      </div>
+
+      <div id="panel-annotated" role="tabpanel" aria-labelledby="tab-annotated" hidden>
+        <ol id="annotated" class="code" aria-label="Config with flagged servers marked"></ol>
+        <p class="hint">Flagged servers are marked in the left margin. Use "Show in config" on a finding to jump here.</p>
+      </div>
+    </section>
+
+    <section class="pane results-pane" aria-live="polite">
+      <div id="empty" class="empty">
+        <h1>Check what your agent setup allows</h1>
+        <p class="lede">Paste an MCP config. See what it lets an agent do, where risky capabilities combine, and how it stands against five governance controls.</p>
+        <p><button id="sample-empty" class="btn primary" type="button">Try it with a sample</button></p>
+
+        <figure class="card diagram">
+          <figcaption>How a tool call should be checked</figcaption>
+          <svg viewBox="0 0 780 150" role="img" aria-labelledby="diagram-title diagram-desc">
+            <title id="diagram-title">How a tool call is checked</title>
+            <desc id="diagram-desc">A person asks an agent, which calls a tool. Between the agent and the tool sit four checks: identity, authorisation, approval and containment. A fifth control, evidence, records every step.</desc>
+            <defs>
+              <marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto">
+                <path d="M0 0l8 4-8 4z" class="arrowhead"/>
+              </marker>
+            </defs>
+
+            <g class="links">
+              <line x1="96" y1="37" x2="114" y2="37" marker-end="url(#arrow)"/>
+              <line x1="210" y1="37" x2="228" y2="37" marker-end="url(#arrow)"/>
+              <line x1="324" y1="37" x2="342" y2="37" marker-end="url(#arrow)"/>
+              <line x1="438" y1="37" x2="456" y2="37" marker-end="url(#arrow)"/>
+              <line x1="552" y1="37" x2="570" y2="37" marker-end="url(#arrow)"/>
+              <line x1="666" y1="37" x2="684" y2="37" marker-end="url(#arrow)"/>
+            </g>
+
+            <g class="ticks">
+              <line x1="276" y1="60" x2="276" y2="96"/>
+              <line x1="390" y1="60" x2="390" y2="96"/>
+              <line x1="504" y1="60" x2="504" y2="96"/>
+              <line x1="618" y1="60" x2="618" y2="96"/>
+            </g>
+
+            <g class="actor"><rect x="0" y="14" width="96" height="46" rx="8"/><text x="48" y="42">Person</text></g>
+            <g class="actor"><rect x="114" y="14" width="96" height="46" rx="8"/><text x="162" y="42">Agent</text></g>
+
+            <g class="gate"><rect x="228" y="14" width="96" height="46" rx="8"/><text class="num" x="276" y="30">1</text><text x="276" y="48">Identity</text></g>
+            <g class="gate"><rect x="342" y="14" width="96" height="46" rx="8"/><text class="num" x="390" y="30">2</text><text x="390" y="48">Authorisation</text></g>
+            <g class="gate"><rect x="456" y="14" width="96" height="46" rx="8"/><text class="num" x="504" y="30">3</text><text x="504" y="48">Approval</text></g>
+            <g class="gate"><rect x="570" y="14" width="96" height="46" rx="8"/><text class="num" x="618" y="30">4</text><text x="618" y="48">Containment</text></g>
+
+            <g class="actor"><rect x="684" y="14" width="96" height="46" rx="8"/><text x="732" y="42">Tool</text></g>
+
+            <g class="evidence"><rect x="228" y="96" width="438" height="40" rx="8"/><text x="447" y="121">5  Evidence: every step is recorded</text></g>
+          </svg>
+        </figure>
+
+        <ul class="points">
+          <li><strong>What it can reach.</strong> A table of what each server can read, send and run without asking.</li>
+          <li><strong>Five controls.</strong> Identity, authorisation, approval, containment and evidence, each with a clear status.</li>
+          <li><strong>Fixes you can copy.</strong> Every finding says what to change, and points at the lines in your config.</li>
+        </ul>
+      </div>
+
+      <div id="output" class="output" hidden></div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>Source and rules: <a href="https://github.com/akshay1410/agent-permissions-check" rel="noopener noreferrer">github.com/akshay1410/agent-permissions-check</a>. Based on the <a href="https://akshay1410.github.io/framework/" rel="noopener noreferrer">five-control framework</a>. Results are indicators from the config only; a clean result does not mean a setup is safe.</p>
+  </footer>
+  <script src="app.js"></script>
+</body>
+</html>

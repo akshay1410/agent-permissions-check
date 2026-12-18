@@ -1,0 +1,142 @@
+{
+  "version": 1,
+  "note": "Seed list. classes: private-data = can read your data; untrusted-content = reads content others can write; outbound = can send data out or act on the outside world. Add an entry with a pull request.",
+  "servers": [
+    {
+      "id": "filesystem",
+      "label": "Filesystem",
+      "match": ["server-filesystem", "mcp-server-filesystem"],
+      "classes": ["private-data"],
+      "can": ["read, write, move and delete files in the folders it is given"]
+    },
+    {
+      "id": "github",
+      "label": "GitHub",
+      "match": ["github-mcp-server", "server-github", "api.githubcopilot.com/mcp"],
+      "classes": ["private-data", "untrusted-content", "outbound"],
+      "can": [
+        "read repositories, issues and pull requests (some written by other people)",
+        "create issues, comments and pull requests, and change code"
+      ]
+    },
+    {
+      "id": "git",
+      "label": "Git",
+      "match": ["mcp-server-git"],
+      "classes": ["private-data"],
+      "can": ["read history and make commits in local repositories"]
+    },
+    {
+      "id": "fetch",
+      "label": "Web fetch",
+      "match": ["mcp-server-fetch", "server-fetch"],
+      "classes": ["untrusted-content", "outbound"],
+      "can": ["fetch any web page, including URLs the model builds itself"]
+    },
+    {
+      "id": "brave-search",
+      "label": "Brave Search",
+      "match": ["server-brave-search", "brave-search-mcp"],
+      "classes": ["untrusted-content"],
+      "can": ["search the web and read the results"]
+    },
+    {
+      "id": "browser",
+      "label": "Browser automation",
+      "match": ["server-puppeteer", "@playwright/mcp", "playwright-mcp", "puppeteer-mcp"],
+      "classes": ["untrusted-content", "outbound"],
+      "can": ["open pages, click, type and submit forms in a real browser"]
+    },
+    {
+      "id": "slack",
+      "label": "Slack",
+      "match": ["server-slack", "slack-mcp"],
+      "classes": ["private-data", "untrusted-content", "outbound"],
+      "can": ["read channels and messages", "post messages"]
+    },
+    {
+      "id": "email",
+      "label": "Email",
+      "match": ["gmail-mcp", "server-gmail", "mcp-gmail", "outlook-mcp"],
+      "classes": ["private-data", "untrusted-content", "outbound"],
+      "can": ["read your mail", "send mail as you"]
+    },
+    {
+      "id": "gdrive",
+      "label": "Google Drive",
+      "match": ["server-gdrive"],
+      "classes": ["private-data"],
+      "can": ["search and read files in your Google Drive"]
+    },
+    {
+      "id": "postgres",
+      "label": "PostgreSQL",
+      "match": ["server-postgres", "postgres-mcp"],
+      "classes": ["private-data"],
+      "can": ["run queries against the database it is given"]
+    },
+    {
+      "id": "sqlite",
+      "label": "SQLite",
+      "match": ["mcp-server-sqlite"],
+      "classes": ["private-data"],
+      "can": ["read and change a local SQLite database"]
+    },
+    {
+      "id": "shell",
+      "label": "Shell",
+      "match": ["mcp-shell", "shell-mcp", "desktop-commander", "server-commands"],
+      "classes": ["private-data", "outbound"],
+      "can": ["run commands on your machine with your permissions"]
+    },
+    {
+      "id": "notion",
+      "label": "Notion",
+      "match": ["notion-mcp", "mcp.notion.com"],
+      "classes": ["private-data", "untrusted-content"],
+      "can": ["read and edit pages in your workspace"]
+    },
+    {
+      "id": "linear",
+      "label": "Linear",
+      "match": ["mcp.linear.app", "linear-mcp"],
+      "classes": ["private-data", "untrusted-content"],
+      "can": ["read and edit issues and projects"]
+    },
+    {
+      "id": "sentry",
+      "label": "Sentry",
+      "match": ["mcp.sentry.dev", "sentry-mcp"],
+      "classes": ["private-data", "untrusted-content"],
+      "can": ["read error reports, which can contain text from outside users"]
+    },
+    {
+      "id": "context7",
+      "label": "Context7 docs",
+      "match": ["context7"],
+      "classes": ["untrusted-content"],
+      "can": ["pull library documentation into the session"]
+    },
+    {
+      "id": "memory",
+      "label": "Memory",
+      "match": ["server-memory"],
+      "classes": [],
+      "can": ["store and recall notes between sessions"]
+    },
+    {
+      "id": "sequential-thinking",
+      "label": "Sequential thinking",
+      "match": ["server-sequential-thinking"],
+      "classes": [],
+      "can": ["structure its own reasoning (no outside access)"]
+    },
+    {
+      "id": "time",
+      "label": "Time",
+      "match": ["mcp-server-time"],
+      "classes": [],
+      "can": ["look up the time and convert time zones (no outside access)"]
+    }
+  ]
+}

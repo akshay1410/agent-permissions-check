@@ -1,0 +1,170 @@
+import { scan } from '../core/engine';
+import type { LineRange } from '../core/locate';
+import { parseConfig } from '../core/parse';
+import { renderAnnotated, renderMessage, renderResults } from './render';
+import { annotate, type Annotations } from './viewmodel';
+
+const SAMPLE = `{
+  "mcpServers": {
+    "files": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-filesystem", "/Users/jane"],
+      "alwaysAllow": ["read_file", "write_file"]
+    },
+    "web": { "command": "uvx", "args": ["mcp-server-fetch"] },
+    "github": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-github@latest"],
+      "env": { "GITHUB_PERSONAL_ACCESS_TOKEN": "example-not-a-real-token-1234" }
+    }
+  }
+}`;
+
+const $ = <T extends HTMLElement>(id: string): T => {
+  const node = document.getElementById(id);
+  if (!node) throw new Error(`missing element #${id}`);
+  return node as T;
+};
+
+const input = $<HTMLTextAreaElement>('input');
+const output = $('output');
+const empty = $('empty');
+const annotatedList = $('annotated');
+const tabEdit = $('tab-edit');
+const tabAnnotated = $('tab-annotated');
+const panelEdit = $('panel-edit');
+const panelAnnotated = $('panel-annotated');
+
+let annotations: Annotations | null = null;
+let focusTimer: number | undefined;
+
+type Tab = 'edit' | 'annotated';
+
+function selectTab(tab: Tab, focus = false): void {
+  const edit = tab === 'edit';
+  tabEdit.setAttribute('aria-selected', String(edit));
+  tabAnnotated.setAttribute('aria-selected', String(!edit));
+  tabEdit.tabIndex = edit ? 0 : -1;
+  tabAnnotated.tabIndex = edit ? -1 : 0;
+  panelEdit.hidden = !edit;
+  panelAnnotated.hidden = edit;
+  if (focus) (edit ? tabEdit : tabAnnotated).focus();
+}
+
+function showRange(range: LineRange): void {
+  selectTab('annotated');
+  const rows = Array.from(annotatedList.children) as HTMLElement[];
+  for (const row of rows) row.classList.remove('focus');
+  for (let line = range.start; line <= range.end; line++) rows[line - 1]?.classList.add('focus');
+  rows[range.start - 1]?.scrollIntoView?.({ block: 'center' });
+  window.clearTimeout(focusTimer);
+  focusTimer = window.setTimeout(() => {
+    for (const row of rows) row.classList.remove('focus');
+  }, 2200);
+}
+
+function showEmpty(): void {
+  empty.hidden = false;
+  output.hidden = true;
+  annotations = null;
+  annotatedList.replaceChildren();
+  tabAnnotated.setAttribute('aria-disabled', 'true');
+}
+
+function update(): void {
+  const text = input.value;
+  if (text.trim() === '') {
+    showEmpty();
+    return;
+  }
+  empty.hidden = true;
+  output.hidden = false;
+  try {
+    const file = parseConfig('pasted config', text);
+    const result = scan([file]);
+    annotations = annotate(text, result.findings);
+    renderResults(output, { file, result, annotations, onShow: showRange });
+    renderAnnotated(annotatedList, text, annotations);
+    tabAnnotated.removeAttribute('aria-disabled');
+  } catch (err) {
+    annotations = null;
+    annotatedList.replaceChildren();
+    renderMessage(
+      output,
+      'This is not a config the tool can read yet',
+      `${(err as Error).message} Paste the full JSON from an MCP config file. Comments and trailing commas are fine.`,
+    );
+  }
+}
+
+let timer: number | undefined;
+function updateSoon(): void {
+  window.clearTimeout(timer);
+  timer = window.setTimeout(update, 220);
+}
+
+function loadText(text: string): void {
+  input.value = text;
+  selectTab('edit');
+  update();
+}
+
+input.addEventListener('input', updateSoon);
+input.addEventListener('paste', () => window.setTimeout(update, 0));
+
+for (const id of ['sample', 'sample-empty']) {
+  document.getElementById(id)?.addEventListener('click', () => loadText(SAMPLE));
+}
+$('clear').addEventListener('click', () => {
+  input.value = '';
+  selectTab('edit');
+  update();
+  input.focus();
+});
+
+async function readFile(file: File | undefined): Promise<void> {
+  if (!file) return;
+  if (file.size > 2_000_000) {
+    renderMessage(output, 'That file is too large', 'Config files are small. Pick the MCP config itself.');
+    empty.hidden = true;
+    output.hidden = false;
+    return;
+  }
+  loadText(await file.text());
+}
+
+$<HTMLInputElement>('file').addEventListener('change', (e) => {
+  const target = e.currentTarget as HTMLInputElement;
+  void readFile(target.files?.[0]);
+  target.value = '';
+});
+
+input.addEventListener('dragover', (e) => {
+  e.preventDefault();
+  input.classList.add('dragging');
+});
+input.addEventListener('dragleave', () => input.classList.remove('dragging'));
+input.addEventListener('drop', (e) => {
+  e.preventDefault();
+  input.classList.remove('dragging');
+  void readFile(e.dataTransfer?.files?.[0]);
+});
+
+// Tabs: click, and arrow keys between the two.
+tabEdit.addEventListener('click', () => selectTab('edit'));
+tabAnnotated.addEventListener('click', () => {
+  if (tabAnnotated.getAttribute('aria-disabled') !== 'true') selectTab('annotated');
+});
+for (const tab of [tabEdit, tabAnnotated]) {
+  tab.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft' || e.key === 'Home' || e.key === 'End') {
+      e.preventDefault();
+      const goAnnotated = tab === tabEdit || e.key === 'End';
+      if (e.key === 'Home') selectTab('edit', true);
+      else if (goAnnotated && tabAnnotated.getAttribute('aria-disabled') !== 'true') selectTab('annotated', true);
+      else if (!goAnnotated) selectTab('edit', true);
+    }
+  });
+}
+
+showEmpty();

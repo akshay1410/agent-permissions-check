@@ -1,0 +1,22 @@
+{
+  "mcpServers": {
+    "files": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-filesystem", "/Users/jane"],
+      "alwaysAllow": ["read_file", "write_file"]
+    },
+    "web": {
+      "command": "uvx",
+      "args": ["mcp-server-fetch"]
+    },
+    "github": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-github@latest"],
+      "env": { "GITHUB_PERSONAL_ACCESS_TOKEN": "example-not-a-real-token-1234" }
+    },
+    "internal": {
+      "url": "http://tools.example.com/mcp",
+      "headers": { "Authorization": "Bearer example-not-a-real-token-5678" }
+    }
+  }
+}

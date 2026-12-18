@@ -1,0 +1,86 @@
+export type Severity = 'high' | 'medium' | 'low' | 'info';
+
+export type Control =
+  | 'identity'
+  | 'authorisation'
+  | 'approval'
+  | 'containment'
+  | 'evidence';
+
+export const CONTROLS: Control[] = [
+  'identity',
+  'authorisation',
+  'approval',
+  'containment',
+  'evidence',
+];
+
+/** One MCP server entry, normalised across clients. */
+export interface ServerEntry {
+  name: string;
+  /** Location inside the file, for example `mcpServers.github`. */
+  pointer: string;
+  transport: 'stdio' | 'http' | 'unknown';
+  command?: string;
+  args: string[];
+  env: Record<string, string>;
+  url?: string;
+  headers: Record<string, string>;
+  /** Tools that run without asking. `'*'` means every tool. `null` means not configured. */
+  autoApprove: string[] | '*' | null;
+  /** Client-specific "trust everything from this server" switch (for example Gemini CLI `trust`). */
+  trusted: boolean;
+  disabled: boolean;
+}
+
+export interface ConfigFile {
+  path: string;
+  client: string;
+  servers: ServerEntry[];
+  warnings: string[];
+}
+
+export interface Hit {
+  message: string;
+  server?: ServerEntry;
+  severity?: Severity;
+}
+
+export interface Rule {
+  id: string;
+  control: Control;
+  severity: Severity;
+  title: string;
+  rationale: string;
+  fix: string;
+  sources: string[];
+  check(file: ConfigFile): Hit[];
+}
+
+export interface Finding {
+  ruleId: string;
+  control: Control;
+  severity: Severity;
+  title: string;
+  message: string;
+  rationale: string;
+  fix: string;
+  file: string;
+  server?: string;
+  pointer?: string;
+  learnMore?: string;
+}
+
+export type ControlStatus = 'findings' | 'no-findings' | 'not-assessable';
+
+export interface ControlSummary {
+  control: Control;
+  status: ControlStatus;
+  count: number;
+}
+
+export interface ScanResult {
+  files: ConfigFile[];
+  findings: Finding[];
+  controls: ControlSummary[];
+}

@@ -1,0 +1,93 @@
+import type { ServerEntry } from './types';
+
+const SECRET_KEY =
+  /(token|secret|passw(or)?d|api[-_]?key|apikey|authorization|bearer|credential|private[-_]?key|access[-_]?key)/i;
+const NON_SECRET_SUFFIX = /(^|[-_])(url|uri|host|port|path|file|dir|endpoint|name|region|id)$/i;
+
+const VALUE_PATTERNS: RegExp[] = [
+  /^(ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{30,}$/,
+  /^github_pat_[A-Za-z0-9_]{40,}$/,
+  /^sk-[A-Za-z0-9_-]{20,}$/,
+  /^xox[abprs]-[A-Za-z0-9-]{10,}$/,
+  /^AKIA[0-9A-Z]{16}$/,
+  /^AIza[0-9A-Za-z_-]{35}$/,
+  /^glpat-[A-Za-z0-9_-]{20,}$/,
+  /^eyJ[\w-]+\.[\w-]+\.[\w-]*$/,
+];
+
+const PLACEHOLDER =
+  /^(<.*>|\[.*\]|your[-_ ].*|x{3,}|\*+|\.{3}|changeme|replace[-_ ]?me|todo|none|null|true|false|\d+)$/i;
+
+/** True when the value points at a variable or prompt instead of holding a secret. */
+export function isReference(value: string): boolean {
+  return /\$\{[^}]+\}|\$[A-Za-z_]\w*|%[A-Za-z_]\w*%/.test(value);
+}
+
+function stripScheme(value: string): string {
+  return value.replace(/^(bearer|basic|token)\s+/i, '');
+}
+
+export function looksLikeSecret(key: string, rawValue: string): boolean {
+  const value = stripScheme(rawValue.trim());
+  if (!value || isReference(value) || PLACEHOLDER.test(value)) return false;
+  if (VALUE_PATTERNS.some((p) => p.test(value))) return true;
+  return SECRET_KEY.test(key) && !NON_SECRET_SUFFIX.test(key) && value.length >= 8;
+}
+
+export function isSecretKey(key: string): boolean {
+  return SECRET_KEY.test(key) && !NON_SECRET_SUFFIX.test(key);
+}
+
+/**
+ * Describes where a server config holds a credential written in the file.
+ * Returns locations only. The secret values are never returned.
+ */
+export function inlineCredentialLocations(server: ServerEntry): string[] {
+  const found = new Set<string>();
+
+  for (const [key, value] of Object.entries(server.env)) {
+    if (looksLikeSecret(key, value)) found.add(`env ${key}`);
+  }
+  for (const [key, value] of Object.entries(server.headers)) {
+    if (looksLikeSecret(key, value)) found.add(`header ${key}`);
+  }
+
+  const args = server.args;
+  args.forEach((arg, i) => {
+    let m = /^--?([\w-]+)=(.*)$/.exec(arg);
+    if (m && looksLikeSecret(m[1] as string, m[2] as string)) {
+      found.add(`argument --${m[1]}`);
+      return;
+    }
+    m = /^--?([\w-]+)$/.exec(arg);
+    const next = args[i + 1];
+    if (m && next !== undefined && !next.startsWith('-') && looksLikeSecret(m[1] as string, next)) {
+      found.add(`argument --${m[1]}`);
+      return;
+    }
+    m = /^([A-Za-z_]\w*)=(.+)$/.exec(arg);
+    if (m && looksLikeSecret(m[1] as string, m[2] as string)) {
+      found.add(`argument ${m[1]}`);
+      return;
+    }
+    m = /^([\w-]+):\s*(.+)$/.exec(arg);
+    if (m && !(m[2] as string).startsWith('//') && looksLikeSecret(m[1] as string, m[2] as string)) {
+      found.add(`argument ${m[1]}`);
+      return;
+    }
+    if (looksLikeSecret('', arg)) found.add('argument (value)');
+  });
+
+  if (server.url) {
+    try {
+      const u = new URL(server.url);
+      if (u.password || (u.username && looksLikeSecret('', u.username))) found.add('URL credentials');
+      for (const [key, value] of u.searchParams) {
+        if (looksLikeSecret(key, value)) found.add(`URL query ${key}`);
+      }
+    } catch {
+      // Not a parsable URL; nothing to check.
+    }
+  }
+  return [...found];
+}

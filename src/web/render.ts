@@ -1,0 +1,380 @@
+import type { LineRange } from '../core/locate';
+import { formatJson, formatMarkdown } from '../core/report';
+import type { ConfigFile, Finding, ScanResult, Severity } from '../core/types';
+import { h, icon, severityShape, svg } from './dom';
+import {
+  CLASS_LABELS,
+  CLASS_ORDER,
+  type Annotations,
+  capabilityMatrix,
+  controlTiles,
+  countBySeverity,
+  groupByControl,
+  headline,
+} from './viewmodel';
+
+export interface RenderContext {
+  file: ConfigFile;
+  result: ScanResult;
+  annotations: Annotations;
+  onShow: (range: LineRange) => void;
+}
+
+const SEVERITY_LABEL: Record<Severity, string> = {
+  high: 'High',
+  medium: 'Medium',
+  low: 'Low',
+  info: 'Info',
+};
+
+const CONTROL_LABEL: Record<string, string> = {
+  identity: 'Identity',
+  authorisation: 'Authorisation',
+  approval: 'Approval',
+  containment: 'Containment',
+  evidence: 'Evidence',
+};
+
+const sr = (text: string) => h('span', { class: 'sr-only' }, text);
+
+// ---------------------------------------------------------------- small helpers
+
+function flash(button: HTMLElement, text: string): void {
+  const original = button.textContent ?? '';
+  button.textContent = text;
+  window.setTimeout(() => {
+    button.textContent = original;
+  }, 1400);
+}
+
+async function copyText(text: string, button: HTMLElement): Promise<void> {
+  try {
+    await navigator.clipboard.writeText(text);
+    flash(button, 'Copied');
+  } catch {
+    flash(button, 'Copy not available');
+  }
+}
+
+function download(name: string, mime: string, content: string): void {
+  const url = URL.createObjectURL(new Blob([content], { type: mime }));
+  const link = h('a', { href: url, download: name });
+  document.body.append(link);
+  link.click();
+  link.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+// ---------------------------------------------------------------- verdict
+
+function severityBar(counts: ReturnType<typeof countBySeverity>): SVGElement {
+  const root = svg('svg', {
+    class: 'sevbar',
+    viewBox: '0 0 100 10',
+    preserveAspectRatio: 'none',
+    role: 'img',
+    'aria-label': `High ${counts.high}, medium ${counts.medium}, low ${counts.low}`,
+  });
+  root.append(svg('rect', { class: 'seg none', x: 0, y: 0, width: 100, height: 10 }));
+  if (counts.total > 0) {
+    let x = 0;
+    for (const s of ['high', 'medium', 'low', 'info'] as Severity[]) {
+      if (counts[s] === 0) continue;
+      const width = (counts[s] / counts.total) * 100;
+      root.append(svg('rect', { class: `seg ${s}`, x, y: 0, width, height: 10 }));
+      x += width;
+    }
+  }
+  return root;
+}
+
+function verdict(result: ScanResult): HTMLElement {
+  const counts = countBySeverity(result.findings);
+  const text = headline(counts);
+  const legend = h('ul', { class: 'legend' });
+  for (const s of ['high', 'medium', 'low'] as Severity[]) {
+    legend.append(
+      h('li', {}, severityShape(s), h('span', {}, `${SEVERITY_LABEL[s]} `), h('strong', {}, String(counts[s]))),
+    );
+  }
+  return h(
+    'section',
+    { class: 'card verdict', 'aria-labelledby': 'verdict-title' },
+    h('h2', { id: 'verdict-title' }, text.title),
+    h('p', { class: 'muted' }, text.detail),
+    severityBar(counts),
+    legend,
+  );
+}
+
+// ---------------------------------------------------------------- control strip
+
+function controls(result: ScanResult): HTMLElement {
+  const list = h('ol', { class: 'controls' });
+  controlTiles(result).forEach((tile, i) => {
+    let status: Array<Node | string>;
+    if (tile.status === 'not-assessable') {
+      status = [icon('dash'), 'Not assessable here'];
+    } else if (tile.worst) {
+      status = [
+        severityShape(tile.worst),
+        `${tile.count} finding${tile.count === 1 ? '' : 's'}`,
+        sr(`, worst is ${tile.worst}`),
+      ];
+    } else {
+      status = [icon('check'), 'No findings'];
+    }
+    list.append(
+      h(
+        'li',
+        { class: `ctl ${tile.status}${tile.worst ? ` sev-${tile.worst}` : ''}` },
+        h('span', { class: 'ctl-step' }, String(i + 1)),
+        h('span', { class: 'ctl-name' }, CONTROL_LABEL[tile.control] ?? tile.control),
+        h('span', { class: 'ctl-question' }, tile.question),
+        h('span', { class: 'ctl-status' }, ...status),
+      ),
+    );
+  });
+  return h(
+    'section',
+    { class: 'card', 'aria-labelledby': 'controls-title' },
+    h('h2', { id: 'controls-title' }, 'Five controls'),
+    h('p', { class: 'muted' }, 'Where this config stands against each control. Evidence cannot be judged from a config file.'),
+    list,
+  );
+}
+
+// ---------------------------------------------------------------- capability matrix
+
+function dot(on: boolean, warn = false, unknown = false): HTMLElement {
+  const cell = h('td', { class: 'cell' });
+  if (unknown) {
+    cell.append(h('span', { class: 'dot unknown', 'aria-hidden': 'true' }, '?'), sr('unknown'));
+  } else {
+    cell.append(
+      h('span', { class: `dot ${on ? (warn ? 'on warn' : 'on') : 'off'}`, 'aria-hidden': 'true' }),
+      sr(on ? 'yes' : 'no'),
+    );
+  }
+  return cell;
+}
+
+function matrix(file: ConfigFile): HTMLElement {
+  const m = capabilityMatrix(file);
+  const head = h('tr', {}, h('th', { scope: 'col' }, 'Server'));
+  for (const c of CLASS_ORDER) head.append(h('th', { scope: 'col' }, CLASS_LABELS[c]));
+  head.append(h('th', { scope: 'col' }, 'Runs without asking'));
+
+  const body = h('tbody');
+  for (const row of m.rows) {
+    const tr = h('tr');
+    tr.append(
+      h(
+        'th',
+        { scope: 'row' },
+        h('span', { class: 'srv-name' }, row.name),
+        h('span', { class: 'srv-label' }, row.label ?? 'not recognised'),
+      ),
+    );
+    for (const c of CLASS_ORDER) tr.append(dot(row.classes[c], false, !row.known));
+    tr.append(
+      row.unattended
+        ? h(
+            'td',
+            { class: 'cell' },
+            h('span', { class: 'dot on warn', 'aria-hidden': 'true' }),
+            sr('yes: '),
+            h('span', { class: 'unattended' }, row.unattended),
+          )
+        : dot(false, false, !row.known),
+    );
+    body.append(tr);
+  }
+
+  const together = h(
+    'tr',
+    { class: m.allThree ? 'together alert' : 'together' },
+    h('th', { scope: 'row' }, 'Together'),
+  );
+  for (const c of CLASS_ORDER) together.append(dot(m.combined[c]));
+  together.append(dot(m.anyUnattended, true));
+
+  const note = m.allThree
+    ? h(
+        'p',
+        { class: 'callout' },
+        'All three are present in one setup. Content from an untrusted source can steer an agent that holds private data and can send it out. This is the combination prompt injection needs.',
+      )
+    : h(
+        'p',
+        { class: 'muted' },
+        'Prompt injection needs all three: private data, untrusted content, and a way out. This setup does not combine all three.',
+      );
+
+  return h(
+    'section',
+    { class: 'card', 'aria-labelledby': 'matrix-title' },
+    h('h2', { id: 'matrix-title' }, 'What the agent can reach'),
+    h(
+      'div',
+      { class: 'table-wrap', tabindex: '0', role: 'region', 'aria-label': 'Capability table, scrollable' },
+      h('table', { class: 'matrix' }, h('thead', {}, head), body, h('tfoot', {}, together)),
+    ),
+    note,
+  );
+}
+
+// ---------------------------------------------------------------- findings
+
+function finding(f: Finding, index: number, ctx: RenderContext, open: boolean): HTMLElement {
+  const range = ctx.annotations.ranges[index] ?? null;
+
+  const fixCopy = h(
+    'button',
+    {
+      type: 'button',
+      class: 'btn small ghost',
+      onclick: (e: Event) => void copyText(f.fix, e.currentTarget as HTMLElement),
+    },
+    'Copy fix',
+  );
+  const actions = h('div', { class: 'factions' });
+  if (range) {
+    actions.append(
+      h(
+        'button',
+        { type: 'button', class: 'btn small', onclick: () => ctx.onShow(range) },
+        icon('jump'),
+        'Show in config',
+      ),
+    );
+  }
+  if (f.learnMore) {
+    actions.append(h('a', { class: 'link', href: f.learnMore, rel: 'noopener noreferrer' }, 'Read more'));
+  }
+  actions.append(h('span', { class: 'rule-id' }, f.ruleId));
+
+  return h(
+    'details',
+    { class: `finding sev-${f.severity}`, open: open ? true : undefined },
+    h(
+      'summary',
+      {},
+      icon('chevron'),
+      h('span', { class: `sev ${f.severity}` }, severityShape(f.severity), SEVERITY_LABEL[f.severity]),
+      h('span', { class: 'ftitle' }, f.title),
+      f.server ? h('span', { class: 'fserver' }, f.server) : null,
+    ),
+    h(
+      'div',
+      { class: 'fbody' },
+      h('p', {}, f.message),
+      h('p', { class: 'why' }, h('strong', {}, 'Why it matters '), f.rationale),
+      h('div', { class: 'fix' }, h('p', {}, h('strong', {}, 'Fix '), f.fix), fixCopy),
+      actions,
+    ),
+  );
+}
+
+function findings(ctx: RenderContext): HTMLElement {
+  const section = h(
+    'section',
+    { class: 'card', 'aria-labelledby': 'findings-title' },
+    h('h2', { id: 'findings-title' }, 'Findings'),
+  );
+  if (ctx.result.findings.length === 0) {
+    section.append(h('p', { class: 'muted' }, 'No findings.'));
+    return section;
+  }
+  let first = true;
+  for (const group of groupByControl(ctx.result.findings)) {
+    const block = h(
+      'div',
+      { class: 'group' },
+      h(
+        'h3',
+        {},
+        CONTROL_LABEL[group.control] ?? group.control,
+        h('span', { class: 'count' }, String(group.items.length)),
+      ),
+    );
+    for (const item of group.items) {
+      block.append(finding(item.finding, item.index, ctx, first));
+      first = false;
+    }
+    section.append(block);
+  }
+  return section;
+}
+
+// ---------------------------------------------------------------- export
+
+function exportBar(result: ScanResult): HTMLElement {
+  return h(
+    'div',
+    { class: 'exportbar' },
+    h(
+      'button',
+      {
+        type: 'button',
+        class: 'btn',
+        onclick: () => download('agent-permissions-report.md', 'text/markdown', formatMarkdown(result)),
+      },
+      icon('download'),
+      'Download report',
+    ),
+    h(
+      'button',
+      {
+        type: 'button',
+        class: 'btn',
+        onclick: () => download('agent-permissions-report.json', 'application/json', formatJson(result)),
+      },
+      icon('download'),
+      'Download JSON',
+    ),
+    h(
+      'button',
+      {
+        type: 'button',
+        class: 'btn',
+        onclick: (e: Event) => void copyText(formatMarkdown(result), e.currentTarget as HTMLElement),
+      },
+      icon('copy'),
+      'Copy summary',
+    ),
+  );
+}
+
+// ---------------------------------------------------------------- public
+
+export function renderResults(container: HTMLElement, ctx: RenderContext): void {
+  const notes = ctx.file.warnings.map((w) => h('p', { class: 'note' }, w));
+  container.replaceChildren(
+    verdict(ctx.result),
+    ...notes,
+    controls(ctx.result),
+    matrix(ctx.file),
+    findings(ctx),
+    exportBar(ctx.result),
+  );
+}
+
+export function renderMessage(container: HTMLElement, title: string, detail: string): void {
+  container.replaceChildren(
+    h('section', { class: 'card soft' }, h('h2', {}, title), h('p', { class: 'muted' }, detail)),
+  );
+}
+
+export function renderAnnotated(list: HTMLElement, text: string, annotations: Annotations): void {
+  const lines = text.replace(/\r\n?/g, '\n').split('\n');
+  const items = lines.map((line, i) => {
+    const severity = annotations.lineSeverity.get(i + 1);
+    const prev = annotations.lineSeverity.get(i);
+    const li = h('li', { class: severity ? `flag ${severity}` : undefined });
+    if (severity && prev !== severity) li.append(sr(`Flagged ${severity}: `));
+    li.append(h('code', {}, line === '' ? ' ' : line));
+    return li;
+  });
+  list.replaceChildren(...items);
+}
