@@ -120,6 +120,8 @@ export const unpinnedPackage: Rule = {
     'A launcher that fetches the latest release runs new code every time it starts. A compromised or changed release reaches your machine with the access you gave the server.',
   fix: 'Pin an exact version (for example package@1.2.3, a specific image tag or digest) and update it on purpose.',
   sources: [LEARN.containment],
+  covers: 'Server code not pinned to a version',
+  owasp: ['MCP04'],
   check(file) {
     const hits: Hit[] = [];
     for (const server of file.servers) {
@@ -148,6 +150,8 @@ export const plaintextHttp: Rule = {
     'Traffic over http can be read or changed on the way. Tool arguments, results and any token in a header are exposed.',
   fix: 'Use an https URL. Plain http is acceptable only for a server on your own machine.',
   sources: [LEARN.containment],
+  covers: 'A remote server over plain http',
+  severityNote: 'Medium, High with a token',
   check(file) {
     const hits: Hit[] = [];
     for (const server of file.servers) {
@@ -200,6 +204,8 @@ export const containerHostAccess: Rule = {
     'A container that shares the host network, runs privileged or mounts the whole drive or the Docker socket is not much of a boundary. A manipulated agent can reach the host through it.',
   fix: 'Run the container without --privileged or host networking, and mount only the folder the server needs.',
   sources: [LEARN.containment],
+  covers: 'A container with host-level access',
+  owasp: ['MCP05'],
   check(file) {
     const hits: Hit[] = [];
     for (const server of file.servers) {
@@ -241,6 +247,9 @@ export const riskyCombination: Rule = {
     'Prompt injection works when an agent can read private data, read text an attacker can write, and send something out. Any one of these is fine alone. Together in one session they let a hidden instruction in a web page or issue carry your data away.',
   fix: 'Split the setup so that no single session has all three, for example keep the web-reading server in a different profile from the one with your files, or require approval for every outbound tool.',
   sources: [LEARN.containment, 'https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/'],
+  covers: 'Private data, untrusted content and a way out together',
+  severityNote: 'Medium, Low if one server covers all three',
+  owasp: ['MCP06', 'MCP10'],
   check(file) {
     const supplied = new Map<CapabilityClass, string[]>();
     for (const server of file.servers) {

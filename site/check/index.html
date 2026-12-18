@@ -81,15 +81,53 @@
 
       <div class="card soft">
         <h3>Where is my config?</h3>
-        <table class="plain">
-          <tbody>
-            <tr><th scope="row">Claude Code</th><td><code>.mcp.json</code> in a project, or <code>~/.claude.json</code></td></tr>
-            <tr><th scope="row">Cursor</th><td><code>.cursor/mcp.json</code> or <code>~/.cursor/mcp.json</code></td></tr>
-            <tr><th scope="row">VS Code</th><td><code>.vscode/mcp.json</code></td></tr>
-            <tr><th scope="row">Claude Desktop</th><td><code>claude_desktop_config.json</code> in the Claude settings folder</td></tr>
-            <tr><th scope="row">Windsurf, Gemini CLI</th><td><code>~/.codeium/windsurf/mcp_config.json</code>, <code>.gemini/settings.json</code></td></tr>
-          </tbody>
-        </table>
+        <p class="muted">Copy the file to your clipboard with one command, then paste it here. Project files sit in the folder you work in: <code>.mcp.json</code> (Claude Code), <code>.cursor/mcp.json</code>, <code>.vscode/mcp.json</code>, <code>.kiro/settings/mcp.json</code>, <code>.amazonq/mcp.json</code>, <code>.roo/mcp.json</code>.</p>
+        <div class="tabgroup">
+          <div data-label="macOS" data-os="mac">
+<div class="codeblock" data-lang="bash"><div class="codeblock-bar"><span class="codeblock-label"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M3.5 5h17v14h-17z"/><path d="M7 10l3 2.5L7 15"/><path d="M12.5 15h4.5"/></svg>Terminal</span><button class="copy" type="button" data-copy aria-label="Copy this code"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M8.5 8.5h11v11h-11z"/><path d="M5 15.5V4.5h11"/></svg><span class="copy-label">Copy</span></button></div><pre><code><span class="tk-comment"># Claude Desktop</span>
+<span class="tk-cmd">pbcopy</span> <span class="tk-op">&lt;</span> ~/Library/Application\ Support/Claude/claude_desktop_config.json
+
+<span class="tk-comment"># Claude Code (user settings, includes every project)</span>
+<span class="tk-cmd">pbcopy</span> <span class="tk-op">&lt;</span> ~/.claude.json
+
+<span class="tk-comment"># Cursor, Windsurf, Gemini CLI</span>
+<span class="tk-cmd">pbcopy</span> <span class="tk-op">&lt;</span> ~/.cursor/mcp.json
+<span class="tk-cmd">pbcopy</span> <span class="tk-op">&lt;</span> ~/.codeium/windsurf/mcp_config.json
+<span class="tk-cmd">pbcopy</span> <span class="tk-op">&lt;</span> ~/.gemini/settings.json
+
+<span class="tk-comment"># VS Code (user)</span>
+<span class="tk-cmd">pbcopy</span> <span class="tk-op">&lt;</span> ~/Library/Application\ Support/Code/User/mcp.json</code></pre></div>
+          </div>
+          <div data-label="Windows" data-os="windows">
+<div class="codeblock" data-lang="bash"><div class="codeblock-bar"><span class="codeblock-label"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M3.5 5h17v14h-17z"/><path d="M7 10l3 2.5L7 15"/><path d="M12.5 15h4.5"/></svg>PowerShell</span><button class="copy" type="button" data-copy aria-label="Copy this code"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M8.5 8.5h11v11h-11z"/><path d="M5 15.5V4.5h11"/></svg><span class="copy-label">Copy</span></button></div><pre><code><span class="tk-comment"># Claude Desktop</span>
+<span class="tk-cmd">Get-Content</span> <span class="tk-str">"$env:APPDATA\Claude\claude_desktop_config.json"</span> <span class="tk-flag">-Raw</span> <span class="tk-op">|</span> <span class="tk-cmd">Set-Clipboard</span>
+
+<span class="tk-comment"># Claude Code (user settings)</span>
+<span class="tk-cmd">Get-Content</span> <span class="tk-str">"$HOME\.claude.json"</span> <span class="tk-flag">-Raw</span> <span class="tk-op">|</span> <span class="tk-cmd">Set-Clipboard</span>
+
+<span class="tk-comment"># Cursor, Windsurf, Gemini CLI</span>
+<span class="tk-cmd">Get-Content</span> <span class="tk-str">"$HOME\.cursor\mcp.json"</span> <span class="tk-flag">-Raw</span> <span class="tk-op">|</span> <span class="tk-cmd">Set-Clipboard</span>
+<span class="tk-cmd">Get-Content</span> <span class="tk-str">"$HOME\.codeium\windsurf\mcp_config.json"</span> <span class="tk-flag">-Raw</span> <span class="tk-op">|</span> <span class="tk-cmd">Set-Clipboard</span>
+<span class="tk-cmd">Get-Content</span> <span class="tk-str">"$HOME\.gemini\settings.json"</span> <span class="tk-flag">-Raw</span> <span class="tk-op">|</span> <span class="tk-cmd">Set-Clipboard</span>
+
+<span class="tk-comment"># VS Code (user)</span>
+<span class="tk-cmd">Get-Content</span> <span class="tk-str">"$env:APPDATA\Code\User\mcp.json"</span> <span class="tk-flag">-Raw</span> <span class="tk-op">|</span> <span class="tk-cmd">Set-Clipboard</span></code></pre></div>
+          </div>
+          <div data-label="Linux" data-os="linux">
+<div class="codeblock" data-lang="bash"><div class="codeblock-bar"><span class="codeblock-label"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M3.5 5h17v14h-17z"/><path d="M7 10l3 2.5L7 15"/><path d="M12.5 15h4.5"/></svg>Terminal</span><button class="copy" type="button" data-copy aria-label="Copy this code"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M8.5 8.5h11v11h-11z"/><path d="M5 15.5V4.5h11"/></svg><span class="copy-label">Copy</span></button></div><pre><code><span class="tk-comment"># Needs xclip, or use wl-copy on Wayland</span>
+<span class="tk-comment"># Claude Code (user settings)</span>
+<span class="tk-cmd">xclip</span> <span class="tk-flag">-selection</span> clipboard <span class="tk-op">&lt;</span> ~/.claude.json
+
+<span class="tk-comment"># Cursor, Windsurf, Gemini CLI</span>
+<span class="tk-cmd">xclip</span> <span class="tk-flag">-selection</span> clipboard <span class="tk-op">&lt;</span> ~/.cursor/mcp.json
+<span class="tk-cmd">xclip</span> <span class="tk-flag">-selection</span> clipboard <span class="tk-op">&lt;</span> ~/.codeium/windsurf/mcp_config.json
+<span class="tk-cmd">xclip</span> <span class="tk-flag">-selection</span> clipboard <span class="tk-op">&lt;</span> ~/.gemini/settings.json
+
+<span class="tk-comment"># VS Code (user)</span>
+<span class="tk-cmd">xclip</span> <span class="tk-flag">-selection</span> clipboard <span class="tk-op">&lt;</span> ~/.config/Code/User/mcp.json</code></pre></div>
+          </div>
+        </div>
+        <p class="muted small">Files hold credentials more often than you would expect. If this page finds one, it offers a copy with the secrets removed.</p>
       </div>
     </div>
 

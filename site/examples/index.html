@@ -139,13 +139,13 @@
 
 <span class="tk-head">  Findings (10)</span>
     <span class="tk-sev-high">HIGH</span>    <span class="tk-bold">Tools run without asking</span>
-            <span class="tk-id">APC-AP-001</span><span class="tk-dim">, approval, server files</span>
+            <span class="tk-id">APC-AP-001</span><span class="tk-dim">, approval, server files, OWASP MCP06</span>
             Auto-approves tools that look like they change things: write_file.
             <span class="tk-fix">Fix:</span> Remove the auto-approve entry, or limit it to read-only tools. Keep the prompt
             for anything that writes, sends or deletes.
 
     <span class="tk-sev-high">HIGH</span>    <span class="tk-bold">Access to a whole drive or home folder</span>
-            <span class="tk-id">APC-AZ-001</span><span class="tk-dim">, authorisation, server files</span>
+            <span class="tk-id">APC-AZ-001</span><span class="tk-dim">, authorisation, server files, OWASP MCP02</span>
             Given a very broad path: /Users/jane.
             <span class="tk-fix">Fix:</span> Give the server only the project folder it needs, for example the repository
             directory.
@@ -157,41 +157,41 @@
             machine.
 
     <span class="tk-sev-high">HIGH</span>    <span class="tk-bold">Credential written directly in the config</span>
-            <span class="tk-id">APC-ID-001</span><span class="tk-dim">, identity, server github</span>
+            <span class="tk-id">APC-ID-001</span><span class="tk-dim">, identity, server github, OWASP MCP01</span>
             Credential written in the file: env GITHUB_PERSONAL_ACCESS_TOKEN.
             <span class="tk-fix">Fix:</span> Do not write the secret in the file. Use an environment variable set outside
             it, or in VS Code an ${input:...} prompt. Then rotate the credential that was
             exposed.
 
     <span class="tk-sev-high">HIGH</span>    <span class="tk-bold">Credential written directly in the config</span>
-            <span class="tk-id">APC-ID-001</span><span class="tk-dim">, identity, server internal</span>
+            <span class="tk-id">APC-ID-001</span><span class="tk-dim">, identity, server internal, OWASP MCP01</span>
             Credential written in the file: header Authorization.
             <span class="tk-fix">Fix:</span> Do not write the secret in the file. Use an environment variable set outside
             it, or in VS Code an ${input:...} prompt. Then rotate the credential that was
             exposed.
 
     <span class="tk-sev-medium">MEDIUM</span>  <span class="tk-bold">Server code is not pinned to a version</span>
-            <span class="tk-id">APC-CT-001</span><span class="tk-dim">, containment, server files</span>
+            <span class="tk-id">APC-CT-001</span><span class="tk-dim">, containment, server files, OWASP MCP04</span>
             npx starts "@modelcontextprotocol/server-filesystem": no version given, so the
             latest release is used.
             <span class="tk-fix">Fix:</span> Pin an exact version (for example package@1.2.3, a specific image tag or
             digest) and update it on purpose.
 
     <span class="tk-sev-medium">MEDIUM</span>  <span class="tk-bold">Server code is not pinned to a version</span>
-            <span class="tk-id">APC-CT-001</span><span class="tk-dim">, containment, server web</span>
+            <span class="tk-id">APC-CT-001</span><span class="tk-dim">, containment, server web, OWASP MCP04</span>
             uvx starts "mcp-server-fetch": no exact version given.
             <span class="tk-fix">Fix:</span> Pin an exact version (for example package@1.2.3, a specific image tag or
             digest) and update it on purpose.
 
     <span class="tk-sev-medium">MEDIUM</span>  <span class="tk-bold">Server code is not pinned to a version</span>
-            <span class="tk-id">APC-CT-001</span><span class="tk-dim">, containment, server github</span>
+            <span class="tk-id">APC-CT-001</span><span class="tk-dim">, containment, server github, OWASP MCP04</span>
             npx starts "@modelcontextprotocol/server-github@latest": "latest" is not an exact
             version.
             <span class="tk-fix">Fix:</span> Pin an exact version (for example package@1.2.3, a specific image tag or
             digest) and update it on purpose.
 
     <span class="tk-sev-medium">MEDIUM</span>  <span class="tk-bold">Private data, untrusted content and a way out in one setup</span>
-            <span class="tk-id">APC-CT-004</span><span class="tk-dim">, containment</span>
+            <span class="tk-id">APC-CT-004</span><span class="tk-dim">, containment, OWASP MCP06 MCP10</span>
             This file enables all three: files, github reads your private data; web, github
             reads content other people can write; web, github can send data out or act outside.
             <span class="tk-fix">Fix:</span> Split the setup so that no single session has all three, for example keep the
@@ -199,7 +199,7 @@
             <span class="tk-ctl">approval</span> <span class="tk-bold">for every outbound tool.</span>
 
     <span class="tk-sev-low">LOW</span>     <span class="tk-bold">Remote server authenticated with a fixed token</span>
-            <span class="tk-id">APC-ID-002</span><span class="tk-dim">, identity, server internal</span>
+            <span class="tk-id">APC-ID-002</span><span class="tk-dim">, identity, server internal, OWASP MCP01 MCP07</span>
             Sends a fixed credential in the Authorization header (written in the file).
             <span class="tk-fix">Fix:</span> If the server supports OAuth, let the client sign in so the token belongs to
             the person and to that server. Otherwise use the narrowest token the provider offers
@@ -252,7 +252,7 @@
 
 <span class="tk-head">  Findings (1)</span>
     <span class="tk-sev-medium">MEDIUM</span>  <span class="tk-bold">Private data, untrusted content and a way out in one setup</span>
-            <span class="tk-id">APC-CT-004</span><span class="tk-dim">, containment</span>
+            <span class="tk-id">APC-CT-004</span><span class="tk-dim">, containment, OWASP MCP06 MCP10</span>
             This file enables all three: files, github reads your private data; github reads
             content other people can write; github can send data out or act outside.
             <span class="tk-fix">Fix:</span> Split the setup so that no single session has all three, for example keep the

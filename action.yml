@@ -1,0 +1,60 @@
+name: MCP config check
+description: Check MCP and agent config files for identity, authorisation, approval and containment problems. Runs on the runner. Nothing is sent anywhere.
+author: akshay1410
+branding:
+  icon: shield
+  color: blue
+
+inputs:
+  path:
+    description: File or folder to check.
+    default: .
+  fail-on:
+    description: Fail the step when a finding is at least this severe (high, medium, low or none).
+    default: high
+  config:
+    description: Optional path to an .apc.json settings file. Defaults to .apc.json in the working folder when present.
+    default: ''
+  sarif-file:
+    description: Where to write the SARIF report.
+    default: apc.sarif
+  upload-sarif:
+    description: Upload the SARIF report to GitHub code scanning. Needs the security-events write permission and code scanning enabled.
+    default: 'false'
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: '20'
+
+    - name: Build apc
+      shell: bash
+      working-directory: ${{ github.action_path }}
+      run: |
+        npm ci --ignore-scripts --no-audit --no-fund
+        npm run build:cli
+
+    - name: Check configs
+      shell: bash
+      env:
+        APC_PATH: ${{ inputs.path }}
+        APC_FAIL_ON: ${{ inputs.fail-on }}
+        APC_CONFIG: ${{ inputs.config }}
+        APC_SARIF: ${{ inputs.sarif-file }}
+      run: |
+        set -u
+        cli="${GITHUB_ACTION_PATH}/dist/cli.js"
+        extra=()
+        if [ -n "${APC_CONFIG}" ]; then extra+=(--config "${APC_CONFIG}"); fi
+        node "$cli" "${APC_PATH}" "${extra[@]}" --format sarif > "${APC_SARIF}" || true
+        node "$cli" "${APC_PATH}" "${extra[@]}" --format markdown >> "${GITHUB_STEP_SUMMARY}" || true
+        node "$cli" "${APC_PATH}" "${extra[@]}" --no-color --fail-on "${APC_FAIL_ON}"
+
+    - name: Upload SARIF
+      if: ${{ always() && inputs.upload-sarif == 'true' }}
+      uses: github/codeql-action/upload-sarif@v3
+      with:
+        sarif_file: ${{ inputs.sarif-file }}
+        category: apc

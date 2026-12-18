@@ -1,10 +1,14 @@
-import { readFileSync } from 'node:fs';
-import { relative } from 'node:path';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, relative, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import pkg from '../package.json';
+import { applyConfig, EMPTY_CONFIG, parseApcConfig, type ApcConfig } from './core/config';
 import { meetsThreshold, scan } from './core/engine';
+import { findRule, formatRuleExplain, formatRuleList } from './core/explain';
 import { parseConfig } from './core/parse';
 import { formatJson, formatMarkdown, formatText } from './core/report';
+import { redactConfig } from './core/redact';
+import { formatSarif } from './core/sarif';
 import { formatTokenJson, formatTokenText, inspectToken, tokenMeetsThreshold } from './core/token';
 import type { ConfigFile, Severity } from './core/types';
 import { resolveTargets } from './discover';
@@ -16,18 +20,29 @@ Everything runs on your machine. Nothing is sent anywhere.
 Usage
   apc [paths...] [options]
   apc token [-|file] [options]
+  apc rules                 List every rule
+  apc explain <rule-id>     Why a rule exists and how to fix it
+  apc init [--ci]           Create a starter .apc.json (and a GitHub workflow with --ci)
+  apc redact [-|file]       Print a config with credentials replaced, safe to share
 
   With no path, checks the current directory for .mcp.json, .cursor/mcp.json,
-  .vscode/mcp.json and .gemini/settings.json. A path can be a file or a directory.
+  .vscode/mcp.json, .gemini/settings.json, .kiro/settings/mcp.json,
+  .amazonq/mcp.json and .roo/mcp.json. A path can be a file or a directory.
 
 Options
   --user              Also check config files in your home folder (Claude Desktop,
-                      Cursor, Claude Code, Windsurf, Gemini CLI)
-  --format <text|json|markdown>
-                      Output format (default: text)
+                      Cursor, Claude Code, Windsurf, Gemini CLI, VS Code, Cline,
+                      Kiro, Amazon Q)
+  --format <text|json|markdown|sarif>
+                      Output format (default: text). sarif is for GitHub code
+                      scanning and other CI tools.
+  --ignore <ids>      Hide these rules, comma separated (for example APC-CT-001)
+  --config <file>     Read settings from this file (default: .apc.json if present)
+  --no-config         Do not read .apc.json
   --verbose           Include the reasoning and a reference link for each finding
   --fail-on <high|medium|low|none>
-                      Exit with code 1 if a finding is at least this severe (default: none)
+                      Exit with code 1 if a finding is at least this severe
+                      (default: the file's failOn, else none)
   --no-color          Turn off colors
   -h, --help          Show this help
   -v, --version       Show the version
@@ -85,11 +100,106 @@ function runToken(args: string[]): void {
   if (tokenMeetsThreshold(report, failOn as Severity | 'none')) process.exit(1);
 }
 
+const STARTER_CONFIG = `{
+  // Settings for apc. Delete what you do not need.
+  // "failOn": "high",
+  "ignore": [],
+  "severity": {},
+  "suppress": [
+    // Hide one finding on purpose, and say why. "until" makes it expire.
+    // { "rule": "APC-CT-004", "server": "github", "reason": "Read-only token, reviewed", "until": "2027-06-30" }
+  ]
+}
+`;
+
+const STARTER_WORKFLOW = `name: MCP config check
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  apc:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: akshay1410/agent-permissions-check@main
+        with:
+          path: .
+          fail-on: high
+`;
+
+function writeIfAbsent(path: string, content: string): void {
+  const abs = resolve(process.cwd(), path);
+  if (existsSync(abs)) {
+    process.stdout.write(`kept     ${path} (already exists)\n`);
+    return;
+  }
+  mkdirSync(dirname(abs), { recursive: true });
+  writeFileSync(abs, content);
+  process.stdout.write(`created  ${path}\n`);
+}
+
+function useColor(noColorFlag: boolean): boolean {
+  return !noColorFlag && !process.env.NO_COLOR && Boolean(process.stdout.isTTY);
+}
+
+function loadConfig(explicit: string | undefined, disabled: boolean): ApcConfig {
+  if (disabled) return EMPTY_CONFIG;
+  const path = resolve(process.cwd(), explicit ?? '.apc.json');
+  if (!existsSync(path)) {
+    if (explicit) fail(`config file not found: ${explicit}`);
+    return EMPTY_CONFIG;
+  }
+  try {
+    return parseApcConfig(readFileSync(path, 'utf8'));
+  } catch (err) {
+    return fail(`${relative(process.cwd(), path) || path}: ${(err as Error).message}`);
+  }
+}
+
 function main(): void {
-  if (process.argv[2] === 'token') {
+  const sub = process.argv[2];
+  if (sub === 'token') {
     runToken(process.argv.slice(3));
     return;
   }
+  if (sub === 'rules') {
+    process.stdout.write(`${formatRuleList(useColor(process.argv.includes('--no-color')))}\n`);
+    return;
+  }
+  if (sub === 'explain') {
+    const id = process.argv[3];
+    if (!id) fail('give a rule id, for example: apc explain APC-CT-004. Run "apc rules" to list them.');
+    const rule = findRule(id);
+    if (!rule) fail(`no rule named ${id}. Run "apc rules" to list them.`);
+    process.stdout.write(`${formatRuleExplain(rule, useColor(process.argv.includes('--no-color')))}\n`);
+    return;
+  }
+  if (sub === 'redact') {
+    const source = process.argv[3] ?? '-';
+    let text: string;
+    try {
+      text = readFileSync(source === '-' ? 0 : source, 'utf8');
+    } catch (err) {
+      return fail(`could not read ${source === '-' ? 'standard input' : source}: ${(err as Error).message}`);
+    }
+    try {
+      const out = redactConfig(text);
+      process.stdout.write(`${out.text}\n`);
+      process.stderr.write(`apc: ${out.count} value${out.count === 1 ? '' : 's'} replaced. Comments are not kept.\n`);
+    } catch (err) {
+      fail(`not a config the tool can read: ${(err as Error).message}`);
+    }
+    return;
+  }
+  if (sub === 'init') {
+    writeIfAbsent('.apc.json', STARTER_CONFIG);
+    if (process.argv.includes('--ci')) writeIfAbsent('.github/workflows/apc.yml', STARTER_WORKFLOW);
+    return;
+  }
+
   let parsed;
   try {
     parsed = parseArgs({
@@ -97,7 +207,10 @@ function main(): void {
       options: {
         user: { type: 'boolean', default: false },
         format: { type: 'string', default: 'text' },
-        'fail-on': { type: 'string', default: 'none' },
+        'fail-on': { type: 'string' },
+        ignore: { type: 'string', multiple: true },
+        config: { type: 'string' },
+        'no-config': { type: 'boolean', default: false },
         'no-color': { type: 'boolean', default: false },
         verbose: { type: 'boolean', default: false },
         help: { type: 'boolean', short: 'h', default: false },
@@ -119,13 +232,16 @@ function main(): void {
   }
 
   const format = values.format;
-  if (format !== 'text' && format !== 'json' && format !== 'markdown') {
-    fail('--format must be "text", "json" or "markdown".');
+  if (format !== 'text' && format !== 'json' && format !== 'markdown' && format !== 'sarif') {
+    fail('--format must be "text", "json", "markdown" or "sarif".');
   }
-  const failOn = values['fail-on'];
-  if (!['high', 'medium', 'low', 'none'].includes(failOn as string)) {
+  const config = loadConfig(values.config, values['no-config']);
+  const failOn = values['fail-on'] ?? config.failOn ?? 'none';
+  if (!['high', 'medium', 'low', 'none'].includes(failOn)) {
     fail('--fail-on must be high, medium, low or none.');
   }
+  const extraIgnore = (values.ignore ?? []).flatMap((v) => v.split(',')).map((v) => v.trim().toUpperCase()).filter(Boolean);
+  for (const id of extraIgnore) if (!findRule(id)) fail(`--ignore: no rule named ${id}. Run "apc rules" to list them.`);
 
   const cwd = process.cwd();
   const targets = resolveTargets(positionals, { user: values.user, cwd });
@@ -135,21 +251,26 @@ function main(): void {
   }
 
   const files: ConfigFile[] = [];
+  const texts = new Map<string, string>();
   for (const abs of targets.files) {
     const shown = relative(cwd, abs) || abs;
+    const path = shown.startsWith('..') ? abs : shown;
     try {
-      files.push(parseConfig(shown.startsWith('..') ? abs : shown, readFileSync(abs, 'utf8')));
+      const text = readFileSync(abs, 'utf8');
+      files.push(parseConfig(path, text));
+      texts.set(path, text);
     } catch (err) {
       fail(`could not read ${shown}: ${(err as Error).message}`);
     }
   }
 
-  const result = scan(files);
+  const result = applyConfig(scan(files), config, extraIgnore);
   const tty = Boolean(process.stdout.isTTY);
-  const color = !values['no-color'] && !process.env.NO_COLOR && tty;
+  const color = useColor(values['no-color']);
   let output: string;
   if (format === 'json') output = formatJson(result);
   else if (format === 'markdown') output = formatMarkdown(result);
+  else if (format === 'sarif') output = formatSarif(result, pkg.version, texts);
   else {
     output = formatText(result, {
       color,

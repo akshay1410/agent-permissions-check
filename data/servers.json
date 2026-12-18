@@ -85,7 +85,7 @@
     {
       "id": "shell",
       "label": "Shell",
-      "match": ["mcp-shell", "shell-mcp", "desktop-commander", "server-commands"],
+      "match": ["mcp-shell", "shell-mcp", "desktop-commander", "server-commands", "mcp-server-shell", "iterm-mcp", "terminal-controller", "mcp-terminal"],
       "classes": ["private-data", "outbound"],
       "can": ["run commands on your machine with your permissions"]
     },

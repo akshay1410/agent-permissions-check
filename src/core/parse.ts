@@ -24,6 +24,10 @@ export function detectClient(path: string): string {
   if (p.endsWith('.mcp.json')) return 'Claude Code (project)';
   if (p.includes('.cursor/')) return 'Cursor';
   if (p.includes('.vscode/')) return 'VS Code';
+  if (p.includes('code/user/mcp.json')) return 'VS Code (user)';
+  if (p.includes('.kiro/')) return 'Kiro';
+  if (p.includes('.amazonq/')) return 'Amazon Q';
+  if (p.includes('.roo/')) return 'Roo Code';
   if (p.includes('windsurf')) return 'Windsurf';
   if (p.includes('.gemini/')) return 'Gemini CLI';
   if (p.includes('cline_mcp_settings')) return 'Cline';

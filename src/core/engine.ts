@@ -4,6 +4,15 @@ import type { ConfigFile, ControlSummary, Finding, ScanResult, Severity } from '
 
 export const SEVERITY_RANK: Record<Severity, number> = { high: 0, medium: 1, low: 2, info: 3 };
 
+export function summariseControls(findings: Finding[]): ControlSummary[] {
+  return CONTROLS.map((control) => {
+    // A config file cannot show whether actions are recorded, so "evidence" is never assessed here.
+    if (control === 'evidence') return { control, status: 'not-assessable', count: 0 };
+    const count = findings.filter((f) => f.control === control).length;
+    return { control, status: count > 0 ? 'findings' : 'no-findings', count };
+  });
+}
+
 export function scan(files: ConfigFile[]): ScanResult {
   const findings: Finding[] = [];
 
@@ -26,6 +35,7 @@ export function scan(files: ConfigFile[]): ScanResult {
           finding.pointer = hit.server.pointer;
         }
         if (rule.sources[0]) finding.learnMore = rule.sources[0];
+        if (rule.owasp?.length) finding.owasp = rule.owasp;
         findings.push(finding);
       }
     }
@@ -38,12 +48,7 @@ export function scan(files: ConfigFile[]): ScanResult {
       a.ruleId.localeCompare(b.ruleId),
   );
 
-  const controls: ControlSummary[] = CONTROLS.map((control) => {
-    // A config file cannot show whether actions are recorded, so "evidence" is never assessed here.
-    if (control === 'evidence') return { control, status: 'not-assessable', count: 0 };
-    const count = findings.filter((f) => f.control === control).length;
-    return { control, status: count > 0 ? 'findings' : 'no-findings', count };
-  });
+  const controls = summariseControls(findings);
 
   return { files, findings, controls };
 }

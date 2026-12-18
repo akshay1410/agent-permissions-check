@@ -1,6 +1,10 @@
 import type { LineRange } from '../core/locate';
+import { OWASP_URL, owaspLabel } from '../core/owasp';
+import { redactConfig } from '../core/redact';
 import { formatJson, formatMarkdown } from '../core/report';
+import { formatSarif } from '../core/sarif';
 import type { ConfigFile, Finding, ScanResult, Severity } from '../core/types';
+import pkg from '../../package.json';
 import { h, icon, severityShape, svg } from './dom';
 import {
   CLASS_LABELS,
@@ -17,6 +21,8 @@ export interface RenderContext {
   file: ConfigFile;
   result: ScanResult;
   annotations: Annotations;
+  /** The pasted text, used for line numbers in SARIF and for the share-safe copy. */
+  text?: string;
   onShow: (range: LineRange) => void;
 }
 
@@ -252,6 +258,16 @@ function finding(f: Finding, index: number, ctx: RenderContext, open: boolean): 
   if (f.learnMore) {
     actions.append(h('a', { class: 'link', href: f.learnMore, rel: 'noopener noreferrer' }, 'Read more'));
   }
+  for (const id of f.owasp ?? []) {
+    actions.append(
+      h(
+        'a',
+        { class: 'chip', href: OWASP_URL, rel: 'noopener noreferrer', title: owaspLabel(id) },
+        `OWASP ${id}`,
+        sr(` (${owaspLabel(id).split(': ')[1] ?? ''})`),
+      ),
+    );
+  }
   actions.append(h('span', { class: 'rule-id' }, f.ruleId));
 
   return h(
@@ -276,6 +292,58 @@ function finding(f: Finding, index: number, ctx: RenderContext, open: boolean): 
   );
 }
 
+function checklist(items: Finding[]): string {
+  const order: Severity[] = ['high', 'medium', 'low', 'info'];
+  const sorted = [...items].sort((a, b) => order.indexOf(a.severity) - order.indexOf(b.severity));
+  return sorted
+    .map((f) => `- [ ] **${SEVERITY_LABEL[f.severity]}** ${f.title}${f.server ? ` (${f.server})` : ''}: ${f.fix}`)
+    .join('\n');
+}
+
+function filterBar(items: Finding[], section: HTMLElement): HTMLElement {
+  const counts = countBySeverity(items);
+  const bar = h('div', { class: 'filterbar', role: 'group', 'aria-label': 'Filter findings by severity' });
+  const buttons: Array<{ key: Severity | 'all'; el: HTMLElement }> = [];
+
+  const apply = (key: Severity | 'all') => {
+    for (const b of buttons) b.el.setAttribute('aria-pressed', String(b.key === key));
+    section.querySelectorAll<HTMLElement>('details.finding').forEach((d) => {
+      d.hidden = key !== 'all' && !d.classList.contains(`sev-${key}`);
+    });
+    section.querySelectorAll<HTMLElement>('.group').forEach((g) => {
+      g.hidden = g.querySelectorAll('details.finding:not([hidden])').length === 0;
+    });
+  };
+
+  const add = (key: Severity | 'all', label: string, count: number) => {
+    if (key !== 'all' && count === 0) return;
+    const el = h(
+      'button',
+      { type: 'button', class: 'fchip', 'aria-pressed': String(key === 'all'), onclick: () => apply(key) },
+      label,
+      h('span', { class: 'count' }, String(count)),
+    );
+    buttons.push({ key, el });
+    bar.append(el);
+  };
+  add('all', 'All', counts.total);
+  for (const s of ['high', 'medium', 'low', 'info'] as Severity[]) add(s, SEVERITY_LABEL[s], counts[s]);
+
+  bar.append(
+    h(
+      'button',
+      {
+        type: 'button',
+        class: 'btn small ghost fchecklist',
+        onclick: (e: Event) => void copyText(checklist(items), e.currentTarget as HTMLElement),
+      },
+      icon('copy'),
+      'Copy as checklist',
+    ),
+  );
+  return bar;
+}
+
 function findings(ctx: RenderContext): HTMLElement {
   const section = h(
     'section',
@@ -286,6 +354,7 @@ function findings(ctx: RenderContext): HTMLElement {
     section.append(h('p', { class: 'muted' }, 'No findings.'));
     return section;
   }
+  section.append(filterBar(ctx.result.findings, section));
   let first = true;
   for (const group of groupByControl(ctx.result.findings)) {
     const block = h(
@@ -307,9 +376,44 @@ function findings(ctx: RenderContext): HTMLElement {
   return section;
 }
 
+// ---------------------------------------------------------------- share-safe copy
+
+function shareSafe(ctx: RenderContext): HTMLElement | null {
+  if (ctx.text === undefined || !ctx.result.findings.some((f) => f.ruleId === 'APC-ID-001')) return null;
+  const text = ctx.text;
+  return h(
+    'section',
+    { class: 'card callout-card', 'aria-labelledby': 'share-title' },
+    h('h2', { id: 'share-title' }, 'Sharing this? Remove the secrets first'),
+    h(
+      'p',
+      { class: 'muted' },
+      'This config holds credentials. Copy a version with those values replaced by a marker before you paste it into an issue, a chat or a ticket. Nothing leaves this page.',
+    ),
+    h(
+      'button',
+      {
+        type: 'button',
+        class: 'btn',
+        onclick: (e: Event) => {
+          const button = e.currentTarget as HTMLElement;
+          try {
+            void copyText(redactConfig(text).text, button);
+          } catch {
+            flash(button, 'Could not read the config');
+          }
+        },
+      },
+      icon('copy'),
+      'Copy without secrets',
+    ),
+    h('p', { class: 'muted small' }, 'Comments are not kept in the copy.'),
+  );
+}
+
 // ---------------------------------------------------------------- export
 
-function exportBar(result: ScanResult): HTMLElement {
+function exportBar(result: ScanResult, text?: string): HTMLElement {
   return h(
     'div',
     { class: 'exportbar' },
@@ -338,6 +442,21 @@ function exportBar(result: ScanResult): HTMLElement {
       {
         type: 'button',
         class: 'btn',
+        onclick: () =>
+          download(
+            'agent-permissions.sarif',
+            'application/sarif+json',
+            formatSarif(result, pkg.version, text === undefined ? undefined : new Map([['pasted config', text]])),
+          ),
+      },
+      icon('download'),
+      'Download SARIF',
+    ),
+    h(
+      'button',
+      {
+        type: 'button',
+        class: 'btn',
         onclick: (e: Event) => void copyText(formatMarkdown(result), e.currentTarget as HTMLElement),
       },
       icon('copy'),
@@ -353,10 +472,11 @@ export function renderResults(container: HTMLElement, ctx: RenderContext): void 
   container.replaceChildren(
     verdict(ctx.result),
     ...notes,
+    ...[shareSafe(ctx)].filter((n): n is HTMLElement => n !== null),
     controls(ctx.result),
     matrix(ctx.file),
     findings(ctx),
-    exportBar(ctx.result),
+    exportBar(ctx.result, ctx.text),
   );
 }
 

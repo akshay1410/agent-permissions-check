@@ -6,7 +6,7 @@ A local-first check of MCP and AI agent configuration. It reads the config files
 - Runs on your machine. No server, no account, no telemetry. Nothing is uploaded.
 - Every finding says why it matters, how to fix it, and links to the framework behind it.
 
-Status: early prototype. The rule set is small on purpose.
+Status: early prototype. The rule set is small on purpose, and each rule is tested.
 
 Try it in the browser: [akshay1410.github.io/agent-permissions-check](https://akshay1410.github.io/agent-permissions-check/). The [check page](https://akshay1410.github.io/agent-permissions-check/check/) has a Config tab and a Token tab. Add `#example` (config) or `#token-example` (token) to the address to see a result straight away.
 
@@ -25,14 +25,29 @@ node dist/cli.js examples/risky
 ```
 
 ```
-apc [paths...] [--user] [--format text|json|markdown] [--verbose] [--fail-on high|medium|low|none] [--no-color]
+apc [paths...] [--user] [--format text|json|markdown|sarif] [--verbose] [--fail-on high|medium|low|none]
+    [--ignore ids] [--config file | --no-config] [--no-color]
+apc rules | explain <id> | init [--ci] | redact [file] | token <file|->
 ```
 
 - No path: checks the current directory for `.mcp.json`, `.cursor/mcp.json`, `.vscode/mcp.json` and `.gemini/settings.json`.
 - `--user`: also checks your home-folder configs (Claude Desktop, Cursor, Claude Code, Windsurf, Gemini CLI).
 - `--verbose`: adds the reasoning and a reference link to each finding. The default output is compact.
 - `--format markdown`: a report you can paste into a pull request or ticket.
+- `--format sarif`: SARIF 2.1.0 for GitHub code scanning and other tools.
 - `--fail-on high`: exit code 1 when a finding is at least that severe, for CI.
+- `.apc.json` in the current folder is read automatically: `ignore`, `severity`, `failOn`, and `suppress` entries that need a reason and can expire. `apc init` writes a starter.
+- `apc redact file`: prints the config with credentials replaced, safe to paste into an issue.
+- Also reads Kiro, Amazon Q, Roo Code, Cline and VS Code user config files.
+
+GitHub Action (builds from source, nothing is sent anywhere):
+
+```yaml
+- uses: akshay1410/agent-permissions-check@main
+  with:
+    fail-on: high
+    upload-sarif: true
+```
 
 Check an access token (who it is for, who is acting, audience, scopes, lifetime). It reads claims only: no signature check, no network, and the token is never printed. Pipe it in so it stays out of shell history:
 
@@ -41,20 +56,28 @@ pbpaste | apc token -
 apc token token.txt --format json --fail-on high
 ```
 
-Web version, locally: `npm run build:site`, then `python3 -m http.server 8080 --directory site` and open `http://localhost:8080/check/`. Opening `site/check/index.html` directly also works. The site has a light and a dark theme (toggle in the header, or `?theme=dark`). It makes no network requests; the page policy blocks them. It shows a severity bar, the five controls as a strip with a status each, a table of what every server can reach, findings grouped by control with copyable fixes, and an annotated copy of your config with the flagged servers marked. Reports can be downloaded as Markdown or JSON.
+Web version, locally: `npm run build:site`, then `python3 -m http.server 8080 --directory site` and open `http://localhost:8080/check/`. Opening `site/check/index.html` directly also works. The site has a light and a dark theme (toggle in the header, or `?theme=dark`). It makes no network requests; the page policy blocks them. It shows a severity bar, the five controls as a strip with a status each, a table of what every server can reach, findings grouped by control with copyable fixes, and an annotated copy of your config with the flagged servers marked. Findings can be filtered by severity and copied as a checklist. Reports can be downloaded as Markdown, JSON or SARIF, and a config that contains credentials can be copied with the secrets removed.
 
 ## Rules
 
-| Id | Control | What it looks for |
-|----|---------|-------------------|
-| APC-ID-001 | identity | A credential written in the file (env, headers, arguments, URL) |
-| APC-ID-002 | identity | A remote server authenticated with a fixed token in a header |
-| APC-AZ-001 | authorisation | Access to a whole drive or home folder |
-| APC-AP-001 | approval | Auto-approved tools, `trust: true`, wildcard approval |
-| APC-CT-001 | containment | `npx`, `uvx`, `docker run` and similar without a pinned version |
-| APC-CT-002 | containment | A remote server over plain `http` |
-| APC-CT-003 | containment | A container run with `--privileged`, host network or a broad mount |
-| APC-CT-004 | containment | Private data, untrusted content and an outbound channel in one setup |
+| Id | Control | Severity | What it looks for | OWASP MCP |
+|----|---------|----------|-------------------|-----------|
+| APC-ID-001 | identity | high | A credential written in the file | MCP01 |
+| APC-ID-002 | identity | low | A remote server using a fixed token | MCP01, MCP07 |
+| APC-AZ-001 | authorisation | Medium, High for a filesystem server | Access to a whole drive or home folder | MCP02 |
+| APC-AZ-002 | authorisation | medium | A scope such as *, admin or all | MCP02 |
+| APC-AZ-003 | authorisation | High when its tools also run without asking | A shell or terminal server | MCP05 |
+| APC-AP-001 | approval | high | Tools that run without asking | MCP06 |
+| APC-AP-002 | approval | high | Switches such as --yolo or --dangerously-skip-permissions | MCP02 |
+| APC-CT-001 | containment | medium | Server code not pinned to a version | MCP04 |
+| APC-CT-002 | containment | Medium, High with a token | A remote server over plain http | - |
+| APC-CT-003 | containment | high | A container with host-level access | MCP05 |
+| APC-CT-004 | containment | Medium, Low if one server covers all three | Private data, untrusted content and a way out together | MCP06, MCP10 |
+| APC-CT-005 | containment | High for sudo, curl | sh, rm -rf or hidden text; Medium for a shell wrapper | A launch command with a shell, sudo, curl | sh or rm -rf | MCP05, MCP04 |
+| APC-CT-006 | containment | High for a metadata address or a non-http scheme; Medium for a tunnel or public IP; Low for a private address | A server URL that is a tunnel, raw IP or metadata address | MCP09 |
+| APC-CT-007 | containment | medium | NODE_TLS_REJECT_UNAUTHORIZED=0, --insecure | - |
+
+The rules page on the site is generated from the same definitions, and `apc rules` and `apc explain <id>` print them in the terminal. Findings carry the matching [OWASP MCP Top 10](https://owasp.org/www-project-mcp-top-10/) (beta) ids where the match is clear.
 
 The fifth control, evidence (what is recorded for each action), cannot be judged from a config file, so the tool reports it as not assessable instead of passing it.
 

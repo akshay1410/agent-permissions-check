@@ -54,6 +54,12 @@ export interface Rule {
   rationale: string;
   fix: string;
   sources: string[];
+  /** Short phrase for the rules table: what the rule looks for. */
+  covers: string;
+  /** When the severity moves from the default, in words. */
+  severityNote?: string;
+  /** Matching OWASP MCP Top 10 ids, for example `MCP01`. Only where the match is clear. */
+  owasp?: string[];
   check(file: ConfigFile): Hit[];
 }
 
@@ -69,6 +75,7 @@ export interface Finding {
   server?: string;
   pointer?: string;
   learnMore?: string;
+  owasp?: string[];
 }
 
 export type ControlStatus = 'findings' | 'no-findings' | 'not-assessable';
@@ -79,8 +86,16 @@ export interface ControlSummary {
   count: number;
 }
 
+export interface SuppressedFinding extends Finding {
+  suppression: { reason: string; until?: string };
+}
+
 export interface ScanResult {
   files: ConfigFile[];
   findings: Finding[];
   controls: ControlSummary[];
+  /** Findings hidden by a config file or --ignore, kept so reports can say how many. */
+  suppressed?: SuppressedFinding[];
+  /** Notes about the config file itself, for example an expired suppression. */
+  notes?: string[];
 }

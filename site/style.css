@@ -903,3 +903,28 @@ td.sev-low { color: var(--low); }
 .page-links { display: flex; gap: 10px; flex-wrap: wrap; margin: 14px 0 4px; }
 .nf { text-align: center; padding: 60px 0; }
 .nf h1 { font-size: 4rem; }
+
+/* ---- findings: filters, OWASP chips, share-safe card ---- */
+.filterbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 14px; }
+.fchip {
+  display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px; border-radius: 999px;
+  border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+  font: inherit; font-size: 0.82rem; font-weight: 600; cursor: pointer;
+}
+.fchip:hover { border-color: var(--accent); }
+.fchip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.fchip .count { font-weight: 500; opacity: 0.8; }
+.fchecklist { margin-left: auto; }
+.chip {
+  display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 999px;
+  border: 1px solid var(--line); background: var(--surface-2); color: var(--muted);
+  font-size: 0.72rem; font-weight: 600; text-decoration: none; letter-spacing: 0.02em;
+}
+.chip:hover { border-color: var(--accent); color: var(--accent); }
+.callout-card { border-left: 4px solid var(--accent); }
+.callout-card .btn { margin: 4px 0 8px; }
+.muted.small { font-size: 0.8rem; margin: 0; }
+[hidden] { display: none !important; }
+@media (max-width: 640px) { .fchecklist { margin-left: 0; } }
+.callout-card .btn { width: auto; justify-self: start; align-self: flex-start; display: inline-flex; }
+.table-wrap + p { margin-top: 16px; }

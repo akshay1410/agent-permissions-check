@@ -11,6 +11,8 @@ export const inlineCredential: Rule = {
     'A secret stored in a config file is copied into backups, screenshots, repositories and chat. Anything that can read the file gets the same standing access as the agent.',
   fix: 'Do not write the secret in the file. Use an environment variable set outside it, or in VS Code an ${input:...} prompt. Then rotate the credential that was exposed.',
   sources: [LEARN.identity],
+  covers: 'A credential written in the file',
+  owasp: ['MCP01'],
   check(file) {
     const hits = [];
     for (const server of file.servers) {
@@ -34,6 +36,8 @@ export const staticBearer: Rule = {
     'A fixed token in a header makes the server see whoever owns the token, not the person using the agent, and the token is not tied to one service. An OAuth flow with a token meant for that server (RFC 8707 resource indicator) avoids both problems.',
   fix: 'If the server supports OAuth, let the client sign in so the token belongs to the person and to that server. Otherwise use the narrowest token the provider offers and keep it short-lived.',
   sources: [LEARN.identity, 'https://www.rfc-editor.org/rfc/rfc8707'],
+  covers: 'A remote server using a fixed token',
+  owasp: ['MCP01', 'MCP07'],
   check(file) {
     const hits = [];
     for (const server of file.servers) {

@@ -85,7 +85,7 @@ function update(): void {
     const file = parseConfig('pasted config', text);
     const result = scan([file]);
     annotations = annotate(text, result.findings);
-    renderResults(output, { file, result, annotations, onShow: showRange });
+    renderResults(output, { file, result, annotations, text, onShow: showRange });
     renderAnnotated(annotatedList, text, annotations);
     tabAnnotated.removeAttribute('aria-disabled');
   } catch (err) {

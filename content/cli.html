@@ -24,8 +24,8 @@ node dist/cli.js --user</code></pre>
 <table class="plain">
   <thead><tr><th scope="col">Where</th><th scope="col">Files</th></tr></thead>
   <tbody>
-    <tr><th scope="row">Project folder</th><td><code>.mcp.json</code> (Claude Code), <code>.cursor/mcp.json</code>, <code>.vscode/mcp.json</code>, <code>.gemini/settings.json</code></td></tr>
-    <tr><th scope="row">Home folder (with <code>--user</code>)</th><td><code>~/.cursor/mcp.json</code>, <code>~/.claude.json</code>, <code>~/.codeium/windsurf/mcp_config.json</code>, <code>~/.gemini/settings.json</code></td></tr>
+    <tr><th scope="row">Project folder</th><td><code>.mcp.json</code> (Claude Code), <code>.cursor/mcp.json</code>, <code>.vscode/mcp.json</code>, <code>.gemini/settings.json</code>, <code>.kiro/settings/mcp.json</code>, <code>.amazonq/mcp.json</code>, <code>.roo/mcp.json</code></td></tr>
+    <tr><th scope="row">Home folder (with <code>--user</code>)</th><td><code>~/.cursor/mcp.json</code>, <code>~/.claude.json</code>, <code>~/.codeium/windsurf/mcp_config.json</code>, <code>~/.gemini/settings.json</code>, <code>~/.kiro/settings/mcp.json</code>, <code>~/.aws/amazonq/mcp.json</code>, and the user <code>mcp.json</code> of VS Code and the Cline settings file</td></tr>
     <tr><th scope="row">Claude Desktop (with <code>--user</code>)</th><td>macOS: <code>~/Library/Application Support/Claude/claude_desktop_config.json</code>. Windows: <code>%APPDATA%\Claude\claude_desktop_config.json</code>. Linux: <code>~/.config/Claude/claude_desktop_config.json</code></td></tr>
   </tbody>
 </table>
@@ -35,13 +35,30 @@ node dist/cli.js --user</code></pre>
   <thead><tr><th scope="col">Option</th><th scope="col">What it does</th></tr></thead>
   <tbody>
     <tr><th scope="row"><code>--user</code></th><td>Also check the config files in your home folder.</td></tr>
-    <tr><th scope="row"><code>--format text|json|markdown</code></th><td>Choose the output. Text is the default. Markdown is a report you can paste into a pull request or ticket. JSON is for scripts.</td></tr>
+    <tr><th scope="row"><code>--format text|json|markdown|sarif</code></th><td>Choose the output. Text is the default. Markdown is a report you can paste into a pull request or ticket. JSON is for scripts. SARIF 2.1.0 is for code scanning tools such as GitHub.</td></tr>
+    <tr><th scope="row"><code>--ignore ids</code></th><td>Skip rules by id, for example <code>--ignore APC-CT-001,APC-AZ-003</code>. Can be repeated.</td></tr>
+    <tr><th scope="row"><code>--config file</code>, <code>--no-config</code></th><td>Use another settings file than <code>.apc.json</code> in the current folder, or none at all.</td></tr>
     <tr><th scope="row"><code>--verbose</code></th><td>Add the reasoning and a reference link to each finding. The default output is compact.</td></tr>
     <tr><th scope="row"><code>--fail-on high|medium|low|none</code></th><td>Exit with code 1 when a finding is at least this severe. The default is <code>none</code>.</td></tr>
     <tr><th scope="row"><code>--no-color</code></th><td>Turn off colours. Colours are also off when output is piped or when <code>NO_COLOR</code> is set.</td></tr>
     <tr><th scope="row"><code>-h</code>, <code>-v</code></th><td>Show help, or the version.</td></tr>
   </tbody>
 </table>
+
+<h2 id="commands">Other commands</h2>
+<table class="plain">
+  <thead><tr><th scope="col">Command</th><th scope="col">What it does</th></tr></thead>
+  <tbody>
+    <tr><th scope="row"><code>apc rules</code></th><td>List every rule with its control, severity and OWASP MCP Top 10 id.</td></tr>
+    <tr><th scope="row"><code>apc explain APC-AZ-001</code></th><td>Why one rule exists, how to fix it, and the lines to add to <code>.apc.json</code> to silence it.</td></tr>
+    <tr><th scope="row"><code>apc init</code></th><td>Write a starter <code>.apc.json</code>. With <code>--ci</code> it also writes a GitHub workflow. Never overwrites a file.</td></tr>
+    <tr><th scope="row"><code>apc redact file</code></th><td>Print a config with credentials replaced by a marker, so you can share it. Use <code>-</code> to read from standard input. Comments are not kept.</td></tr>
+    <tr><th scope="row"><code>apc token -</code></th><td>Check an access token. See below.</td></tr>
+  </tbody>
+</table>
+
+<h2 id="config">Tune it for your project</h2>
+<p>A <code>.apc.json</code> in the folder you run from is read automatically. Ignore a rule, change its severity, set a default <code>--fail-on</code>, or suppress one finding for one server with a reason and an optional expiry date. Suppressed findings are counted in the report, and an expired suppression is reported again with a note. Comments and trailing commas are allowed. The <a href="../rules/#tune">rules page</a> has an example.</p>
 
 <h2>Reading the output</h2>
 <p>This is the real output for the risky example. It is produced by the tool when this page is built, so it never drifts from what you get.</p>
@@ -79,28 +96,26 @@ node dist/cli.js --user</code></pre>
 {{run:token}}
 <p>It checks for: an unsigned token, no record of who is acting (the <code>act</code> claim of RFC 8693), no audience or a wildcard audience (RFC 8707), broad scopes, no expiry or a lifetime over a day, and a non-https issuer. Findings use the ids <code>APC-TK-001</code> to <code>APC-TK-017</code>. An opaque (non-JWT) or encrypted token cannot be read this way, and the tool says so.</p>
 
-<h2>Use it in CI</h2>
-<p>This job checks out the tool next to your code, builds it, and fails the build if there is a high-severity finding in the repository's config files.</p>
-<pre data-title=".github/workflows/agent-config.yml"><code class="lang-yaml">name: Agent config check
+<h2 id="ci">Use it in CI</h2>
+<p>The repository ships a GitHub Action. It builds the tool, writes a report to the job summary, optionally uploads SARIF to code scanning, and fails the build when a finding meets the level you choose. Nothing is sent to a service. <code>apc init --ci</code> writes this file for you.</p>
+<pre data-title=".github/workflows/apc.yml"><code class="lang-yaml">name: Agent config check
 on: [pull_request]
+permissions:
+  contents: read
+  security-events: write
 jobs:
   apc:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/checkout@v4
+      - uses: akshay1410/agent-permissions-check@main
         with:
-          repository: akshay1410/agent-permissions-check
-          path: apc
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - run: cd apc &amp;&amp; npm ci &amp;&amp; npm run build:cli
-      - run: node apc/dist/cli.js . --fail-on high</code></pre>
-<p>A published package and a ready-made GitHub Action are on the roadmap, not built yet.</p>
+          fail-on: high
+          upload-sarif: true</code></pre>
+<p>It is used from <code>@main</code> because the package is not published yet. Pin a commit if you want it fixed.</p>
 
 <h2>JSON output</h2>
-<p>With <code>--format json</code> the output has <code>files</code>, <code>findings</code>, <code>controls</code> and a <code>disclaimer</code>. Each finding has <code>ruleId</code>, <code>severity</code>, <code>control</code>, <code>server</code>, <code>title</code>, <code>message</code>, <code>rationale</code>, <code>fix</code> and <code>learnMore</code>. Secret values are not included.</p>
+<p>With <code>--format json</code> the output has <code>files</code>, <code>findings</code>, <code>controls</code> and a <code>disclaimer</code>. Each finding has <code>ruleId</code>, <code>severity</code>, <code>control</code>, <code>server</code>, <code>title</code>, <code>message</code>, <code>rationale</code>, <code>fix</code>, <code>learnMore</code> and, where one applies, <code>owasp</code>. Findings hidden by your <code>.apc.json</code> are listed under <code>suppressed</code> with the reason. Secret values are not included.</p>
 <pre data-title="Terminal"><code class="lang-bash">node dist/cli.js . --format json | jq '.findings[] | select(.severity=="high") | .ruleId'</code></pre>
 
 <div class="page-links">

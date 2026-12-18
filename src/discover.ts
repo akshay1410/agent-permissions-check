@@ -7,6 +7,9 @@ export const PROJECT_FILES = [
   '.cursor/mcp.json',
   '.vscode/mcp.json',
   '.gemini/settings.json',
+  '.kiro/settings/mcp.json',
+  '.amazonq/mcp.json',
+  '.roo/mcp.json',
 ];
 
 export function userFiles(): string[] {
@@ -16,16 +19,22 @@ export function userFiles(): string[] {
     join(home, '.claude.json'),
     join(home, '.codeium', 'windsurf', 'mcp_config.json'),
     join(home, '.gemini', 'settings.json'),
+    join(home, '.kiro', 'settings', 'mcp.json'),
+    join(home, '.aws', 'amazonq', 'mcp.json'),
   ];
   const os = platform();
-  if (os === 'darwin') {
-    files.push(join(home, 'Library', 'Application Support', 'Claude', 'claude_desktop_config.json'));
-  } else if (os === 'win32') {
-    const appData = process.env.APPDATA ?? join(home, 'AppData', 'Roaming');
-    files.push(join(appData, 'Claude', 'claude_desktop_config.json'));
-  } else {
-    files.push(join(home, '.config', 'Claude', 'claude_desktop_config.json'));
-  }
+  // The per-user app data folder differs by system. VS Code and Claude Desktop both live there.
+  const appData =
+    os === 'darwin'
+      ? join(home, 'Library', 'Application Support')
+      : os === 'win32'
+        ? (process.env.APPDATA ?? join(home, 'AppData', 'Roaming'))
+        : join(home, '.config');
+  files.push(
+    join(appData, 'Claude', 'claude_desktop_config.json'),
+    join(appData, 'Code', 'User', 'mcp.json'),
+    join(appData, 'Code', 'User', 'globalStorage', 'saoudrizwan.claude-dev', 'settings', 'cline_mcp_settings.json'),
+  );
   return files.filter((f) => existsSync(f));
 }
 

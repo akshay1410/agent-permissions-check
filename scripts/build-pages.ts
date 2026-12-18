@@ -10,6 +10,8 @@
  *   {{icon:name}}  inline SVG from src/web/glyphs.ts
  *   {{rules}}      number of config rules
  *   {{token}}      number of token checks
+ *   {{rule-table}} {{rule-sections}} {{owasp-table}}
+ *                  generated from the rule definitions, so the docs cannot drift
  *   {{run:risky}} {{run:careful}} {{run:token}}
  *                  real tool output, produced from the code at build time
  *
@@ -21,6 +23,7 @@ import { join } from 'node:path';
 import { scan } from '../src/core/engine';
 import { parseConfig } from '../src/core/parse';
 import { formatText } from '../src/core/report';
+import { OWASP_MCP, OWASP_URL } from '../src/core/owasp';
 import { rules } from '../src/core/rules';
 import { formatTokenText, inspectToken } from '../src/core/token';
 import { glyphSvg } from '../src/web/glyphs';
@@ -83,8 +86,60 @@ function runToken(): string {
   return `<pre data-title="pbpaste | node dist/cli.js token -"><code class="lang-output">${escape(text)}</code></pre>`;
 }
 
+const CONTROL_NAME: Record<string, string> = {
+  identity: 'Identity',
+  authorisation: 'Authorisation',
+  approval: 'Approval',
+  containment: 'Containment',
+};
+const cap = (t: string): string => t.charAt(0).toUpperCase() + t.slice(1);
+const inline = (t: string): string => escape(t).replace(/`([^`]+)`/g, '<code>$1</code>');
+
+function ruleTable(): string {
+  const row = (r: (typeof rules)[number]): string =>
+    `<tr><th scope="row"><a href="#${r.id}">${r.id}</a></th><td>${CONTROL_NAME[r.control] ?? r.control}</td><td>${escape(
+      r.severityNote ?? cap(r.severity),
+    )}</td><td>${inline(r.covers)}</td></tr>`;
+  return `<div class="table-wrap"><table class="plain"><thead><tr><th scope="col">Id</th><th scope="col">Control</th><th scope="col">Severity</th><th scope="col">Checks for</th></tr></thead><tbody>${rules
+    .map(row)
+    .join('')}</tbody></table></div>`;
+}
+
+function ruleSections(): string {
+  return rules
+    .map((r) => {
+      const chips = (r.owasp ?? [])
+        .map((id) => `<a class="chip" href="${OWASP_URL}" rel="noopener noreferrer">OWASP ${id}</a>`)
+        .join(' ');
+      return `<section class="rule" id="${r.id}">
+  <h2>${r.id}: ${inline(r.title)}</h2>
+  <p class="rule-meta"><span class="chip">${CONTROL_NAME[r.control] ?? r.control}</span> <span class="chip">${escape(
+    r.severityNote ?? cap(r.severity),
+  )}</span> ${chips}</p>
+  <p><strong>Why it matters.</strong> ${inline(r.rationale)}</p>
+  <p><strong>Fix.</strong> ${inline(r.fix)}</p>
+  <p class="muted small">Silence it with <code>apc explain ${r.id}</code> for the exact lines to add to <code>.apc.json</code>.</p>
+</section>`;
+    })
+    .join('\n');
+}
+
+function owaspTable(): string {
+  const rows = Object.entries(OWASP_MCP)
+    .map(([id, name]) => {
+      const mine = rules.filter((r) => r.owasp?.includes(id));
+      const links = mine.length ? mine.map((r) => `<a href="../rules/#${r.id}">${r.id}</a>`).join(', ') : 'Not covered by a config check';
+      return `<tr><th scope="row">${id}</th><td>${escape(name)}</td><td>${links}</td></tr>`;
+    })
+    .join('');
+  return `<div class="table-wrap"><table class="plain"><thead><tr><th scope="col">Risk</th><th scope="col">Name</th><th scope="col">Rules here</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+
 function macros(html: string): string {
   return html
+    .replace(/\{\{rule-table\}\}/g, () => ruleTable())
+    .replace(/\{\{rule-sections\}\}/g, () => ruleSections())
+    .replace(/\{\{owasp-table\}\}/g, () => owaspTable())
     .replace(/\{\{icon:([a-z]+)\}\}/g, (_, name: string) => glyphSvg(name))
     .replace(/\{\{run:(risky|careful)\}\}/g, (_, name: string) => runExample(name))
     .replace(/\{\{run:token\}\}/g, () => runToken())

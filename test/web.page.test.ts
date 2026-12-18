@@ -38,6 +38,45 @@ describe('web page', () => {
     expect(out.querySelector('.sevbar')).not.toBeNull();
   });
 
+  it('filters findings by severity and keeps the group headings in step', () => {
+    $('sample-empty').click();
+    const out = $('output');
+    const all = out.querySelectorAll('details.finding').length;
+    const chips = Array.from(out.querySelectorAll<HTMLButtonElement>('.fchip'));
+    expect(chips[0]?.getAttribute('aria-pressed')).toBe('true');
+    const high = chips.find((c) => c.textContent?.startsWith('High'));
+    expect(high).toBeDefined();
+    high?.click();
+    const visible = Array.from(out.querySelectorAll<HTMLElement>('details.finding')).filter((d) => !d.hidden);
+    expect(visible.length).toBeGreaterThan(0);
+    expect(visible.length).toBeLessThan(all);
+    expect(visible.every((d) => d.classList.contains('sev-high'))).toBe(true);
+    for (const g of Array.from(out.querySelectorAll<HTMLElement>('.group'))) {
+      expect(g.hidden).toBe(g.querySelector('details.finding:not([hidden])') === null);
+    }
+    chips[0]?.click();
+    expect(Array.from(out.querySelectorAll<HTMLElement>('details.finding')).every((d) => !d.hidden)).toBe(true);
+  });
+
+  it('offers SARIF, OWASP ids and a share-safe copy where credentials are present', async () => {
+    const settle = () => new Promise((r) => setTimeout(r, 300));
+    $('sample-empty').click();
+    const out = $('output');
+    expect(Array.from(out.querySelectorAll('.exportbar .btn')).some((b) => b.textContent?.includes('SARIF'))).toBe(true);
+    expect(out.querySelectorAll('.chip').length).toBeGreaterThan(0);
+    const input = $('input') as HTMLTextAreaElement;
+    input.value = '{"mcpServers":{"a":{"command":"node","args":["s.js"],"env":{"API_TOKEN":"ghp_' + 'a1B2'.repeat(9) + '"}}}}';
+    input.dispatchEvent(new Event('input'));
+    await settle();
+    expect(out.querySelector('#share-title')).not.toBeNull();
+    expect(out.textContent).not.toContain('a1B2a1B2');
+    input.value = '{"mcpServers":{"a":{"command":"node","args":["s.js"]}}}';
+    input.dispatchEvent(new Event('input'));
+    await settle();
+    expect(out.querySelector('#share-title')).toBeNull();
+    $('sample').click();
+  });
+
   it('never shows a secret value and never uses inline styles', () => {
     expect($('output').textContent).not.toContain('not-a-real-token');
     expect($('annotated').textContent).toContain('not-a-real-token'); // the user's own text, shown back to them

@@ -80,7 +80,7 @@ export function formatText(result: ScanResult, opts: TextOptions): string {
     for (const f of forFile) {
       const tag = paint(c, severityStyle(f.severity), f.severity.toUpperCase().padEnd(6));
       out.push(`    ${tag}  ${f.title}`);
-      const where = [f.ruleId, f.control, f.server ? `server ${f.server}` : null]
+      const where = [f.ruleId, f.control, f.server ? `server ${f.server}` : null, f.owasp?.length ? `OWASP ${f.owasp.join(' ')}` : null]
         .filter(Boolean)
         .join(', ');
       out.push(paint(c, 'dim', `            ${where}`));
@@ -96,6 +96,10 @@ export function formatText(result: ScanResult, opts: TextOptions): string {
     out.push('');
   }
 
+  if (result.suppressed?.length) {
+    out.push(paint(c, 'dim', `${result.suppressed.length} finding${result.suppressed.length === 1 ? '' : 's'} hidden by your config (.apc.json or --ignore).`), '');
+  }
+  for (const note of result.notes ?? []) out.push(...wrap(`Note: ${note}`, w, 0), '');
   out.push(paint(c, 'bold', 'Controls'));
   for (const s of result.controls) {
     out.push(`  ${s.control.padEnd(14)} ${controlLabel(s.status, s.count)}`);
@@ -119,6 +123,8 @@ export function formatJson(result: ScanResult): string {
       })),
       findings: result.findings,
       controls: result.controls,
+      ...(result.suppressed ? { suppressed: result.suppressed } : {}),
+      ...(result.notes ? { notes: result.notes } : {}),
       disclaimer: DISCLAIMER,
     },
     null,
@@ -148,13 +154,14 @@ export function formatMarkdown(result: ScanResult): string {
     for (const f of forFile) {
       const where = f.server ? `, server \`${f.server}\`` : '';
       out.push(
-        `- **${f.severity.toUpperCase()}** ${f.title} (\`${f.ruleId}\`, ${f.control}${where})`,
+        `- **${f.severity.toUpperCase()}** ${f.title} (\`${f.ruleId}\`, ${f.control}${where}${f.owasp?.length ? `, OWASP ${f.owasp.join(' ')}` : ''})`,
         `  - ${f.message}`,
         `  - Fix: ${f.fix}`,
       );
     }
     out.push('');
   }
+  if (result.suppressed?.length) out.push(`_${result.suppressed.length} finding(s) hidden by the config._`, '');
   out.push('## Controls', '', '| Control | Status |', '| --- | --- |');
   for (const s of result.controls) out.push(`| ${s.control} | ${controlLabel(s.status, s.count)} |`);
   out.push('', `_${DISCLAIMER}_`, '');

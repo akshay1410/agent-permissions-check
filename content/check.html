@@ -53,15 +53,53 @@
 
       <div class="card soft">
         <h3>Where is my config?</h3>
-        <table class="plain">
-          <tbody>
-            <tr><th scope="row">Claude Code</th><td><code>.mcp.json</code> in a project, or <code>~/.claude.json</code></td></tr>
-            <tr><th scope="row">Cursor</th><td><code>.cursor/mcp.json</code> or <code>~/.cursor/mcp.json</code></td></tr>
-            <tr><th scope="row">VS Code</th><td><code>.vscode/mcp.json</code></td></tr>
-            <tr><th scope="row">Claude Desktop</th><td><code>claude_desktop_config.json</code> in the Claude settings folder</td></tr>
-            <tr><th scope="row">Windsurf, Gemini CLI</th><td><code>~/.codeium/windsurf/mcp_config.json</code>, <code>.gemini/settings.json</code></td></tr>
-          </tbody>
-        </table>
+        <p class="muted">Copy the file to your clipboard with one command, then paste it here. Project files sit in the folder you work in: <code>.mcp.json</code> (Claude Code), <code>.cursor/mcp.json</code>, <code>.vscode/mcp.json</code>, <code>.kiro/settings/mcp.json</code>, <code>.amazonq/mcp.json</code>, <code>.roo/mcp.json</code>.</p>
+        <div class="tabgroup">
+          <div data-label="macOS" data-os="mac">
+<pre data-title="Terminal"><code class="lang-bash"># Claude Desktop
+pbcopy &lt; ~/Library/Application\ Support/Claude/claude_desktop_config.json
+
+# Claude Code (user settings, includes every project)
+pbcopy &lt; ~/.claude.json
+
+# Cursor, Windsurf, Gemini CLI
+pbcopy &lt; ~/.cursor/mcp.json
+pbcopy &lt; ~/.codeium/windsurf/mcp_config.json
+pbcopy &lt; ~/.gemini/settings.json
+
+# VS Code (user)
+pbcopy &lt; ~/Library/Application\ Support/Code/User/mcp.json</code></pre>
+          </div>
+          <div data-label="Windows" data-os="windows">
+<pre data-title="PowerShell"><code class="lang-bash"># Claude Desktop
+Get-Content "$env:APPDATA\Claude\claude_desktop_config.json" -Raw | Set-Clipboard
+
+# Claude Code (user settings)
+Get-Content "$HOME\.claude.json" -Raw | Set-Clipboard
+
+# Cursor, Windsurf, Gemini CLI
+Get-Content "$HOME\.cursor\mcp.json" -Raw | Set-Clipboard
+Get-Content "$HOME\.codeium\windsurf\mcp_config.json" -Raw | Set-Clipboard
+Get-Content "$HOME\.gemini\settings.json" -Raw | Set-Clipboard
+
+# VS Code (user)
+Get-Content "$env:APPDATA\Code\User\mcp.json" -Raw | Set-Clipboard</code></pre>
+          </div>
+          <div data-label="Linux" data-os="linux">
+<pre data-title="Terminal"><code class="lang-bash"># Needs xclip, or use wl-copy on Wayland
+# Claude Code (user settings)
+xclip -selection clipboard &lt; ~/.claude.json
+
+# Cursor, Windsurf, Gemini CLI
+xclip -selection clipboard &lt; ~/.cursor/mcp.json
+xclip -selection clipboard &lt; ~/.codeium/windsurf/mcp_config.json
+xclip -selection clipboard &lt; ~/.gemini/settings.json
+
+# VS Code (user)
+xclip -selection clipboard &lt; ~/.config/Code/User/mcp.json</code></pre>
+          </div>
+        </div>
+        <p class="muted small">Files hold credentials more often than you would expect. If this page finds one, it offers a copy with the secrets removed.</p>
       </div>
     </div>
 
