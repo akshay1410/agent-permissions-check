@@ -102,7 +102,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: akshay1410/agent-permissions-check@v0.4.0
+      - uses: akshay1410/agent-permissions-check@v0.5.0
         with:
           fail-on: high
           upload-sarif: true</code></pre>
@@ -248,14 +248,14 @@ npx agentgovern verify</code></pre>
     "agentgovern": {
       "type": "stdio",
       "command": "npx",
-      "args": ["-y", "agentgovern@0.4.0", "mcp"]
+      "args": ["-y", "agentgovern@0.5.0", "mcp"]
     }
   }
 }</code></pre>
 <p>Open Copilot Chat in agent mode, then ask: <em>Check my MCP setup with agentgovern.</em></p>
   </div>
   <div data-label="Claude Code">
-<pre data-title="Terminal"><code class="lang-bash">claude mcp add agentgovern -- npx -y agentgovern@0.4.0 mcp</code></pre>
+<pre data-title="Terminal"><code class="lang-bash">claude mcp add agentgovern -- npx -y agentgovern@0.5.0 mcp</code></pre>
 <p>Then ask: <em>Check my MCP setup.</em></p>
   </div>
   <div data-label="Claude Desktop or Cursor">
@@ -264,14 +264,14 @@ npx agentgovern verify</code></pre>
   "mcpServers": {
     "agentgovern": {
       "command": "npx",
-      "args": ["-y", "agentgovern@0.4.0", "mcp"]
+      "args": ["-y", "agentgovern@0.5.0", "mcp"]
     }
   }
 }</code></pre>
 <p>Restart the app. Some clients start the server outside your project, so name the folder or paste the config in your question.</p>
   </div>
 </div>
-<p>Any other client that can start an MCP server over standard input and output works the same way: the command is <code>npx -y agentgovern@0.4.0 mcp</code>.</p>
+<p>Any other client that can start an MCP server over standard input and output works the same way: the command is <code>npx -y agentgovern@0.5.0 mcp</code>.</p>
 
 <h2>What the assistant can call</h2>
 <table class="plain">

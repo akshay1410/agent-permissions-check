@@ -145,7 +145,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: akshay1410/agent-permissions-check@v0.4.0
+      - uses: akshay1410/agent-permissions-check@v0.5.0
         with:
           path: .
           fail-on: high

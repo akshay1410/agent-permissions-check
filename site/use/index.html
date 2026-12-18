@@ -168,7 +168,7 @@ LOW    APC-TK-006  User token with a client, but no actor recorded
     <span class="tk-key">runs-on</span>: <span class="tk-str">ubuntu-latest</span>
     <span class="tk-key">steps</span>:
       - <span class="tk-key">uses</span>: <span class="tk-str">actions/checkout@v4</span>
-      - <span class="tk-key">uses</span>: <span class="tk-str">akshay1410/agent-permissions-check@v0.4.0</span>
+      - <span class="tk-key">uses</span>: <span class="tk-str">akshay1410/agent-permissions-check@v0.5.0</span>
         <span class="tk-key">with</span>:
           <span class="tk-key">fail-on</span>: <span class="tk-str">high</span>
           <span class="tk-key">upload-sarif</span>: <span class="tk-str">true</span></code></pre></div>
@@ -314,14 +314,14 @@ LOW    APC-TK-006  User token with a client, but no actor recorded
     <span class="tk-key">"agentgovern"</span>: {
       <span class="tk-key">"type"</span>: <span class="tk-str">"stdio"</span>,
       <span class="tk-key">"command"</span>: <span class="tk-str">"npx"</span>,
-      <span class="tk-key">"args"</span>: [<span class="tk-str">"-y"</span>, <span class="tk-str">"agentgovern@0.4.0"</span>, <span class="tk-str">"mcp"</span>]
+      <span class="tk-key">"args"</span>: [<span class="tk-str">"-y"</span>, <span class="tk-str">"agentgovern@0.5.0"</span>, <span class="tk-str">"mcp"</span>]
     }
   }
 }</code></pre></div>
 <p>Open Copilot Chat in agent mode, then ask: <em>Check my MCP setup with agentgovern.</em></p>
   </div>
   <div data-label="Claude Code">
-<div class="codeblock" data-lang="bash"><div class="codeblock-bar"><span class="codeblock-label"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M3.5 5h17v14h-17z"/><path d="M7 10l3 2.5L7 15"/><path d="M12.5 15h4.5"/></svg>Terminal</span><button class="copy" type="button" data-copy aria-label="Copy this code"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M8.5 8.5h11v11h-11z"/><path d="M5 15.5V4.5h11"/></svg><span class="copy-label">Copy</span></button></div><pre><code><span class="tk-cmd">claude</span> mcp add agentgovern -- npx <span class="tk-flag">-y</span> agentgovern@0.4.0 mcp</code></pre></div>
+<div class="codeblock" data-lang="bash"><div class="codeblock-bar"><span class="codeblock-label"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M3.5 5h17v14h-17z"/><path d="M7 10l3 2.5L7 15"/><path d="M12.5 15h4.5"/></svg>Terminal</span><button class="copy" type="button" data-copy aria-label="Copy this code"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M8.5 8.5h11v11h-11z"/><path d="M5 15.5V4.5h11"/></svg><span class="copy-label">Copy</span></button></div><pre><code><span class="tk-cmd">claude</span> mcp add agentgovern -- npx <span class="tk-flag">-y</span> agentgovern@0.5.0 mcp</code></pre></div>
 <p>Then ask: <em>Check my MCP setup.</em></p>
   </div>
   <div data-label="Claude Desktop or Cursor">
@@ -330,14 +330,14 @@ LOW    APC-TK-006  User token with a client, but no actor recorded
   <span class="tk-key">"mcpServers"</span>: {
     <span class="tk-key">"agentgovern"</span>: {
       <span class="tk-key">"command"</span>: <span class="tk-str">"npx"</span>,
-      <span class="tk-key">"args"</span>: [<span class="tk-str">"-y"</span>, <span class="tk-str">"agentgovern@0.4.0"</span>, <span class="tk-str">"mcp"</span>]
+      <span class="tk-key">"args"</span>: [<span class="tk-str">"-y"</span>, <span class="tk-str">"agentgovern@0.5.0"</span>, <span class="tk-str">"mcp"</span>]
     }
   }
 }</code></pre></div>
 <p>Restart the app. Some clients start the server outside your project, so name the folder or paste the config in your question.</p>
   </div>
 </div>
-<p>Any other client that can start an MCP server over standard input and output works the same way: the command is <code>npx -y agentgovern@0.4.0 mcp</code>.</p>
+<p>Any other client that can start an MCP server over standard input and output works the same way: the command is <code>npx -y agentgovern@0.5.0 mcp</code>.</p>
 
 <h2>What the assistant can call</h2>
 <table class="plain">
