@@ -8,6 +8,12 @@ A local-first check of MCP and AI agent configuration. It reads the config files
 
 Status: early prototype. The rule set is small on purpose.
 
+Try it in the browser: [akshay1410.github.io/agent-permissions-check](https://akshay1410.github.io/agent-permissions-check/). Open it with `#sample` on the end to see a result straight away.
+
+![The check page before a config is pasted: a diagram of how a tool call is checked](docs/images/empty-light.png)
+
+![A result: severity bar, the five controls, what each server can reach, and findings with fixes](docs/images/result-light.png)
+
 ## Use it
 
 ```

@@ -167,4 +167,6 @@ for (const tab of [tabEdit, tabAnnotated]) {
   });
 }
 
-showEmpty();
+// A link ending in #sample opens the page with the sample already checked.
+if (window.location.hash === '#sample') loadText(SAMPLE);
+else showEmpty();
