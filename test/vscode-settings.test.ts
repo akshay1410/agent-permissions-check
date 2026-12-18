@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { scan } from '../src/core/engine';
 import { suggestFixes } from '../src/core/fixes';
 import { parseConfig } from '../src/core/parse';
-import { PROJECT_FILES, userFiles } from '../src/discover';
+import { PROJECT_FILES, userFileCandidates } from '../src/discover';
 
 const run = (path: string, config: unknown) => scan([parseConfig(path, JSON.stringify(config))]);
 const ids = (path: string, config: unknown) => run(path, config).findings.map((f) => f.ruleId);
@@ -70,7 +70,7 @@ describe('VS Code settings', () => {
 
   it('is looked for in a project and in the user settings folder', () => {
     expect(PROJECT_FILES).toContain('.vscode/settings.json');
-    expect(userFiles().some((p) => /Code[\\/]User[\\/]settings\.json$/.test(p))).toBe(true);
+    expect(userFileCandidates().some((p) => /Code[\\/]User[\\/]settings\.json$/.test(p))).toBe(true);
   });
 });
 

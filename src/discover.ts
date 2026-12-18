@@ -15,7 +15,8 @@ export const PROJECT_FILES = [
   '.claude/settings.local.json',
 ];
 
-export function userFiles(): string[] {
+/** Every per-user config location for this system, whether or not the file exists. */
+export function userFileCandidates(): string[] {
   const home = homedir();
   const files = [
     join(home, '.cursor', 'mcp.json'),
@@ -40,7 +41,11 @@ export function userFiles(): string[] {
     join(appData, 'Code', 'User', 'settings.json'),
     join(appData, 'Code', 'User', 'globalStorage', 'saoudrizwan.claude-dev', 'settings', 'cline_mcp_settings.json'),
   );
-  return files.filter((f) => existsSync(f));
+  return files;
+}
+
+export function userFiles(): string[] {
+  return userFileCandidates().filter((f) => existsSync(f));
 }
 
 export interface Targets {
