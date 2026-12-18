@@ -20,6 +20,16 @@
       </svg>
       <span class="brand-name">Agent permissions check</span>
     </div>
+    <nav class="nav" aria-label="Main"><ul>
+      <li><a href="./" aria-current="page">Check a config</a></li>
+      <li><a href="how-it-works/">How it works</a></li>
+      <li><a href="cli/">Use the CLI</a></li>
+      <li><a href="examples/">Examples</a></li>
+      <li><a href="rules/">Rules</a></li>
+      <li><a href="troubleshooting/">Troubleshooting</a></li>
+      <li><a href="articles/">Articles</a></li>
+      <li><a href="https://github.com/akshay1410/agent-permissions-check" rel="noopener noreferrer">GitHub</a></li>
+    </ul></nav>
     <p class="privacy">
       <svg class="icon" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3.5 7h9v6.5h-9z"/><path d="M5.5 7V5.2a2.5 2.5 0 0 1 5 0V7"/></svg>
       Runs in your browser. Nothing is uploaded.
@@ -102,6 +112,14 @@
           <li><strong>Five controls.</strong> Identity, authorisation, approval, containment and evidence, each with a clear status.</li>
           <li><strong>Fixes you can copy.</strong> Every finding says what to change, and points at the lines in your config.</li>
         </ul>
+
+        <div class="cards">
+          <a class="card linkcard" href="how-it-works/"><h2>How it works</h2><p class="muted">What is read, how it decides, and what a config file cannot show.</p></a>
+          <a class="card linkcard" href="cli/"><h2>Use the CLI</h2><p class="muted">Run it on your machine or in CI, with options and exit codes.</p></a>
+          <a class="card linkcard" href="examples/"><h2>Examples</h2><p class="muted">A risky config and a careful one, with the findings for each.</p></a>
+          <a class="card linkcard" href="troubleshooting/"><h2>Troubleshooting</h2><p class="muted">Fixes for common problems, and answers to common questions.</p></a>
+          <a class="card linkcard" href="https://akshay1410.github.io/writing/" rel="noopener noreferrer"><h2>The articles</h2><p class="muted">The reasoning behind the five controls, written in plain terms.</p></a>
+        </div>
       </div>
 
       <div id="output" class="output" hidden></div>
@@ -109,7 +127,7 @@
   </main>
 
   <footer class="foot">
-    <p>Source and rules: <a href="https://github.com/akshay1410/agent-permissions-check" rel="noopener noreferrer">github.com/akshay1410/agent-permissions-check</a>. Based on the <a href="https://akshay1410.github.io/framework/" rel="noopener noreferrer">five-control framework</a>. Results are indicators from the config only; a clean result does not mean a setup is safe.</p>
+    <p>Source and rules: <a href="https://github.com/akshay1410/agent-permissions-check" rel="noopener noreferrer">github.com/akshay1410/agent-permissions-check</a>. Based on the <a href="https://akshay1410.github.io/framework/" rel="noopener noreferrer">five-control framework</a> and the <a href="https://akshay1410.github.io/writing/" rel="noopener noreferrer">articles</a>. Results are indicators from the config only; a clean result does not mean a setup is safe.</p>
   </footer>
   <script src="app.js"></script>
 </body>

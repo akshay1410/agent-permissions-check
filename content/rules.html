@@ -1,0 +1,69 @@
+<!-- title: Rules | description: Every rule the tool checks, its control, default severity, why it matters and how to fix it. -->
+<h1>Rules</h1>
+<p class="lead">Eight rules, kept small on purpose. Each has an id, a control, a default severity, a reason and a fix. Severity can go up or down with context, for example plain http is high when a token is sent over it.</p>
+
+<table class="plain">
+  <thead><tr><th scope="col">Id</th><th scope="col">Control</th><th scope="col">Severity</th><th scope="col">Checks for</th></tr></thead>
+  <tbody>
+    <tr><th scope="row"><a href="#APC-ID-001">APC-ID-001</a></th><td>Identity</td><td>High</td><td>A credential written in the file</td></tr>
+    <tr><th scope="row"><a href="#APC-ID-002">APC-ID-002</a></th><td>Identity</td><td>Low</td><td>A remote server using a fixed token</td></tr>
+    <tr><th scope="row"><a href="#APC-AZ-001">APC-AZ-001</a></th><td>Authorisation</td><td>Medium, High for a filesystem server</td><td>Access to a whole drive or home folder</td></tr>
+    <tr><th scope="row"><a href="#APC-AP-001">APC-AP-001</a></th><td>Approval</td><td>High</td><td>Tools that run without asking</td></tr>
+    <tr><th scope="row"><a href="#APC-CT-001">APC-CT-001</a></th><td>Containment</td><td>Medium</td><td>Server code not pinned to a version</td></tr>
+    <tr><th scope="row"><a href="#APC-CT-002">APC-CT-002</a></th><td>Containment</td><td>Medium, High with a token</td><td>A remote server over plain http</td></tr>
+    <tr><th scope="row"><a href="#APC-CT-003">APC-CT-003</a></th><td>Containment</td><td>High</td><td>A container with host-level access</td></tr>
+    <tr><th scope="row"><a href="#APC-CT-004">APC-CT-004</a></th><td>Containment</td><td>Medium, Low if one server covers all three</td><td>Private data, untrusted content and a way out together</td></tr>
+  </tbody>
+</table>
+<p>Evidence has no rule. What is recorded when an agent acts cannot be seen in a config file.</p>
+
+<section class="rule" id="APC-ID-001">
+  <h2>APC-ID-001: Credential written directly in the config</h2>
+  <p><strong>Why it matters.</strong> A secret stored in a config file is copied into backups, screenshots, repositories and chat. Anything that can read the file gets the same standing access as the agent.</p>
+  <p><strong>Fix.</strong> Do not write the secret in the file. Use an environment variable set outside it, or in VS Code an <code>${input:...}</code> prompt. Then rotate the credential that was exposed.</p>
+</section>
+
+<section class="rule" id="APC-ID-002">
+  <h2>APC-ID-002: Remote server authenticated with a fixed token</h2>
+  <p><strong>Why it matters.</strong> A fixed token in a header makes the server see whoever owns the token, not the person using the agent, and the token is not tied to one service. An OAuth flow with a token meant for that server (RFC 8707 resource indicator) avoids both problems.</p>
+  <p><strong>Fix.</strong> If the server supports OAuth, let the client sign in so the token belongs to the person and to that server. Otherwise use the narrowest token the provider offers and keep it short-lived.</p>
+</section>
+
+<section class="rule" id="APC-AZ-001">
+  <h2>APC-AZ-001: Access to a whole drive or home folder</h2>
+  <p><strong>Why it matters.</strong> An agent given the root or home folder can read every file you can, including SSH keys, cloud credentials and browser data. A scope should match the task.</p>
+  <p><strong>Fix.</strong> Give the server only the project folder it needs, for example the repository directory.</p>
+</section>
+
+<section class="rule" id="APC-AP-001">
+  <h2>APC-AP-001: Tools run without asking</h2>
+  <p><strong>Why it matters.</strong> Auto-approval removes the point where a person sees the tool and its arguments. If the agent is manipulated, nothing stops the call. Keep approval for actions that change things, send data out or cannot be undone.</p>
+  <p><strong>Fix.</strong> Remove the auto-approve entry, or limit it to read-only tools. Keep the prompt for anything that writes, sends or deletes. It covers <code>alwaysAllow</code>, <code>autoApprove</code>, <code>trust: true</code> and wildcard approval.</p>
+</section>
+
+<section class="rule" id="APC-CT-001">
+  <h2>APC-CT-001: Server code is not pinned to a version</h2>
+  <p><strong>Why it matters.</strong> A launcher that fetches the latest release runs new code every time it starts. A compromised or changed release reaches your machine with the access you gave the server.</p>
+  <p><strong>Fix.</strong> Pin an exact version (for example <code>package@1.2.3</code>, a specific image tag or digest) and update it on purpose. It covers <code>npx</code>, <code>uvx</code>, <code>pipx</code>, <code>docker run</code> and similar launchers.</p>
+</section>
+
+<section class="rule" id="APC-CT-002">
+  <h2>APC-CT-002: Remote server reached over plain http</h2>
+  <p><strong>Why it matters.</strong> Traffic over http can be read or changed on the way. Tool arguments, results and any token in a header are exposed.</p>
+  <p><strong>Fix.</strong> Use an https URL. Plain http is acceptable only for a server on your own machine.</p>
+</section>
+
+<section class="rule" id="APC-CT-003">
+  <h2>APC-CT-003: Container started with host-level access</h2>
+  <p><strong>Why it matters.</strong> A container that shares the host network, runs privileged or mounts the whole drive or the Docker socket is not much of a boundary. A manipulated agent can reach the host through it.</p>
+  <p><strong>Fix.</strong> Run the container without <code>--privileged</code> or host networking, and mount only the folder the server needs.</p>
+</section>
+
+<section class="rule" id="APC-CT-004">
+  <h2>APC-CT-004: Private data, untrusted content and a way out in one setup</h2>
+  <p><strong>Why it matters.</strong> Prompt injection works when an agent can read private data, read text an attacker can write, and send something out. Any one of these is fine alone. Together in one session they let a hidden instruction in a web page or issue carry your data away.</p>
+  <p><strong>Fix.</strong> Split the setup so that no single session has all three, for example keep the web-reading server in a different profile from the one with your files, or require approval for every outbound tool. This rule only uses servers the tool recognises. Unrecognised servers are not counted.</p>
+</section>
+
+<h2>Want to add a rule?</h2>
+<p>Rules live in <code>src/core/rules/</code>. Each one needs tests. See <a href="https://github.com/akshay1410/agent-permissions-check/blob/main/CONTRIBUTING.md" rel="noopener noreferrer">CONTRIBUTING.md</a>.</p>

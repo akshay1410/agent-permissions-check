@@ -1,0 +1,67 @@
+<!-- title: Examples | description: A risky config and a careful one, side by side, with the findings the tool reports for each. -->
+<h1>Examples</h1>
+<p class="lead">Two configs from the repository's <code>examples/</code> folder. The tokens in them are fake. Try either one in the <a href="../">web check</a> by pasting it, or run <code>node dist/cli.js examples/risky</code>.</p>
+
+<h2>A risky setup</h2>
+<p>Four servers. It looks ordinary, which is the point: each choice is common.</p>
+<pre><code>{
+  "mcpServers": {
+    "files": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-filesystem", "/Users/jane"],
+      "alwaysAllow": ["read_file", "write_file"]
+    },
+    "web": { "command": "uvx", "args": ["mcp-server-fetch"] },
+    "github": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-github@latest"],
+      "env": { "GITHUB_PERSONAL_ACCESS_TOKEN": "example-not-a-real-token-1234" }
+    },
+    "internal": {
+      "url": "http://tools.example.com/mcp",
+      "headers": { "Authorization": "Bearer example-not-a-real-token-5678" }
+    }
+  }
+}</code></pre>
+<p>The tool reports 10 findings: 5 high, 4 medium, 1 low.</p>
+<table class="plain">
+  <thead><tr><th scope="col">Severity</th><th scope="col">Rule</th><th scope="col">Server</th><th scope="col">What it means here</th></tr></thead>
+  <tbody>
+    <tr><td>High</td><th scope="row">APC-AP-001</th><td><code>files</code></td><td><code>write_file</code> is set to run without asking.</td></tr>
+    <tr><td>High</td><th scope="row">APC-AZ-001</th><td><code>files</code></td><td>The server can reach the whole home folder, not one project.</td></tr>
+    <tr><td>High</td><th scope="row">APC-CT-002</th><td><code>internal</code></td><td>A token is sent over plain http.</td></tr>
+    <tr><td>High</td><th scope="row">APC-ID-001</th><td><code>github</code></td><td>The GitHub token is written in the file.</td></tr>
+    <tr><td>High</td><th scope="row">APC-ID-001</th><td><code>internal</code></td><td>The Authorization header is written in the file.</td></tr>
+    <tr><td>Medium</td><th scope="row">APC-CT-001</th><td><code>files</code>, <code>web</code>, <code>github</code></td><td>No version is pinned, so the latest release runs every time.</td></tr>
+    <tr><td>Medium</td><th scope="row">APC-CT-004</th><td>whole file</td><td>Private data, content others write, and a way out are all present together.</td></tr>
+    <tr><td>Low</td><th scope="row">APC-ID-002</th><td><code>internal</code></td><td>A fixed token, so the server sees the token's owner, not the person.</td></tr>
+  </tbody>
+</table>
+<p>In the web check, the "What the agent can reach" table lights up the combined row, and "Show in config" jumps to the exact server block.</p>
+
+<h2>A careful setup</h2>
+<pre><code>{
+  "mcpServers": {
+    "files": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-filesystem@2025.1.14", "/Users/jane/projects/app"]
+    },
+    "github": {
+      "command": "docker",
+      "args": ["run", "-i", "--rm", "-e", "GITHUB_PERSONAL_ACCESS_TOKEN",
+               "ghcr.io/github/github-mcp-server:v0.5.0"],
+      "env": { "GITHUB_PERSONAL_ACCESS_TOKEN": "${env:GITHUB_TOKEN}" }
+    }
+  }
+}</code></pre>
+<p>One finding remains, at medium severity: <strong>APC-CT-004</strong>. The GitHub server reads content others write (issues, pull requests), holds access to private repositories, and can write back. Together with the file server, that is all three. This is a real trade-off, not a mistake, and the tool says so plainly: the fix is to split the setup or require approval for outbound actions.</p>
+
+<h2>What changed between them</h2>
+<ul>
+  <li>The folder is one project, not the home folder.</li>
+  <li>Nothing runs without asking.</li>
+  <li>Versions are pinned.</li>
+  <li>The token comes from the environment, so it is not in the file.</li>
+  <li>The remote server over plain http is gone.</li>
+</ul>
+<p>Evidence is "not assessable" in both. Neither file can show what gets recorded when the agent acts.</p>

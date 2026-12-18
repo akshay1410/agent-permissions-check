@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'none'; form-action 'none'; base-uri 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="What the tool reads, how it decides, what it cannot see, and what other signals could show about agent identity.">
+  <title>How it works | Agent permissions check</title>
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <a class="skip" href="#content">Skip to the content</a>
+  <header class="top">
+    <a class="brand" href="../">
+      <svg class="logo" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 2.5l8 3v6c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10v-6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>
+      <span class="brand-name">Agent permissions check</span>
+    </a>
+    <nav class="nav" aria-label="Main"><ul><li><a href="../">Check a config</a></li><li><a href="../how-it-works/" aria-current="page">How it works</a></li><li><a href="../cli/">Use the CLI</a></li><li><a href="../examples/">Examples</a></li><li><a href="../rules/">Rules</a></li><li><a href="../troubleshooting/">Troubleshooting</a></li><li><a href="../articles/">Articles</a></li><li><a href="https://github.com/akshay1410/agent-permissions-check" rel="noopener noreferrer">GitHub</a></li></ul></nav>
+  </header>
+  <main id="content" class="doc">
+<h1>How it works</h1>
+<p class="lead">The tool reads an MCP or agent config file, works out what each server lets an agent do, runs a small set of rules, and groups the results under five governance controls. It never starts a server and never makes a network request.</p>
+
+<figure class="card diagram">
+  <figcaption>From config file to report</figcaption>
+  <svg viewBox="0 0 780 110" role="img" aria-labelledby="flow-title flow-desc">
+    <title id="flow-title">From config file to report</title>
+    <desc id="flow-desc">Five steps in a row: your config, parse, recognise servers, run rules, report.</desc>
+    <defs>
+      <marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0l8 4-8 4z" class="arrowhead"/></marker>
+    </defs>
+    <g class="links">
+      <line x1="132" y1="40" x2="162" y2="40" marker-end="url(#arrow)"/>
+      <line x1="294" y1="40" x2="324" y2="40" marker-end="url(#arrow)"/>
+      <line x1="456" y1="40" x2="486" y2="40" marker-end="url(#arrow)"/>
+      <line x1="618" y1="40" x2="648" y2="40" marker-end="url(#arrow)"/>
+    </g>
+    <g class="actor"><rect x="0" y="14" width="132" height="52" rx="8"/><text x="66" y="38">Your config</text><text class="sub" x="66" y="55">.mcp.json</text></g>
+    <g class="gate"><rect x="162" y="14" width="132" height="52" rx="8"/><text x="228" y="38">Parse</text><text class="sub" x="228" y="55">comments allowed</text></g>
+    <g class="gate"><rect x="324" y="14" width="132" height="52" rx="8"/><text x="390" y="38">Recognise</text><text class="sub" x="390" y="55">what each server does</text></g>
+    <g class="gate"><rect x="486" y="14" width="132" height="52" rx="8"/><text x="552" y="38">Run rules</text><text class="sub" x="552" y="55">8 checks</text></g>
+    <g class="actor"><rect x="648" y="14" width="132" height="52" rx="8"/><text x="714" y="38">Report</text><text class="sub" x="714" y="55">5 controls</text></g>
+    <g class="evidence"><rect x="0" y="82" width="780" height="26" rx="8"/><text x="390" y="100">All of this happens on your machine. Nothing is sent anywhere.</text></g>
+  </svg>
+</figure>
+
+<h2>The steps</h2>
+<ol class="steps">
+  <li><strong>Read.</strong> The file is read as JSON with comments and trailing commas allowed. The tool looks for servers under <code>mcpServers</code> (Claude, Cursor, Windsurf, Gemini CLI), <code>servers</code> (VS Code), <code>mcp.servers</code>, and per-project <code>projects.*.mcpServers</code> in <code>~/.claude.json</code>. Disabled servers are ignored.</li>
+  <li><strong>Recognise.</strong> Each server is matched against a small built-in list of 19 well-known servers (filesystem, GitHub, web fetch, Slack, PostgreSQL and others). A match tells the tool whether the server reads private data, reads content that other people can write, or can send data out. A server that is not on the list is shown as "not recognised" and is never guessed at.</li>
+  <li><strong>Check.</strong> Eight rules look at the server entries: written-in credentials, fixed tokens, broad folder access, auto-approved tools, unpinned launchers, plain http, risky container flags, and the combination of all three risky capabilities. See the <a href="../rules/">rule list</a>.</li>
+  <li><strong>Report.</strong> Findings are grouped under identity, authorisation, approval, containment and evidence. Every finding says what was found, why it matters, and what to change. Secret values are never printed.</li>
+</ol>
+
+<h2>The five controls</h2>
+<table class="plain">
+  <thead><tr><th scope="col">Control</th><th scope="col">The question</th><th scope="col">What a config file can show</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">Identity</th><td>Who is acting, and on whose behalf?</td><td>Whether credentials are written into the file, and whether a remote server uses a fixed token instead of the person's own sign-in.</td></tr>
+    <tr><th scope="row">Authorisation</th><td>May this call run, with these arguments, for this person?</td><td>How wide the access is, for example a whole home folder instead of one project.</td></tr>
+    <tr><th scope="row">Approval</th><td>Must a person confirm this?</td><td>Tools set to run without asking.</td></tr>
+    <tr><th scope="row">Containment</th><td>What can it reach if it misbehaves?</td><td>Unpinned server code, plain http, container flags, and the three-capability combination.</td></tr>
+    <tr><th scope="row">Evidence</th><td>What happened, and for whom?</td><td>Nothing. Records are made at runtime, so the tool reports "not assessable" instead of passing it.</td></tr>
+  </tbody>
+</table>
+
+<h2 id="what-a-clean-result-means">What a clean result means</h2>
+<p class="callout">A clean result means none of the eight rules matched what is written in the file. It does not mean the setup is safe. The tool cannot see what a server does when it runs, which tools it exposes, what a token is allowed to do, or what is recorded.</p>
+
+<h2 id="identity-signals">Is a config file the only way to check agent identity?</h2>
+<p>No, and for identity it is the weakest signal. A config file shows <em>how an agent is set up to authenticate</em>. It cannot show <em>who is actually acting</em> when a call is made. That needs evidence from the running system. These are the sources, and what each one can answer:</p>
+<table class="plain">
+  <thead><tr><th scope="col">Signal</th><th scope="col">What it can answer</th><th scope="col">Status here</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">Config file</th><td>Are secrets written in the file? Is there a fixed token? Does anything run unattended?</td><td>Built. This is what the tool does today.</td></tr>
+    <tr><th scope="row">The token itself</th><td>Who is the subject, is there an acting-party claim, which audience and scopes does it carry, when does it expire? A token meant for one service should not be accepted by another.</td><td>Not built. Planned as a paste-a-token check that decodes locally and never sends it anywhere.</td></tr>
+    <tr><th scope="row">The server's sign-in metadata</th><td>Does a remote server advertise OAuth, and does it name the resource a token is for?</td><td>Not built. Needs a network request, so it would be a separate, opt-in command.</td></tr>
+    <tr><th scope="row">Logs and traces</th><td>Does each action record who asked, which agent acted, what was called, with which arguments, whether it was allowed, and what came back? This is the evidence control.</td><td>Not built. Planned as a paste-a-log check that looks for those fields.</td></tr>
+    <tr><th scope="row">Other config sources</th><td>Agent permission files (for example Claude Code settings), editor settings, container and deployment files for agent services.</td><td>Not built. The config reader is the part most easily extended.</td></tr>
+    <tr><th scope="row">Runtime enforcement</th><td>Whether a gateway or the server actually refuses a call that should be refused.</td><td>Out of scope. Static checks cannot prove this.</td></tr>
+  </tbody>
+</table>
+<p>The articles <a href="https://akshay1410.github.io/writing/2026/12/who-is-acting-user-agent-service/" rel="noopener noreferrer">The agent made the call. Whose name is on it?</a> and <a href="https://akshay1410.github.io/writing/2026/12/what-to-record-for-every-agent-action/" rel="noopener noreferrer">What to record for every agent action</a> explain the reasoning.</p>
+
+<h2>Privacy and safety</h2>
+<ul>
+  <li>The web page has a content policy that blocks all network requests. You can save the page and use it offline.</li>
+  <li>Config text is only ever shown back to you as text. It is never inserted as HTML.</li>
+  <li>The command line tool reads files you point it at and prints a report. It has no telemetry and no dependencies.</li>
+  <li>Secret values in a config are detected, but only the name of the setting is reported.</li>
+</ul>
+
+  </main>
+  <footer class="foot">
+    <p>Open source under Apache-2.0: <a href="https://github.com/akshay1410/agent-permissions-check" rel="noopener noreferrer">source and issues</a>. Written to go with the <a href="https://akshay1410.github.io/framework/" rel="noopener noreferrer">five-control framework</a> and the <a href="https://akshay1410.github.io/writing/" rel="noopener noreferrer">articles</a>. Results are indicators from a config file; a clean result does not mean a setup is safe.</p>
+  </footer>
+</body>
+</html>

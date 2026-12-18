@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'none'; form-action 'none'; base-uri 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="The articles and framework behind the checks, grouped by the control they explain.">
+  <title>Articles | Agent permissions check</title>
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <a class="skip" href="#content">Skip to the content</a>
+  <header class="top">
+    <a class="brand" href="../">
+      <svg class="logo" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 2.5l8 3v6c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10v-6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>
+      <span class="brand-name">Agent permissions check</span>
+    </a>
+    <nav class="nav" aria-label="Main"><ul><li><a href="../">Check a config</a></li><li><a href="../how-it-works/">How it works</a></li><li><a href="../cli/">Use the CLI</a></li><li><a href="../examples/">Examples</a></li><li><a href="../rules/">Rules</a></li><li><a href="../troubleshooting/">Troubleshooting</a></li><li><a href="../articles/" aria-current="page">Articles</a></li><li><a href="https://github.com/akshay1410/agent-permissions-check" rel="noopener noreferrer">GitHub</a></li></ul></nav>
+  </header>
+  <main id="content" class="doc">
+<h1>The thinking behind the checks</h1>
+<p class="lead">This tool is the practical side of a set of articles on agent identity and governance. Start with the framework, then read whichever control a finding points at.</p>
+
+<div class="cards">
+  <a class="card linkcard" href="https://akshay1410.github.io/framework/" rel="noopener noreferrer">
+    <h2>The five-control framework</h2>
+    <p class="muted">Identity, authorisation, approval, containment and evidence, with the question each one answers.</p>
+  </a>
+  <a class="card linkcard" href="https://akshay1410.github.io/writing/" rel="noopener noreferrer">
+    <h2>All articles</h2>
+    <p class="muted">The full reading list, including the ten-part foundations series.</p>
+  </a>
+</div>
+
+<h2>By control</h2>
+<table class="plain">
+  <thead><tr><th scope="col">Control</th><th scope="col">Read</th></tr></thead>
+  <tbody>
+    <tr>
+      <th scope="row">Identity</th>
+      <td>
+        <a href="https://akshay1410.github.io/writing/2026/12/who-is-acting-user-agent-service/" rel="noopener noreferrer">The agent made the call. Whose name is on it?</a><br>
+        <a href="https://akshay1410.github.io/writing/2026/12/authentication-and-authorisation-for-tools/" rel="noopener noreferrer">Authentication and authorisation for tools, in plain terms</a>
+      </td>
+    </tr>
+    <tr>
+      <th scope="row">Authorisation, approval, containment</th>
+      <td>
+        <a href="https://akshay1410.github.io/writing/2026/12/the-control-map/" rel="noopener noreferrer">The control map: where governance actually sits</a><br>
+        <a href="https://akshay1410.github.io/writing/2026/12/what-can-go-wrong-with-agents/" rel="noopener noreferrer">What can go wrong with agents: a short threat overview</a>
+      </td>
+    </tr>
+    <tr>
+      <th scope="row">Evidence</th>
+      <td><a href="https://akshay1410.github.io/writing/2026/12/what-to-record-for-every-agent-action/" rel="noopener noreferrer">What to record for every agent action</a></td>
+    </tr>
+    <tr>
+      <th scope="row">MCP and tools</th>
+      <td>
+        <a href="https://akshay1410.github.io/writing/2026/12/what-mcp-is-and-what-it-leaves-to-you/" rel="noopener noreferrer">What MCP is, and what it leaves to you</a><br>
+        <a href="https://akshay1410.github.io/writing/2026/12/how-an-agent-calls-a-tool/" rel="noopener noreferrer">How an agent calls a tool</a>
+      </td>
+    </tr>
+    <tr>
+      <th scope="row">Background</th>
+      <td>
+        <a href="https://akshay1410.github.io/writing/2026/12/what-ai-governance-covers/" rel="noopener noreferrer">What AI governance covers, and why agents change it</a><br>
+        <a href="https://akshay1410.github.io/writing/2026/12/models-workflows-agents/" rel="noopener noreferrer">Models, workflows and agents: where the risk starts</a><br>
+        <a href="https://akshay1410.github.io/writing/2026/12/agent-frameworks-compared-by-control-points/" rel="noopener noreferrer">How agent frameworks differ, compared by where you can intervene</a>
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+  </main>
+  <footer class="foot">
+    <p>Open source under Apache-2.0: <a href="https://github.com/akshay1410/agent-permissions-check" rel="noopener noreferrer">source and issues</a>. Written to go with the <a href="https://akshay1410.github.io/framework/" rel="noopener noreferrer">five-control framework</a> and the <a href="https://akshay1410.github.io/writing/" rel="noopener noreferrer">articles</a>. Results are indicators from a config file; a clean result does not mean a setup is safe.</p>
+  </footer>
+</body>
+</html>

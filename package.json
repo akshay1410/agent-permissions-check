@@ -21,9 +21,11 @@
     "node": ">=20"
   },
   "scripts": {
-    "build": "npm run build:cli && npm run build:web",
+    "build": "npm run build:cli && npm run build:site",
     "build:cli": "esbuild src/cli.ts --bundle --platform=node --format=esm --target=node20 --outfile=dist/cli.js --banner:js=\"#!/usr/bin/env node\"",
     "build:web": "esbuild src/web/main.ts --bundle --format=iife --target=es2022 --minify --outfile=site/app.js",
+    "build:pages": "tsx scripts/build-pages.ts",
+    "build:site": "npm run build:web && npm run build:pages",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "check": "npm run typecheck && npm run test",

@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'none'; form-action 'none'; base-uri 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="Install, run, options, output formats, exit codes and a CI example for the apc command line tool.">
+  <title>Use the CLI | Agent permissions check</title>
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <a class="skip" href="#content">Skip to the content</a>
+  <header class="top">
+    <a class="brand" href="../">
+      <svg class="logo" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 2.5l8 3v6c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10v-6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>
+      <span class="brand-name">Agent permissions check</span>
+    </a>
+    <nav class="nav" aria-label="Main"><ul><li><a href="../">Check a config</a></li><li><a href="../how-it-works/">How it works</a></li><li><a href="../cli/" aria-current="page">Use the CLI</a></li><li><a href="../examples/">Examples</a></li><li><a href="../rules/">Rules</a></li><li><a href="../troubleshooting/">Troubleshooting</a></li><li><a href="../articles/">Articles</a></li><li><a href="https://github.com/akshay1410/agent-permissions-check" rel="noopener noreferrer">GitHub</a></li></ul></nav>
+  </header>
+  <main id="content" class="doc">
+<h1>Use the command line tool</h1>
+<p class="lead">The <code>apc</code> command checks config files on your machine and prints a report. Use it for a quick look, or in CI to fail a build on serious findings.</p>
+
+<h2>Run it</h2>
+<p>It is not on npm yet, so run it from a clone. You need Node 20 or later.</p>
+<pre><code>git clone https://github.com/akshay1410/agent-permissions-check.git
+cd agent-permissions-check
+npm install
+npm run build:cli
+
+# check the examples that ship with the repo
+node dist/cli.js examples/risky
+
+# check the current folder
+node dist/cli.js
+
+# check your own configs in your home folder (Claude, Cursor, Windsurf, Gemini)
+node dist/cli.js --user</code></pre>
+<p>Optional: <code>npm link</code> inside the clone makes the short command <code>apc</code> available everywhere.</p>
+
+<h2>Which files it looks at</h2>
+<p>With no path it checks the current folder. Give it a file or a folder: a folder means the well-known config files inside it.</p>
+<table class="plain">
+  <thead><tr><th scope="col">Where</th><th scope="col">Files</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">Project folder</th><td><code>.mcp.json</code> (Claude Code), <code>.cursor/mcp.json</code>, <code>.vscode/mcp.json</code>, <code>.gemini/settings.json</code></td></tr>
+    <tr><th scope="row">Home folder (with <code>--user</code>)</th><td><code>~/.cursor/mcp.json</code>, <code>~/.claude.json</code>, <code>~/.codeium/windsurf/mcp_config.json</code>, <code>~/.gemini/settings.json</code></td></tr>
+    <tr><th scope="row">Claude Desktop (with <code>--user</code>)</th><td>macOS: <code>~/Library/Application Support/Claude/claude_desktop_config.json</code>. Windows: <code>%APPDATA%\Claude\claude_desktop_config.json</code>. Linux: <code>~/.config/Claude/claude_desktop_config.json</code></td></tr>
+  </tbody>
+</table>
+
+<h2>Options</h2>
+<table class="plain">
+  <thead><tr><th scope="col">Option</th><th scope="col">What it does</th></tr></thead>
+  <tbody>
+    <tr><th scope="row"><code>--user</code></th><td>Also check the config files in your home folder.</td></tr>
+    <tr><th scope="row"><code>--format text|json|markdown</code></th><td>Choose the output. Text is the default. Markdown is a report you can paste into a pull request or ticket. JSON is for scripts.</td></tr>
+    <tr><th scope="row"><code>--verbose</code></th><td>Add the reasoning and a reference link to each finding. The default output is compact.</td></tr>
+    <tr><th scope="row"><code>--fail-on high|medium|low|none</code></th><td>Exit with code 1 when a finding is at least this severe. The default is <code>none</code>.</td></tr>
+    <tr><th scope="row"><code>--no-color</code></th><td>Turn off colours. Colours are also off when output is piped or when <code>NO_COLOR</code> is set.</td></tr>
+    <tr><th scope="row"><code>-h</code>, <code>-v</code></th><td>Show help, or the version.</td></tr>
+  </tbody>
+</table>
+
+<h2>Exit codes</h2>
+<table class="plain">
+  <thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">0</th><td>Finished, and no finding met the <code>--fail-on</code> level.</td></tr>
+    <tr><th scope="row">1</th><td>At least one finding met the <code>--fail-on</code> level.</td></tr>
+    <tr><th scope="row">2</th><td>Usage error, a path that does not exist, a file that cannot be read, or no config files found.</td></tr>
+  </tbody>
+</table>
+
+<h2>Reading the output</h2>
+<pre><code>examples/risky/.mcp.json  Claude Code (project), 4 servers
+
+  What this setup lets an agent do
+    files (Filesystem): read, write, move and delete files in the folders it is given
+      Runs without asking: read_file, write_file
+    ...
+
+  Findings (10)
+    HIGH    Tools run without asking
+            APC-AP-001, approval, server files
+            Auto-approves tools that look like they change things: write_file.
+            Fix: Remove the auto-approve entry, or limit it to read-only tools. ...
+
+Controls
+  identity       3 findings
+  authorisation  1 finding
+  approval       1 finding
+  containment    5 findings
+  evidence       not assessable from a config file</code></pre>
+<p>The first block says what the setup lets an agent do, in plain words. Then each finding has a severity, a title, the rule id, the control and the server, a one-line message, and a fix. The last block is the five controls.</p>
+
+<h2>Use it in CI</h2>
+<p>This job checks out the tool next to your code, builds it, and fails the build if there is a high-severity finding in the repository's config files.</p>
+<pre><code>name: Agent config check
+on: [pull_request]
+jobs:
+  apc:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: akshay1410/agent-permissions-check
+          path: apc
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: cd apc &amp;&amp; npm ci &amp;&amp; npm run build:cli
+      - run: node apc/dist/cli.js . --fail-on high</code></pre>
+<p>A published package and a ready-made GitHub Action are on the roadmap, not built yet.</p>
+
+<h2>JSON output</h2>
+<p>With <code>--format json</code> the output has <code>files</code>, <code>findings</code>, <code>controls</code> and a <code>disclaimer</code>. Each finding has <code>ruleId</code>, <code>severity</code>, <code>control</code>, <code>server</code>, <code>title</code>, <code>message</code>, <code>rationale</code>, <code>fix</code> and <code>learnMore</code>. Secret values are not included.</p>
+<pre><code>node dist/cli.js . --format json | jq '.findings[] | select(.severity=="high") | .ruleId'</code></pre>
+
+  </main>
+  <footer class="foot">
+    <p>Open source under Apache-2.0: <a href="https://github.com/akshay1410/agent-permissions-check" rel="noopener noreferrer">source and issues</a>. Written to go with the <a href="https://akshay1410.github.io/framework/" rel="noopener noreferrer">five-control framework</a> and the <a href="https://akshay1410.github.io/writing/" rel="noopener noreferrer">articles</a>. Results are indicators from a config file; a clean result does not mean a setup is safe.</p>
+  </footer>
+</body>
+</html>

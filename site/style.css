@@ -303,6 +303,71 @@ textarea.dragging { border-color: var(--accent); background: var(--accent-soft);
 .code li.flag.info { border-left-color: var(--info); }
 .code li.focus { outline: 2px solid var(--focus); outline-offset: -2px; }
 
+/* ------------------------------------------------------------ navigation */
+
+a.brand { text-decoration: none; }
+.nav { flex: 1 1 auto; }
+.nav ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 2px 4px; }
+.nav a {
+  display: block; padding: 6px 10px; border-radius: 6px; color: var(--muted);
+  text-decoration: none; font-size: 0.875rem; font-weight: 550;
+}
+.nav a:hover { background: var(--surface-2); color: var(--ink); }
+.nav a[aria-current="page"] { color: var(--accent); background: var(--accent-soft); }
+
+/* ------------------------------------------------------------ cards that link */
+
+.cards { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.linkcard { text-decoration: none; color: inherit; align-content: start; }
+.linkcard:hover { border-color: var(--accent); }
+.linkcard h2 { font-size: 1rem; color: var(--accent); }
+
+/* ------------------------------------------------------------ documentation pages */
+
+.doc { max-width: 880px; margin: 0 auto; padding: 8px 20px 40px; }
+.doc h1 { font-size: 2rem; margin: 8px 0 12px; }
+.doc h2 { font-size: 1.25rem; margin: 36px 0 10px; scroll-margin-top: 16px; }
+.doc p, .doc li { max-width: 72ch; }
+.doc p + p { margin-top: 10px; }
+.doc ul, .doc ol { padding-left: 22px; display: grid; gap: 8px; }
+.doc .lead { font-size: 1.08rem; color: var(--muted); margin-bottom: 20px; }
+.doc code {
+  font: 0.86em var(--mono); background: var(--surface-2); border: 1px solid var(--line);
+  padding: 0 5px; border-radius: 4px;
+}
+.doc pre {
+  background: var(--surface-2); border: 1px solid var(--line); border-radius: 8px;
+  padding: 14px; overflow-x: auto; margin: 12px 0;
+}
+.doc pre code { background: none; border: 0; padding: 0; font-size: 12.5px; line-height: 1.6; }
+.doc .callout { max-width: none; margin-top: 8px; }
+.doc .diagram { margin: 16px 0; }
+.diagram text.sub { font-size: 10.5px; font-weight: 500; fill: var(--muted); }
+.diagram .actor text:not(.sub), .diagram .gate text:not(.sub) { font-size: 13px; }
+
+table.plain { width: 100%; border-collapse: collapse; font-size: 0.9rem; margin: 12px 0; display: block; overflow-x: auto; }
+table.plain th, table.plain td { padding: 9px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+table.plain thead th { background: var(--surface-2); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+table.plain tbody th { font-weight: 650; white-space: nowrap; }
+table.plain td { min-width: 140px; }
+
+.steps { counter-reset: step; list-style: none; padding-left: 0; }
+.steps li { counter-increment: step; position: relative; padding-left: 40px; }
+.steps li::before {
+  content: counter(step); position: absolute; left: 0; top: 0; width: 26px; height: 26px; border-radius: 50%;
+  display: grid; place-items: center; font-size: 0.8rem; font-weight: 700;
+  background: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent);
+}
+
+.rule { border-top: 1px solid var(--line); margin-top: 8px; }
+.rule h2 { font-size: 1.05rem; margin-top: 22px; }
+.rule p { margin-top: 8px; }
+
+.qa { border: 1px solid var(--line); border-radius: 8px; background: var(--surface); margin: 8px 0; }
+.qa summary { padding: 11px 14px; cursor: pointer; font-weight: 600; }
+.qa[open] summary { border-bottom: 1px solid var(--line); }
+.qa p { padding: 12px 14px; margin: 0; }
+
 /* ------------------------------------------------------------ footer */
 
 .foot { max-width: 1240px; margin: 0 auto; padding: 8px 20px 32px; font-size: 0.8rem; color: var(--muted); }

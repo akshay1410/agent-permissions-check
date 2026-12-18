@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'none'; form-action 'none'; base-uri 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="A risky config and a careful one, side by side, with the findings the tool reports for each.">
+  <title>Examples | Agent permissions check</title>
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <a class="skip" href="#content">Skip to the content</a>
+  <header class="top">
+    <a class="brand" href="../">
+      <svg class="logo" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 2.5l8 3v6c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10v-6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>
+      <span class="brand-name">Agent permissions check</span>
+    </a>
+    <nav class="nav" aria-label="Main"><ul><li><a href="../">Check a config</a></li><li><a href="../how-it-works/">How it works</a></li><li><a href="../cli/">Use the CLI</a></li><li><a href="../examples/" aria-current="page">Examples</a></li><li><a href="../rules/">Rules</a></li><li><a href="../troubleshooting/">Troubleshooting</a></li><li><a href="../articles/">Articles</a></li><li><a href="https://github.com/akshay1410/agent-permissions-check" rel="noopener noreferrer">GitHub</a></li></ul></nav>
+  </header>
+  <main id="content" class="doc">
+<h1>Examples</h1>
+<p class="lead">Two configs from the repository's <code>examples/</code> folder. The tokens in them are fake. Try either one in the <a href="../">web check</a> by pasting it, or run <code>node dist/cli.js examples/risky</code>.</p>
+
+<h2>A risky setup</h2>
+<p>Four servers. It looks ordinary, which is the point: each choice is common.</p>
+<pre><code>{
+  "mcpServers": {
+    "files": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-filesystem", "/Users/jane"],
+      "alwaysAllow": ["read_file", "write_file"]
+    },
+    "web": { "command": "uvx", "args": ["mcp-server-fetch"] },
+    "github": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-github@latest"],
+      "env": { "GITHUB_PERSONAL_ACCESS_TOKEN": "example-not-a-real-token-1234" }
+    },
+    "internal": {
+      "url": "http://tools.example.com/mcp",
+      "headers": { "Authorization": "Bearer example-not-a-real-token-5678" }
+    }
+  }
+}</code></pre>
+<p>The tool reports 10 findings: 5 high, 4 medium, 1 low.</p>
+<table class="plain">
+  <thead><tr><th scope="col">Severity</th><th scope="col">Rule</th><th scope="col">Server</th><th scope="col">What it means here</th></tr></thead>
+  <tbody>
+    <tr><td>High</td><th scope="row">APC-AP-001</th><td><code>files</code></td><td><code>write_file</code> is set to run without asking.</td></tr>
+    <tr><td>High</td><th scope="row">APC-AZ-001</th><td><code>files</code></td><td>The server can reach the whole home folder, not one project.</td></tr>
+    <tr><td>High</td><th scope="row">APC-CT-002</th><td><code>internal</code></td><td>A token is sent over plain http.</td></tr>
+    <tr><td>High</td><th scope="row">APC-ID-001</th><td><code>github</code></td><td>The GitHub token is written in the file.</td></tr>
+    <tr><td>High</td><th scope="row">APC-ID-001</th><td><code>internal</code></td><td>The Authorization header is written in the file.</td></tr>
+    <tr><td>Medium</td><th scope="row">APC-CT-001</th><td><code>files</code>, <code>web</code>, <code>github</code></td><td>No version is pinned, so the latest release runs every time.</td></tr>
+    <tr><td>Medium</td><th scope="row">APC-CT-004</th><td>whole file</td><td>Private data, content others write, and a way out are all present together.</td></tr>
+    <tr><td>Low</td><th scope="row">APC-ID-002</th><td><code>internal</code></td><td>A fixed token, so the server sees the token's owner, not the person.</td></tr>
+  </tbody>
+</table>
+<p>In the web check, the "What the agent can reach" table lights up the combined row, and "Show in config" jumps to the exact server block.</p>
+
+<h2>A careful setup</h2>
+<pre><code>{
+  "mcpServers": {
+    "files": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-filesystem@2025.1.14", "/Users/jane/projects/app"]
+    },
+    "github": {
+      "command": "docker",
+      "args": ["run", "-i", "--rm", "-e", "GITHUB_PERSONAL_ACCESS_TOKEN",
+               "ghcr.io/github/github-mcp-server:v0.5.0"],
+      "env": { "GITHUB_PERSONAL_ACCESS_TOKEN": "${env:GITHUB_TOKEN}" }
+    }
+  }
+}</code></pre>
+<p>One finding remains, at medium severity: <strong>APC-CT-004</strong>. The GitHub server reads content others write (issues, pull requests), holds access to private repositories, and can write back. Together with the file server, that is all three. This is a real trade-off, not a mistake, and the tool says so plainly: the fix is to split the setup or require approval for outbound actions.</p>
+
+<h2>What changed between them</h2>
+<ul>
+  <li>The folder is one project, not the home folder.</li>
+  <li>Nothing runs without asking.</li>
+  <li>Versions are pinned.</li>
+  <li>The token comes from the environment, so it is not in the file.</li>
+  <li>The remote server over plain http is gone.</li>
+</ul>
+<p>Evidence is "not assessable" in both. Neither file can show what gets recorded when the agent acts.</p>
+
+  </main>
+  <footer class="foot">
+    <p>Open source under Apache-2.0: <a href="https://github.com/akshay1410/agent-permissions-check" rel="noopener noreferrer">source and issues</a>. Written to go with the <a href="https://akshay1410.github.io/framework/" rel="noopener noreferrer">five-control framework</a> and the <a href="https://akshay1410.github.io/writing/" rel="noopener noreferrer">articles</a>. Results are indicators from a config file; a clean result does not mean a setup is safe.</p>
+  </footer>
+</body>
+</html>

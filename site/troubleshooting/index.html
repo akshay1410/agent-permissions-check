@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'none'; form-action 'none'; base-uri 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="Fixes for common problems with the web check and the command line tool, and answers to common questions.">
+  <title>Troubleshooting | Agent permissions check</title>
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <a class="skip" href="#content">Skip to the content</a>
+  <header class="top">
+    <a class="brand" href="../">
+      <svg class="logo" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 2.5l8 3v6c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10v-6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>
+      <span class="brand-name">Agent permissions check</span>
+    </a>
+    <nav class="nav" aria-label="Main"><ul><li><a href="../">Check a config</a></li><li><a href="../how-it-works/">How it works</a></li><li><a href="../cli/">Use the CLI</a></li><li><a href="../examples/">Examples</a></li><li><a href="../rules/">Rules</a></li><li><a href="../troubleshooting/" aria-current="page">Troubleshooting</a></li><li><a href="../articles/">Articles</a></li><li><a href="https://github.com/akshay1410/agent-permissions-check" rel="noopener noreferrer">GitHub</a></li></ul></nav>
+  </header>
+  <main id="content" class="doc">
+<h1>Troubleshooting and questions</h1>
+<p class="lead">Problems you may hit, and questions people ask.</p>
+
+<h2>The web check</h2>
+
+<details class="qa" open>
+  <summary>It says "not a config the tool can read yet"</summary>
+  <p>The text is not valid JSON. Paste the whole file, from the first <code>{</code> to the last <code>}</code>. Comments and trailing commas are fine. Common causes: a cut-off paste, a Markdown code fence (<code>```</code>) pasted along with the text, or a TOML or YAML file. Only JSON configs are supported.</p>
+</details>
+
+<details class="qa">
+  <summary>It says "No MCP servers found in this file"</summary>
+  <p>The JSON is valid but has no servers where the tool looks: <code>mcpServers</code>, <code>servers</code>, <code>mcp.servers</code>, or <code>projects.*.mcpServers</code>. Check you pasted the MCP section of the file, and that the servers are not all disabled.</p>
+</details>
+
+<details class="qa">
+  <summary>A server shows "not recognised"</summary>
+  <p>The tool only describes servers on a small built-in list of 19 (filesystem, GitHub, web fetch, Slack and a few others). For any other server it says nothing about what it can do, and it is left out of the "private data, untrusted content, way out" check. Rules about the entry itself, such as credentials, versions and http, still apply to it.</p>
+</details>
+
+<details class="qa">
+  <summary>"Copy fix" or "Copy summary" says "Copy not available"</summary>
+  <p>Browsers only allow copying from secure pages. Use the hosted page over https, or select the text by hand. Downloading the report still works.</p>
+</details>
+
+<details class="qa">
+  <summary>"Show in config" does nothing or marks too much</summary>
+  <p>The Annotated tab marks the whole block of the flagged server, not the exact line. If the same server name appears twice in the file, the first one is marked. Findings about the whole file, such as the three-capability combination, have no single location.</p>
+</details>
+
+<details class="qa">
+  <summary>Can I use the page without internet?</summary>
+  <p>Yes. Save the page and its two files (<code>style.css</code> and <code>app.js</code>), or build it from the repository with <code>npm run build:web</code>. The page makes no network requests.</p>
+</details>
+
+<h2>The command line tool</h2>
+
+<details class="qa">
+  <summary><code>apc: no MCP config files found</code></summary>
+  <p>The folder has none of the well-known files. Pass the file itself, for example <code>node dist/cli.js path/to/mcp.json</code>, or add <code>--user</code> to check your home-folder configs.</p>
+</details>
+
+<details class="qa">
+  <summary><code>apc: not found: ...</code></summary>
+  <p>A path you gave does not exist. The exit code is 2. Check the spelling and the current folder.</p>
+</details>
+
+<details class="qa">
+  <summary><code>command not found: apc</code></summary>
+  <p>The tool is not installed globally. Run <code>node dist/cli.js</code> from the clone, or run <code>npm link</code> there once to get the <code>apc</code> command.</p>
+</details>
+
+<details class="qa">
+  <summary><code>dist/cli.js</code> is missing</summary>
+  <p>Build it first: <code>npm install</code> then <code>npm run build:cli</code>.</p>
+</details>
+
+<details class="qa">
+  <summary>The output has strange characters like <code>[31m</code></summary>
+  <p>Colour codes are showing in a place that does not support them. Add <code>--no-color</code>, or set <code>NO_COLOR=1</code>. They are off automatically when output is piped.</p>
+</details>
+
+<details class="qa">
+  <summary>My CI job passes but findings were printed</summary>
+  <p>By default the tool exits 0 whatever it finds. Add <code>--fail-on high</code> (or <code>medium</code>, <code>low</code>) to fail the job.</p>
+</details>
+
+<h2>Questions</h2>
+
+<details class="qa">
+  <summary>Does it upload my config?</summary>
+  <p>No. The web page blocks network requests and the command line tool has no network code. You can check the source.</p>
+</details>
+
+<details class="qa">
+  <summary>Does a clean result mean my setup is safe?</summary>
+  <p>No. It means none of the eight rules matched what is in the file. It cannot see what a server does when it runs, what a token may do, or what is recorded.</p>
+</details>
+
+<details class="qa">
+  <summary>Why is Evidence always "not assessable"?</summary>
+  <p>Evidence is about what is recorded when an agent acts. That happens at runtime, not in a config file, so the tool will not pass it on a guess. See <a href="../how-it-works/#identity-signals">how it works</a> for what could check it.</p>
+</details>
+
+<details class="qa">
+  <summary>It flagged something I did on purpose</summary>
+  <p>Findings are indicators, not verdicts. Some trade-offs are reasonable, for example the three-capability combination in a tool you use alone on trusted data. The finding tells you what the risk is, so you can decide knowingly. There is no way to suppress a rule yet.</p>
+</details>
+
+<details class="qa">
+  <summary>Where do I report a bug or a wrong finding?</summary>
+  <p>Open an <a href="https://github.com/akshay1410/agent-permissions-check/issues" rel="noopener noreferrer">issue</a>. Remove any secrets from the config before pasting it. For security problems, see <a href="https://github.com/akshay1410/agent-permissions-check/blob/main/SECURITY.md" rel="noopener noreferrer">SECURITY.md</a>.</p>
+</details>
+
+  </main>
+  <footer class="foot">
+    <p>Open source under Apache-2.0: <a href="https://github.com/akshay1410/agent-permissions-check" rel="noopener noreferrer">source and issues</a>. Written to go with the <a href="https://akshay1410.github.io/framework/" rel="noopener noreferrer">five-control framework</a> and the <a href="https://akshay1410.github.io/writing/" rel="noopener noreferrer">articles</a>. Results are indicators from a config file; a clean result does not mean a setup is safe.</p>
+  </footer>
+</body>
+</html>

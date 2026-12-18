@@ -10,6 +10,8 @@ Status: early prototype. The rule set is small on purpose.
 
 Try it in the browser: [akshay1410.github.io/agent-permissions-check](https://akshay1410.github.io/agent-permissions-check/). Open it with `#sample` on the end to see a result straight away.
 
+Docs on the site: [how it works](https://akshay1410.github.io/agent-permissions-check/how-it-works/), [CLI](https://akshay1410.github.io/agent-permissions-check/cli/), [examples](https://akshay1410.github.io/agent-permissions-check/examples/), [rules](https://akshay1410.github.io/agent-permissions-check/rules/), [troubleshooting](https://akshay1410.github.io/agent-permissions-check/troubleshooting/) and [articles](https://akshay1410.github.io/agent-permissions-check/articles/).
+
 ![The check page before a config is pasted: a diagram of how a tool call is checked](docs/images/empty-light.png)
 
 ![A result: severity bar, the five controls, what each server can reach, and findings with fixes](docs/images/result-light.png)
@@ -57,9 +59,12 @@ These are indicators from the config file. The tool cannot see what a server doe
 
 ```
 npm run check      # typecheck and tests
-npm run build      # CLI in dist/, web page bundle in site/app.js
+npm run build      # CLI in dist/, web page bundle and docs pages in site/
+npm run build:site # web page bundle and docs pages only
 npm run survey -- <folder>   # count rule hits over a local folder of configs
 ```
+
+Docs pages are written in `content/*.html` and turned into `site/<name>/index.html` by `scripts/build-pages.ts`; edit the content files, not the generated output.
 
 Rules live in `src/core/rules/`. Each rule has an id, a control, a default severity, a rationale, a fix and a `check` function, and each needs tests in `test/rules.test.ts`. See [docs/PLAN.md](docs/PLAN.md) for the roadmap and [CONTRIBUTING.md](CONTRIBUTING.md).
 
