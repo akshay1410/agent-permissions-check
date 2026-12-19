@@ -194,7 +194,7 @@ describe('instruction file discovery', () => {
   put('big/SKILL.md', 'x'.repeat(300 * 1024));
 
   it('finds known instruction files, and skips READMEs, node_modules and huge files', () => {
-    const found = findInstructionFiles(root).files.map((f) => f.slice(root.length + 1)).sort();
+    const found = findInstructionFiles(root).files.map((f) => f.slice(root.length + 1).replace(/\\/g, '/')).sort();
     expect(found).toEqual(['.claude/commands/go.md', '.claude/skills/a/SKILL.md', '.cursor/rules/style.mdc', 'AGENTS.md']);
   });
 

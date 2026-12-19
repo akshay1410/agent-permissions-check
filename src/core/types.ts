@@ -147,8 +147,10 @@ export interface Finding {
   file: string;
   server?: string;
   pointer?: string;
-  /** 1-based line in the file, for findings in instruction files. */
+  /** 1-based first line in the file, when the finding can be placed. */
   line?: number;
+  /** 1-based last line, when the finding covers several lines. */
+  endLine?: number;
   learnMore?: string;
   owasp?: string[];
 }

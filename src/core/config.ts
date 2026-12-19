@@ -139,3 +139,26 @@ export function applyConfig(
     ...(notes.length > 0 ? { notes } : {}),
   };
 }
+
+/**
+ * Add one suppression to the text of an `.apc.json` file (or to a new one when
+ * `text` is undefined). Validates the rule id, reason and date the same way the
+ * loader does. Comments in an existing file are not kept.
+ */
+export function addSuppression(text: string | undefined, entry: Suppression): string {
+  if (!known.has(entry.rule)) throw new Error(`"${entry.rule}" is not a rule id. Run "apc rules" to list them.`);
+  if (entry.reason.trim().length < 3) throw new Error('give a reason, so the next reader knows why (--reason "...").');
+  if (entry.until !== undefined && !/^\d{4}-\d{2}-\d{2}$/.test(entry.until)) {
+    throw new Error('--until must look like 2026-12-31.');
+  }
+  const root: Rec = text === undefined ? {} : (parseJsonc(text) as Rec);
+  if (!isRec(root)) throw new Error('the existing config must be a JSON object.');
+  parseApcConfig(JSON.stringify(root));
+  const list = Array.isArray(root.suppress) ? [...root.suppress] : [];
+  const clean: Suppression = { rule: entry.rule, reason: entry.reason.trim() };
+  if (entry.server) clean.server = entry.server;
+  if (entry.file) clean.file = entry.file;
+  if (entry.until) clean.until = entry.until;
+  list.push(clean);
+  return `${JSON.stringify({ ...root, suppress: list }, null, 2)}\n`;
+}

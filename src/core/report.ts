@@ -1,3 +1,5 @@
+import { groupFindings, runSummary, summaryLine } from './group';
+import { rules } from './rules';
 import { summarise } from './summary';
 import type { Finding, ScanResult } from './types';
 
@@ -52,6 +54,7 @@ export function formatText(result: ScanResult, opts: TextOptions): string {
   const out: string[] = [];
   const explained = new Set<string>();
 
+  out.push(paint(c, 'bold', summaryLine(runSummary(result, rules.length))), '');
   for (const file of result.files) {
     const active = file.servers.filter((s) => !s.disabled).length;
     const settingsOnly = active === 0 && (file.instructions || file.agent || file.vscode);
@@ -78,14 +81,19 @@ export function formatText(result: ScanResult, opts: TextOptions): string {
     const forFile = result.findings.filter((f) => f.file === file.path);
     out.push('', paint(c, 'bold', `  Findings (${forFile.length})`));
     if (forFile.length === 0) out.push('    none');
-    for (const f of forFile) {
+    for (const group of groupFindings(forFile)) {
+      const f = group.first;
       const tag = paint(c, severityStyle(f.severity), f.severity.toUpperCase().padEnd(6));
-      out.push(`    ${tag}  ${f.title}`);
-      const where = [f.ruleId, f.control, f.server ? `server ${f.server}` : null, f.owasp?.length ? `OWASP ${f.owasp.join(' ')}` : null]
-        .filter(Boolean)
-        .join(', ');
-      out.push(paint(c, 'dim', `            ${where}`));
-      out.push(...wrap(f.message, w, 12));
+      const times = group.items.length > 1 ? paint(c, 'dim', `  (${group.items.length} places)`) : '';
+      out.push(`    ${tag}  ${f.title}${times}`);
+      const meta = [f.ruleId, f.control, f.owasp?.length ? `OWASP ${f.owasp.join(' ')}` : null].filter(Boolean).join(', ');
+      out.push(paint(c, 'dim', `            ${meta}`));
+      for (const item of group.items) {
+        const place = item.line ? `${item.file}:${item.line}` : item.pointer ? `${item.file} ${item.pointer}` : null;
+        const where = [place, item.server ? `server ${item.server}` : null].filter(Boolean).join(', ');
+        if (group.items.length > 1 || where) out.push(paint(c, 'dim', `            ${where || item.file}`));
+        out.push(...wrap(item.message, w, 14));
+      }
       out.push(...wrap(`Fix: ${f.fix}`, w, 12));
       if (opts.verbose && !explained.has(f.ruleId)) {
         explained.add(f.ruleId);
@@ -105,8 +113,20 @@ export function formatText(result: ScanResult, opts: TextOptions): string {
   for (const s of result.controls) {
     out.push(`  ${s.control.padEnd(14)} ${controlLabel(s.status, s.count)}`);
   }
-  if (!opts.verbose && result.findings.length > 0) {
-    out.push('', paint(c, 'dim', 'Run with --verbose for the reasoning behind each finding.'));
+  if (result.findings.length > 0) {
+    out.push(
+      '',
+      paint(
+        c,
+        'dim',
+        [
+          opts.verbose ? null : 'Run with --verbose for the reasoning behind each finding.',
+          'Accept a finding you have reviewed: apc ignore <rule> --server <name> --reason "why".',
+        ]
+          .filter(Boolean)
+          .join('\n'),
+      ),
+    );
   }
   out.push('', paint(c, 'dim', DISCLAIMER));
   return out.join('\n');
@@ -131,6 +151,7 @@ export function formatJson(result: ScanResult, toolVersion?: string): string {
       controls: result.controls,
       ...(result.suppressed ? { suppressed: result.suppressed } : {}),
       ...(result.notes ? { notes: result.notes } : {}),
+      run: runSummary(result, rules.length),
       disclaimer: DISCLAIMER,
     },
     null,
@@ -158,7 +179,7 @@ export function formatMarkdown(result: ScanResult): string {
     out.push(`### Findings (${forFile.length})`, '');
     if (forFile.length === 0) out.push('None.', '');
     for (const f of forFile) {
-      const where = f.server ? `, server \`${f.server}\`` : '';
+      const where = `${f.line ? `, ${f.file}:${f.line}` : ''}${f.server ? `, server \`${f.server}\`` : ''}`;
       out.push(
         `- **${f.severity.toUpperCase()}** ${f.title} (\`${f.ruleId}\`, ${f.control}${where}${f.owasp?.length ? `, OWASP ${f.owasp.join(' ')}` : ''})`,
         `  - ${f.message}`,

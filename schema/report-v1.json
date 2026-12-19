@@ -41,6 +41,20 @@
       }
     },
     "notes": { "type": "array", "items": { "type": "string" } },
+    "run": {
+      "type": "object",
+      "required": ["files", "servers", "findings", "bySeverity", "byControl", "byRule", "suppressed", "rulesChecked"],
+      "properties": {
+        "files": { "type": "integer", "minimum": 0 },
+        "servers": { "type": "integer", "minimum": 0 },
+        "findings": { "type": "integer", "minimum": 0 },
+        "bySeverity": { "type": "object", "additionalProperties": { "type": "integer", "minimum": 0 } },
+        "byControl": { "type": "object", "additionalProperties": { "type": "integer", "minimum": 0 } },
+        "byRule": { "type": "object", "additionalProperties": { "type": "integer", "minimum": 0 } },
+        "suppressed": { "type": "integer", "minimum": 0 },
+        "rulesChecked": { "type": "integer", "minimum": 1 }
+      }
+    },
     "disclaimer": { "type": "string" }
   },
   "$defs": {
@@ -91,6 +105,7 @@
         "server": { "type": "string" },
         "pointer": { "type": "string" },
         "line": { "type": "integer", "minimum": 1 },
+        "endLine": { "type": "integer", "minimum": 1 },
         "learnMore": { "type": "string" },
         "owasp": { "type": "array", "items": { "type": "string" } }
       }

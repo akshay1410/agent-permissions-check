@@ -6,11 +6,12 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { compareLock, makeLock, parseLock } from './core/lock';
 import pkg from '../package.json';
-import { applyConfig, EMPTY_CONFIG, parseApcConfig, type ApcConfig } from './core/config';
+import { addSuppression, applyConfig, EMPTY_CONFIG, parseApcConfig, type ApcConfig } from './core/config';
 import { meetsThreshold, scan, SEVERITY_RANK, summariseControls } from './core/engine';
 import { findRule, formatRuleExplain, formatRuleList } from './core/explain';
 import { formatFixes, formatFixesJson, suggestFixes } from './core/fixes';
 import { parseConfig } from './core/parse';
+import { withLocations } from './core/group';
 import { formatJson, formatMarkdown, formatText } from './core/report';
 import { applyBaseline, formatGitlab, formatJunit, makeBaseline, parseBaseline } from './core/ci-formats';
 import { redactConfig } from './core/redact';
@@ -35,6 +36,8 @@ Usage
   apc token [-|file] [options]
   apc rules                 List every rule
   apc explain <rule-id>     Why a rule exists and how to fix it
+  apc ignore <rule> --reason "why" [--server <name>] [--file <path>] [--until <date>]
+                            Accept a reviewed finding in .apc.json, with a reason
   apc init [--ci]           Create a starter .apc.json (and a GitHub workflow with --ci)
   apc redact [-|file]       Print a config with credentials replaced; review before sharing
   apc serve [--port N] [--no-open]
@@ -74,6 +77,7 @@ Options
                       gitlab for the GitLab Code Quality report.
   --write-baseline <file>
                       Save the current findings as a baseline and exit 0.
+  -o, --output <file> Write the report to a file instead of the terminal.
   --baseline <file>   Report only findings that are not in the baseline.
   --ignore <ids>      Hide these rules, comma separated (for example APC-CT-001)
   --config <file>     Read settings from this file (default: .apc.json if present)
@@ -246,7 +250,7 @@ function shownPath(cwd: string, abs: string): string {
   return abs === home || abs.startsWith(`${home}/`) ? `~${abs.slice(home.length)}` : abs;
 }
 
-const SUBCOMMANDS = ['probe', 'packages', 'fix', 'lock', 'verify', 'token', 'serve', 'rules', 'explain', 'redact', 'init'];
+const SUBCOMMANDS = ['probe', 'packages', 'fix', 'lock', 'verify', 'token', 'serve', 'rules', 'explain', 'redact', 'init', 'ignore'];
 
 function useColor(noColorFlag: boolean): boolean {
   return !noColorFlag && !process.env.NO_COLOR && Boolean(process.stdout.isTTY);
@@ -614,6 +618,42 @@ async function main(): Promise<void> {
     }
     return;
   }
+  if (sub === 'ignore') {
+    let args;
+    try {
+      args = parseArgs({
+        args: process.argv.slice(3),
+        allowPositionals: true,
+        options: {
+          server: { type: 'string' },
+          file: { type: 'string' },
+          reason: { type: 'string' },
+          until: { type: 'string' },
+          config: { type: 'string', default: '.apc.json' },
+        },
+      });
+    } catch (err) {
+      return fail((err as Error).message);
+    }
+    const rule = args.positionals[0];
+    if (!rule) return fail('usage: apc ignore <rule> --reason "why" [--server <name>] [--file <path>] [--until 2026-12-31]');
+    const path = args.values.config as string;
+    try {
+      const existing = existsSync(path) ? readFileSync(path, 'utf8') : undefined;
+      const next = addSuppression(existing, {
+        rule,
+        reason: args.values.reason ?? '',
+        ...(args.values.server ? { server: args.values.server } : {}),
+        ...(args.values.file ? { file: args.values.file } : {}),
+        ...(args.values.until ? { until: args.values.until } : {}),
+      });
+      writeFileSync(path, next);
+    } catch (err) {
+      return fail((err as Error).message);
+    }
+    process.stdout.write(`apc: added a suppression for ${rule} to ${path}. Review it before you commit.\n`);
+    return;
+  }
   if (sub === 'init') {
     writeIfAbsent('.apc.json', STARTER_CONFIG);
     if (process.argv.includes('--ci')) writeIfAbsent('.github/workflows/apc.yml', STARTER_WORKFLOW);
@@ -634,6 +674,7 @@ async function main(): Promise<void> {
         config: { type: 'string' },
         'no-config': { type: 'boolean', default: false },
         'no-color': { type: 'boolean', default: false },
+        output: { type: 'string', short: 'o' },
         judge: { type: 'boolean', default: false },
         'judge-url': { type: 'string' },
         'judge-model': { type: 'string' },
@@ -725,6 +766,7 @@ async function main(): Promise<void> {
       fail(`--baseline ${values.baseline}: ${(err as Error).message}`);
     }
   }
+  result = withLocations(result, texts);
   const tty = Boolean(process.stdout.isTTY);
   const color = useColor(values['no-color']);
   let output: string;
@@ -740,7 +782,18 @@ async function main(): Promise<void> {
       ...(tty && process.stdout.columns ? { width: Math.min(process.stdout.columns, 110) } : {}),
     });
   }
-  process.stdout.write(`${output}\n`);
+  const outFile = values.output;
+  if (outFile) {
+    try {
+      mkdirSync(dirname(resolve(outFile)), { recursive: true });
+      writeFileSync(outFile, `${output.replace(/\u001b\[[0-9;]*m/g, '')}\n`);
+    } catch (err) {
+      fail(`could not write ${outFile}: ${(err as Error).message}`);
+    }
+    process.stderr.write(`apc: report written to ${outFile}.\n`);
+  } else {
+    process.stdout.write(`${output}\n`);
+  }
 
   if (format === 'text' && failOn === 'none' && result.findings.some((f) => f.severity === 'high')) {
     process.stderr.write('apc: high findings do not fail this run. In CI, add --fail-on high to exit with code 1.\n');
