@@ -1,4 +1,5 @@
 import { existsSync, readFileSync, realpathSync, statSync } from 'node:fs';
+import { homedir } from 'node:os';
 import { resolve, sep } from 'node:path';
 import { createInterface } from 'node:readline';
 import pkg from '../package.json';
@@ -201,9 +202,16 @@ function loadApcConfig(ctx: McpContext): ApcConfig {
 
 // ---------------------------------------------------------------- tools
 
-function line(f: Finding, full: boolean): string {
-  const where = f.server ? ` [${clean(f.server, 60)}]` : f.line !== undefined ? ` [line ${f.line}]` : '';
-  const base = `${f.severity.toUpperCase()} ${f.ruleId}${where} ${clean(f.message)}`;
+function where(file: string, ctx: McpContext): string {
+  const root = ctx.cwd.endsWith(sep) ? ctx.cwd : ctx.cwd + sep;
+  const home = homedir() + sep;
+  const shown = file.startsWith(root) ? file.slice(root.length) : file.startsWith(home) ? `~${sep}${file.slice(home.length)}` : file;
+  return clean(shown, 100);
+}
+
+function line(f: Finding, full: boolean, ctx: McpContext): string {
+  const at = f.server ? ` [${clean(f.server, 60)}]` : f.line !== undefined ? ` [line ${f.line}]` : '';
+  const base = `${f.severity.toUpperCase()} ${f.ruleId}${at} in ${where(f.file, ctx)}: ${clean(f.message)}`;
   return full ? `${base}\n  Fix: ${clean(f.fix)}` : base;
 }
 
@@ -252,7 +260,7 @@ function checkConfig(args: Rec, ctx: McpContext): ToolResult {
   }
 
   const shown = result.findings.slice(0, limit);
-  for (const f of shown) out.push(line(f, detail === 'full'));
+  for (const f of shown) out.push(line(f, detail === 'full', ctx));
   if (result.findings.length > shown.length) {
     out.push(`${result.findings.length - shown.length} more not shown. Fix these first, or raise max_findings (up to ${MAX_FINDINGS}).`);
   }
@@ -298,7 +306,7 @@ function reviewInstructions(args: Rec, ctx: McpContext): ToolResult {
       ? `Read ${docs.length} file${docs.length === 1 ? '' : 's'}: no wording matched the checks. That does not make it safe.`
       : `Read ${docs.length} file${docs.length === 1 ? '' : 's'}: ${found.length} place${found.length === 1 ? '' : 's'} to look at.`,
   );
-  for (const f of found.slice(0, MAX_FINDINGS)) out.push(line(f, false));
+  for (const f of found.slice(0, MAX_FINDINGS)) out.push(line(f, false, ctx));
   if (found.length > MAX_FINDINGS) out.push(`${found.length - MAX_FINDINGS} more not shown.`);
   out.push('Ask yourself, and check the file for each (the checks above cannot judge meaning):');
   REVIEW_QUESTIONS.forEach((q, i) => out.push(`${i + 1}. ${q}`));

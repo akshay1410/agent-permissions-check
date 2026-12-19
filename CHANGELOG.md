@@ -2,6 +2,10 @@
 
 All notable changes. The project is pre-1.0, so rules and output may change between 0.x releases. Dates are all 2026-12-18 up to 0.9.1, because the first nine versions were published on the first day.
 
+## 0.9.3
+
+- `check_config` and `review_instructions` now say which file each finding is in, so a line number or server name can be found.
+
 ## 0.9.2
 
 - Added a comparison with Snyk Agent Scan and Cisco MCP Scanner (README and the Learn page).

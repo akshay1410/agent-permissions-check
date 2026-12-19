@@ -130,6 +130,11 @@ describe('check_config', () => {
     expect(out).not.toContain(SECRET);
   });
 
+  it('says which file each finding is in', () => {
+    const out = text(call('check_config'));
+    expect(out).toMatch(/APC-ID-001 \[github\] in \.mcp\.json:/);
+  });
+
   it('checks pasted content', () => {
     const reply = call('check_config', { content: config({ github: server() }) });
     expect(reply.result?.isError).toBeUndefined();

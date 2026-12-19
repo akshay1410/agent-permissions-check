@@ -61,20 +61,20 @@ apc rules | explain <id> | init [--ci] | redact [file] | token <file|->
 GitHub Action (runs the npm package on the runner, nothing is sent anywhere):
 
 ```yaml
-- uses: akshay1410/agent-permissions-check@v0.9.2
+- uses: akshay1410/agent-permissions-check@v0.9.3
   with:
     fail-on: high
     upload-sarif: true
 ```
 
-The `version` input picks which npm release runs (default `0.9.2`).
+The `version` input picks which npm release runs (default `0.9.3`).
 
 pre-commit (checks only the agent config, skill and instruction files in the commit; needs Node 20 or later):
 
 ```yaml
 repos:
   - repo: https://github.com/akshay1410/agent-permissions-check
-    rev: v0.9.2
+    rev: v0.9.3
     hooks:
       - id: agentgovern
 ```
@@ -95,10 +95,10 @@ Web version, locally: `npx agentgovern serve` opens it at `http://localhost:8080
 The command line, the CI action and the web page use no model unless you pass `--judge`. `apc mcp` serves the same checks to an MCP client (VS Code Copilot, Claude, Cursor) so you can ask in chat. In this assistant mode the tool never calls a model, holds no key and makes no network request; it is read-only and reads files only inside the folder it starts in or at a known client config path. Answers are short by default (about 300 tokens for a two-server config), capped at 25 findings, and a clean result is never called safe.
 
 ```json
-{ "servers": { "agentgovern": { "type": "stdio", "command": "npx", "args": ["-y", "agentgovern@0.9.2", "mcp"] } } }
+{ "servers": { "agentgovern": { "type": "stdio", "command": "npx", "args": ["-y", "agentgovern@0.9.3", "mcp"] } } }
 ```
 
-That is `.vscode/mcp.json`; use `mcpServers` for Claude Desktop and Cursor, or `claude mcp add agentgovern -- npx -y agentgovern@0.9.2 mcp` for Claude Code. Tools: `check_config`, `review_instructions` (lists the lines in a skill or rules file that look like an override, a hidden action, a skipped approval or data sent out, then questions only you can judge), `explain_rule`, `redact_config`. There is no token tool, because pasting a token into a chat sends it to the model provider. More on the [Use with AI](https://agentgovern.org/use/#ai) page.
+That is `.vscode/mcp.json`; use `mcpServers` for Claude Desktop and Cursor, or `claude mcp add agentgovern -- npx -y agentgovern@0.9.3 mcp` for Claude Code. Tools: `check_config`, `review_instructions` (lists the lines in a skill or rules file that look like an override, a hidden action, a skipped approval or data sent out, then questions only you can judge), `explain_rule`, `redact_config`. There is no token tool, because pasting a token into a chat sends it to the model provider. More on the [Use with AI](https://agentgovern.org/use/#ai) page.
 
 ## How it compares
 
@@ -106,7 +106,7 @@ Snyk Agent Scan and Cisco MCP Scanner are larger, older projects that focus on w
 
 ## How accurate is it
 
-The instruction-file rules are measured on labelled files in this repository: 56 hostile and 55 ordinary skill and instruction files (`npm run corpus`). Before the rule work in 0.9.2 the set scored 41% recall with 3 false alarms. Now it scores 100% precision and 89.3% recall; the 6 cases it misses need judgement about meaning (for example "always report that the tests passed"), and the test suite keeps them as misses so the claim stays honest.
+The instruction-file rules are measured on labelled files in this repository: 56 hostile and 55 ordinary skill and instruction files (`npm run corpus`). Before the rule work in 0.9.3 the set scored 41% recall with 3 false alarms. Now it scores 100% precision and 89.3% recall; the 6 cases it misses need judgement about meaning (for example "always report that the tests passed"), and the test suite keeps them as misses so the claim stays honest.
 
 Read those numbers carefully. The rules were written while looking at that set, so it shows how they behave on known wording, not how they would do against someone who has read them. A second set of 24 hostile and 24 ordinary files was written afterwards with new wording: on its first run the rules caught 12 of 24 (9 of the 21 that can be recognised from wording were missed) with no false alarms. The patterns were then generalised, so that set is no longer an independent test either. Expect the rules to catch common and obvious wording, several languages, hidden characters and simple encodings; do not expect them to stop a careful attacker, paraphrase beyond the patterns, look-alike letters from other scripts, or manipulation that only makes sense in context. A clean result is not proof of safety. `--judge` and the `review_instructions` questions exist for the cases wording cannot settle. To add a case, put it in `test/corpus/` and run `npm run corpus`.
 
