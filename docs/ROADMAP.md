@@ -29,6 +29,8 @@ unless you opt in (`probe`, `packages`, `--judge`). A check, not a guarantee.
 - Summary line first, repeated findings grouped, `file:line` for each place, `--output`, `apc ignore`.
 - Survey collector and counter (`npm run collect`, `npm run survey`).
 
+- `apc logs`: checks how complete an agent or gateway log is.
+
 ## Later, if people ask
 
 - Reading YAML based agent configs (Continue, Goose).

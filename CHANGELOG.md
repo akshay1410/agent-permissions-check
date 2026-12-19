@@ -2,6 +2,10 @@
 
 All notable changes. The project is pre-1.0, so rules and output may change between 0.x releases. Dates are all 2026-12-18 up to 0.9.1, because the first nine versions were published on the first day.
 
+## Unreleased
+
+- `apc logs <file|->` checks a JSON-lines (or JSON array) agent or gateway log. It reports how many records say who, which agent, which tool, with what arguments, what was decided, what came back and when, lists the gaps, and flags credentials in the log without printing them. `--format json` and `--fail-on` work as for `apc token`.
+
 ## 0.9.7
 
 - The text report starts with a summary line ("10 findings (5 high, 4 medium, 1 low) in 1 file. 39 rules checked.").

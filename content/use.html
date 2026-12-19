@@ -68,6 +68,12 @@ apc --user --fail-on high</code></pre>
 {{run:token}}
 <p>It checks for: an unsigned token, no record of who is acting (the <code>act</code> claim of RFC 8693), no audience or a wildcard audience (RFC 8707), broad scopes, no expiry or a lifetime over a day, and a non-https issuer. Findings use the ids <code>APC-TK-001</code> to <code>APC-TK-017</code>. An opaque (non-JWT) or encrypted token cannot be read this way, and the tool says so.</p>
 
+<h2 id="logs">Check an agent log</h2>
+<p>A config says how an agent should behave. A log says what it did. <code>apc logs</code> reads JSON lines (or a JSON array) from an agent or gateway and reports how many records say who acted, which agent, which tool, with what arguments, what was decided, what came back, and when. It lists the gaps and flags credentials written into the log. Fields are found by key name, and values are never copied into the report.</p>
+<pre data-title="Terminal"><code class="lang-bash">apc logs agent.jsonl --fail-on high
+cat agent.jsonl | apc logs - --format json</code></pre>
+<p>A log that has every field can still be wrong. This checks that the evidence exists, not that it is true.</p>
+
 <h2>Keep it up to date</h2>
 <p><code>npx</code> uses the latest release each time you run it. If you installed it globally, run <code>npm update -g agentgovern</code>. To work on the source, clone the repository and build it:</p>
 <pre data-title="Terminal"><code class="lang-bash">git pull

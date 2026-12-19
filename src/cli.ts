@@ -16,6 +16,7 @@ import { formatJson, formatMarkdown, formatText } from './core/report';
 import { applyBaseline, formatGitlab, formatJunit, makeBaseline, parseBaseline } from './core/ci-formats';
 import { redactConfig } from './core/redact';
 import { formatSarif } from './core/sarif';
+import { formatLogsJson, formatLogsText, inspectLogs, logsMeetThreshold } from './core/logs';
 import { formatTokenJson, formatTokenText, inspectToken, tokenMeetsThreshold } from './core/token';
 import type { ConfigFile, ScanResult, Severity } from './core/types';
 import { isUserScopePath, resolveTargets, userFiles } from './discover';
@@ -33,6 +34,7 @@ and apc packages, which you must ask for and which ask first.
 
 Usage
   apc [paths...] [options]
+  apc logs [-|file] [options]
   apc token [-|file] [options]
   apc rules                 List every rule
   apc explain <rule-id>     Why a rule exists and how to fix it
@@ -101,6 +103,8 @@ Options
   -v, --version       Show the version
 
 Token check
+  apc logs <file|->   Check how complete an agent or gateway log is (JSON lines):
+                      who, agent, tool, arguments, decision, result, time
   apc token -         Read a JWT access token from standard input and report who it is
                       for, who is acting, audience, scopes and lifetime. Reads the claims
                       only: no signature check, no network, the token is never printed.
@@ -115,6 +119,37 @@ A finding that looks wrong, or a risk that was missed: https://github.com/akshay
 function fail(message: string): never {
   process.stderr.write(`apc: ${message}\n`);
   process.exit(2);
+}
+
+function runLogs(args: string[]): void {
+  let parsed;
+  try {
+    parsed = parseArgs({
+      args,
+      allowPositionals: true,
+      options: {
+        format: { type: 'string', default: 'text' },
+        'fail-on': { type: 'string', default: 'none' },
+      },
+    });
+  } catch (err) {
+    fail(`${(err as Error).message}\n\n${HELP}`);
+  }
+  const { values, positionals } = parsed;
+  if (values.format !== 'text' && values.format !== 'json') fail('--format must be "text" or "json".');
+  const failOn = values['fail-on'];
+  if (!['high', 'medium', 'low', 'none'].includes(failOn as string)) fail('--fail-on must be high, medium, low or none.');
+  if (positionals.length !== 1) fail('give "-" to read JSON lines from standard input, or a file name.');
+  const source = positionals[0] as string;
+  let text: string;
+  try {
+    text = readFileSync(source === '-' ? 0 : source, 'utf8');
+  } catch (err) {
+    return fail(`could not read ${source === '-' ? 'standard input' : source}: ${(err as Error).message}`);
+  }
+  const report = inspectLogs(text);
+  process.stdout.write(`${values.format === 'json' ? formatLogsJson(report) : formatLogsText(report)}\n`);
+  if (logsMeetThreshold(report, failOn as Severity | 'none')) process.exit(1);
 }
 
 function runToken(args: string[]): void {
@@ -250,7 +285,7 @@ function shownPath(cwd: string, abs: string): string {
   return abs === home || abs.startsWith(`${home}/`) ? `~${abs.slice(home.length)}` : abs;
 }
 
-const SUBCOMMANDS = ['probe', 'packages', 'fix', 'lock', 'verify', 'token', 'serve', 'rules', 'explain', 'redact', 'init', 'ignore'];
+const SUBCOMMANDS = ['probe', 'packages', 'fix', 'lock', 'verify', 'token', 'serve', 'rules', 'explain', 'redact', 'init', 'ignore', 'logs'];
 
 function useColor(noColorFlag: boolean): boolean {
   return !noColorFlag && !process.env.NO_COLOR && Boolean(process.stdout.isTTY);
@@ -572,6 +607,10 @@ async function main(): Promise<void> {
   }
   if (sub === 'lock' || sub === 'verify') {
     runLock(sub, process.argv.slice(3));
+    return;
+  }
+  if (sub === 'logs') {
+    runLogs(process.argv.slice(3));
     return;
   }
   if (sub === 'token') {
