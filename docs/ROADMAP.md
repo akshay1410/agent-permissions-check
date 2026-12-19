@@ -23,7 +23,11 @@ unless you opt in (`probe`, `packages`, `--judge`). A check, not a guarantee.
 
 - A pull request comment from the GitHub Action, and "only what changed since main".
 - `apc fix` covering more rules.
-- A shorter first screen: one summary line, then the detail.
+
+## Done in 0.9.7
+
+- Summary line first, repeated findings grouped, `file:line` for each place, `--output`, `apc ignore`.
+- Survey collector and counter (`npm run collect`, `npm run survey`).
 
 ## Later, if people ask
 
