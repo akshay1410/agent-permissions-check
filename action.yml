@@ -1,5 +1,5 @@
 name: MCP config check
-description: Find risky MCP and AI agent settings in a pull request: secrets in configs, auto-approved tools, broad access, hostile skill files. Runs on the runner. Nothing is sent anywhere.
+description: Find risky MCP and AI agent settings in a pull request. Runs on the runner; nothing is sent anywhere.
 author: akshay1410
 branding:
   icon: shield
