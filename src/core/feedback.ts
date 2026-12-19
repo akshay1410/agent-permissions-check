@@ -1,6 +1,6 @@
 import pkg from '../../package.json';
 
-export const REPO_URL = 'https://github.com/akshay1410/agent-permissions-check';
+export const REPO_URL = 'https://github.com/akshay1410/agentgovern';
 
 export type IssueKind = 'wrong-result' | 'missed-risk' | 'rule-idea';
 

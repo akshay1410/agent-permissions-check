@@ -105,7 +105,7 @@ Token check
 
 Exit codes: 0 ok, 1 findings at or above --fail-on, 2 usage or file error
 
-A finding that looks wrong, or a risk that was missed: https://github.com/akshay1410/agent-permissions-check/issues/new/choose`;
+A finding that looks wrong, or a risk that was missed: https://github.com/akshay1410/agentgovern/issues/new/choose`;
 
 function fail(message: string): never {
   process.stderr.write(`apc: ${message}\n`);
@@ -175,7 +175,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: akshay1410/agent-permissions-check@v0.6.1
+      - uses: akshay1410/agentgovern@v0.9.5
         with:
           path: .
           fail-on: high

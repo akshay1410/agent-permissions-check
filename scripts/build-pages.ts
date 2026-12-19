@@ -31,7 +31,7 @@ import { highlight, unescapeHtml, type Lang } from './highlight';
 
 const SITE = 'site';
 const CONTENT = 'content';
-const REPO = 'https://github.com/akshay1410/agent-permissions-check';
+const REPO = 'https://github.com/akshay1410/agentgovern';
 const ARTICLES = 'https://akshay1410.github.io/writing/';
 const FRAMEWORK = 'https://akshay1410.github.io/framework/';
 const ORIGIN = 'https://agentgovern.org/'; // custom domain; also written to site/CNAME
@@ -50,9 +50,9 @@ const STRUCTURED_DATA = {
   isAccessibleForFree: true,
   offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
   author: { '@type': 'Person', name: 'Akshay Kumar', url: AUTHOR_SITE },
-  codeRepository: 'https://github.com/akshay1410/agent-permissions-check',
+  codeRepository: 'https://github.com/akshay1410/agentgovern',
   downloadUrl: 'https://www.npmjs.com/package/agentgovern',
-  sameAs: ['https://github.com/akshay1410/agent-permissions-check', 'https://www.npmjs.com/package/agentgovern'],
+  sameAs: ['https://github.com/akshay1410/agentgovern', 'https://www.npmjs.com/package/agentgovern'],
   keywords: 'MCP security, MCP config scanner, AI agent permissions, AGENTS.md, SKILL.md, Claude Code, Codex, Cursor, OWASP MCP Top 10',
 };
 const SITE_PATH = '/'; // used only by the 404 page, which can be served from any depth

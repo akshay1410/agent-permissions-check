@@ -2,6 +2,10 @@
 
 All notable changes. The project is pre-1.0, so rules and output may change between 0.x releases. Dates are all 2026-12-18 up to 0.9.1, because the first nine versions were published on the first day.
 
+## 0.9.5
+
+- The repository is now `akshay1410/agentgovern`. Links, the GitHub Action (`uses: akshay1410/agentgovern@v0.9.5`) and the pre-commit repo URL use the new name; the old address redirects.
+
 ## 0.9.4
 
 - `--help` works after any command (`apc packages --help`), and `--no-color` is accepted by every command instead of failing with "Unknown option".

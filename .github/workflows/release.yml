@@ -5,7 +5,7 @@ name: Release
 #   git tag vX.Y.Z && git push origin vX.Y.Z
 #
 # One-time setup on npmjs.com (package agentgovern > Settings > Trusted publisher):
-#   GitHub Actions, repository akshay1410/agent-permissions-check, workflow release.yml.
+#   GitHub Actions, repository akshay1410/agentgovern, workflow release.yml.
 # Alternative: add an automation token as the repository secret NPM_TOKEN.
 
 on:

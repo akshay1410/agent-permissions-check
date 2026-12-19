@@ -73,7 +73,7 @@ export function formatSarif(result: ScanResult, version: string, texts: Map<stri
               name: 'apc',
               fullName: 'agentgovern',
               version,
-              informationUri: 'https://github.com/akshay1410/agent-permissions-check',
+              informationUri: 'https://github.com/akshay1410/agentgovern',
               rules: driverRules,
             },
           },
