@@ -83,7 +83,7 @@ function stdioRpc(server: ServerEntry, cwd: string): Rpc {
     pending.clear();
   };
   child.on('error', (e) => failAll(new Error(`could not start: ${e.message}`)));
-  child.on('exit', (code) => failAll(new Error(`the process exited (code ${code ?? 'none'}) before answering`)));
+  child.on('exit', (code) => failAll(new Error(`the process exited (code ${code ?? 'none'}) before answering; run the command by hand to see its error`)));
   child.stdout.setEncoding('utf8');
   child.stdout.on('data', (chunk: string) => {
     buffer += chunk;

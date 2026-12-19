@@ -89,6 +89,7 @@ Options
                       this machine, http://127.0.0.1:11434/v1). A model on another host
                       needs https:// and your confirmation, or --yes.
   --judge-model <id>  Model to ask (or APC_JUDGE_MODEL). Set a key in APC_JUDGE_API_KEY.
+  --judge-timeout <s> Seconds to wait for the model per file (default 60). Raise it for a slow local model.
   --yes               Approve a --judge request to a host that is not this machine
   --no-color          Turn off colors
   -h, --help          Show this help
@@ -120,6 +121,7 @@ function runToken(args: string[]): void {
       options: {
         format: { type: 'string', default: 'text' },
         'fail-on': { type: 'string', default: 'none' },
+        'no-color': { type: 'boolean', default: false },
       },
     });
   } catch (err) {
@@ -232,6 +234,8 @@ async function runServe(args: string[]): Promise<void> {
   process.stdout.write(`Web check running at ${url}\nIt listens on this machine only and sends nothing anywhere. Press Ctrl+C to stop.\n`);
   if (!parsed.values['no-open']) openBrowser(url);
 }
+
+const SUBCOMMANDS = ['probe', 'packages', 'fix', 'lock', 'verify', 'token', 'serve', 'rules', 'explain', 'redact', 'init'];
 
 function useColor(noColorFlag: boolean): boolean {
   return !noColorFlag && !process.env.NO_COLOR && Boolean(process.stdout.isTTY);
@@ -351,6 +355,7 @@ async function runProbe(args: string[]): Promise<void> {
         server: { type: 'string', multiple: true },
         timeout: { type: 'string', default: '20' },
         format: { type: 'string', default: 'text' },
+        'no-color': { type: 'boolean', default: false },
       },
     });
   } catch (err) {
@@ -418,6 +423,7 @@ async function runPackages(args: string[]): Promise<void> {
         timeout: { type: 'string', default: '10' },
         'fail-on': { type: 'string', default: 'none' },
         format: { type: 'string', default: 'text' },
+        'no-color': { type: 'boolean', default: false },
       },
     });
   } catch (err) {
@@ -488,7 +494,7 @@ async function runPackages(args: string[]): Promise<void> {
   if (failOn !== 'none' && worst && rank.indexOf(worst) !== -1 && rank.indexOf(worst) <= rank.indexOf(failOn)) process.exitCode = 1;
 }
 
-async function runJudge(files: ConfigFile[], scanned: ScanResult, opt: { url: string; model: string | undefined; yes: boolean }): Promise<ScanResult> {
+async function runJudge(files: ConfigFile[], scanned: ScanResult, opt: { url: string; model: string | undefined; yes: boolean; timeoutMs: number }): Promise<ScanResult> {
   if (!opt.model) return fail('--judge needs a model: pass --judge-model <id> or set APC_JUDGE_MODEL.');
   let endpoint;
   try {
@@ -517,6 +523,7 @@ async function runJudge(files: ConfigFile[], scanned: ScanResult, opt: { url: st
   const outcome = await judgeFiles(files, scanned.findings, {
     url: opt.url,
     model: opt.model,
+    timeoutMs: opt.timeoutMs,
     ...(process.env.APC_JUDGE_API_KEY ? { apiKey: process.env.APC_JUDGE_API_KEY } : {}),
     fetch: (url, init) => fetch(url, init),
   });
@@ -532,6 +539,10 @@ async function runJudge(files: ConfigFile[], scanned: ScanResult, opt: { url: st
 
 async function main(): Promise<void> {
   const sub = process.argv[2];
+  if (sub && SUBCOMMANDS.includes(sub) && process.argv.slice(3).some((a) => a === '-h' || a === '--help')) {
+    process.stdout.write(`${HELP}\n`);
+    return;
+  }
   if (sub === 'probe') {
     void runProbe(process.argv.slice(3)).catch((err: Error) => fail(err.message));
     return;
@@ -615,6 +626,7 @@ async function main(): Promise<void> {
         judge: { type: 'boolean', default: false },
         'judge-url': { type: 'string' },
         'judge-model': { type: 'string' },
+        'judge-timeout': { type: 'string' },
         yes: { type: 'boolean', default: false },
         verbose: { type: 'boolean', default: false },
         help: { type: 'boolean', short: 'h', default: false },
@@ -673,10 +685,13 @@ async function main(): Promise<void> {
 
   let scanned = scan(files);
   if (values.judge) {
+    const judgeSeconds = Number(values['judge-timeout'] ?? '60');
+    if (!Number.isFinite(judgeSeconds) || judgeSeconds < 5 || judgeSeconds > 600) fail('--judge-timeout must be between 5 and 600 seconds.');
     scanned = await runJudge(files, scanned, {
       url: values['judge-url'] ?? process.env.APC_JUDGE_URL ?? 'http://127.0.0.1:11434/v1',
       model: values['judge-model'] ?? process.env.APC_JUDGE_MODEL,
       yes: values.yes,
+      timeoutMs: judgeSeconds * 1000,
     });
   }
   let result = applyConfig(scanned, config, extraIgnore);
