@@ -1,4 +1,4 @@
-<!-- title: MCP config and AI agent security checker | description: Paste an MCP config, Claude Code or Codex settings, a SKILL.md or AGENTS.md file, or an access token. See what it allows, where risks combine and what to fix. Runs in your browser; nothing is uploaded. -->
+<!-- title: MCP config and AI agent security checker | description: Paste an MCP config, Claude Code or Codex settings, a SKILL.md or AGENTS.md file, an access token or an agent log. See what it allows, where risks combine and what to fix. Runs in your browser; nothing is uploaded. -->
 <main id="main">
 
 <div class="tool-head">
@@ -13,6 +13,7 @@
   <div class="modes" role="tablist" aria-label="What to check">
     <button id="mode-config" class="mode" type="button" role="tab" aria-selected="true" aria-controls="view-config">{{icon:braces}} Config</button>
     <button id="mode-token" class="mode" type="button" role="tab" aria-selected="false" aria-controls="view-token" tabindex="-1">{{icon:key}} Token</button>
+    <button id="mode-logs" class="mode" type="button" role="tab" aria-selected="false" aria-controls="view-logs" tabindex="-1">{{icon:list}} Log</button>
   </div>
 </div>
 
@@ -134,6 +135,33 @@ xclip -selection clipboard &lt; ~/.config/Code/User/mcp.json</code></pre>
       <p class="callout info">Opaque tokens (not three dot-separated parts) cannot be read from here. Ask the issuer's introspection endpoint instead.</p>
     </div>
     <div id="token-output" class="output" hidden></div>
+  </section>
+</div>
+
+<div id="view-logs" class="layout" role="tabpanel" aria-labelledby="mode-logs" hidden>
+  <section class="input-pane" aria-label="Log input">
+    <label for="logs-input"><strong>Agent log (JSON lines or a JSON array)</strong></label>
+    <textarea id="logs-input" class="short" rows="12" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder='Paste records from an agent or gateway, one JSON object per line, for example:&#10;{"time":"...","user":"...","agent":"...","tool":"...","decision":"allow"}'></textarea>
+    <div class="row">
+      <button id="logs-sample" class="btn" type="button">Load a sample log</button>
+      <button id="logs-clear" class="btn ghost" type="button">Clear</button>
+    </div>
+    <p class="hint">The log is read in this tab. It is not sent and not stored, and values are not shown back. Remove anything you do not want on screen first.</p>
+  </section>
+
+  <section class="results-pane" aria-live="polite" aria-label="Log results">
+    <div id="logs-empty" class="empty">
+      <h2>Paste a log to see what it can prove</h2>
+      <p class="lede">A config says how an agent should behave. A log says what it did.</p>
+      <ol class="step-list">
+        <li><span><strong>Who and which agent.</strong> Whether each action names the person and the agent acting for them.</span></li>
+        <li><span><strong>What and with what.</strong> The tool, its arguments, and what came back.</span></li>
+        <li><span><strong>Allowed by whom, and when.</strong> The decision that let it run, with a time.</span></li>
+      </ol>
+      <p><button id="logs-sample-empty" class="btn primary" type="button">Try it with a sample log</button></p>
+      <p class="callout info">This checks that the evidence is there, not that it is true. Credentials written into a log are flagged.</p>
+    </div>
+    <div id="logs-output" class="output" hidden></div>
   </section>
 </div>
 

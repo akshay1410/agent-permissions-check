@@ -24,12 +24,19 @@ unless you opt in (`probe`, `packages`, `--judge`). A check, not a guarantee.
 - A pull request comment from the GitHub Action, and "only what changed since main".
 - `apc fix` covering more rules.
 
+## Done in 0.9.8
+
+- `apc logs` and a Log tab on the check page: how complete an agent or gateway log is.
+- First public-config survey published on the Learn page (`data/survey.json`).
+
 ## Done in 0.9.7
 
 - Summary line first, repeated findings grouped, `file:line` for each place, `--output`, `apc ignore`.
 - Survey collector and counter (`npm run collect`, `npm run survey`).
 
-- `apc logs`: checks how complete an agent or gateway log is.
+## Planned
+
+- Survey follow-up: a wider sample than `.mcp.json` files, a yearly re-run, and a decision on which rules to keep or drop.
 
 ## Later, if people ask
 

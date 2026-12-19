@@ -3,6 +3,7 @@ import type { LineRange } from '../core/locate';
 import { parseConfig } from '../core/parse';
 import { renderAnnotated, renderMessage, renderResults } from './render';
 import { CAREFUL, RISKY, SETTINGS, SKILL, VSCODE } from './samples';
+import { initLogsView, sampleLogs } from './logs-view';
 import { initTokenView, sampleToken } from './token-view';
 import { annotate, type Annotations } from './viewmodel';
 
@@ -171,33 +172,44 @@ for (const tab of [tabEdit, tabAnnotated]) {
     }
   });
 }
-// Modes: Config and Token, with arrow keys between them.
-const modeConfig = $('mode-config');
-const modeToken = $('mode-token');
-const viewConfig = $('view-config');
-const viewToken = $('view-token');
+// Modes: Config, Token and Logs, with arrow keys between them.
+type Mode = 'config' | 'token' | 'logs';
+const MODES: Mode[] = ['config', 'token', 'logs'];
+const modeTabs: Record<Mode, HTMLElement> = {
+  config: $('mode-config'),
+  token: $('mode-token'),
+  logs: $('mode-logs'),
+};
+const modeViews: Record<Mode, HTMLElement> = {
+  config: $('view-config'),
+  token: $('view-token'),
+  logs: $('view-logs'),
+};
 const tokenView = initTokenView();
-
-type Mode = 'config' | 'token';
+const logsView = initLogsView();
 
 function selectMode(mode: Mode, focus = false): void {
-  const config = mode === 'config';
-  modeConfig.setAttribute('aria-selected', String(config));
-  modeToken.setAttribute('aria-selected', String(!config));
-  modeConfig.tabIndex = config ? 0 : -1;
-  modeToken.tabIndex = config ? -1 : 0;
-  viewConfig.hidden = !config;
-  viewToken.hidden = config;
-  if (focus) (config ? modeConfig : modeToken).focus();
+  for (const m of MODES) {
+    const on = m === mode;
+    modeTabs[m].setAttribute('aria-selected', String(on));
+    modeTabs[m].tabIndex = on ? 0 : -1;
+    modeViews[m].hidden = !on;
+  }
+  if (focus) modeTabs[mode].focus();
 }
 
-modeConfig.addEventListener('click', () => selectMode('config'));
-modeToken.addEventListener('click', () => selectMode('token'));
-for (const tab of [modeConfig, modeToken]) {
-  tab.addEventListener('keydown', (e) => {
-    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+for (const m of MODES) {
+  modeTabs[m].addEventListener('click', () => selectMode(m));
+  modeTabs[m].addEventListener('keydown', (e) => {
+    const i = MODES.indexOf(m);
+    let next: Mode | undefined;
+    if (e.key === 'ArrowRight') next = MODES[(i + 1) % MODES.length];
+    else if (e.key === 'ArrowLeft') next = MODES[(i + MODES.length - 1) % MODES.length];
+    else if (e.key === 'Home') next = MODES[0];
+    else if (e.key === 'End') next = MODES[MODES.length - 1];
+    if (next) {
       e.preventDefault();
-      selectMode(tab === modeConfig ? 'token' : 'config', true);
+      selectMode(next, true);
     }
   });
 }
@@ -205,6 +217,11 @@ for (const tab of [modeConfig, modeToken]) {
 function applyHash(): void {
   const hash = window.location.hash;
   if (hash === '#token') selectMode('token');
+  else if (hash === '#logs') selectMode('logs');
+  else if (hash === '#logs-example') {
+    selectMode('logs');
+    logsView.load(sampleLogs());
+  }
   else if (hash === '#sample' || hash === '#example') {
     selectMode('config');
     loadText(SAMPLE);

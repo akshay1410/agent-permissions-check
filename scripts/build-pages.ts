@@ -87,6 +87,7 @@ const NAV: NavItem[] = [
       { label: 'The five controls', href: 'learn/#controls' },
       { label: 'Checking a token', href: 'learn/#token' },
       { label: 'What a clean result means', href: 'learn/#what-a-clean-result-means' },
+      { label: 'What public configs look like', href: 'learn/#survey' },
       { label: 'Compared with others', href: 'learn/#compare' },
       { label: 'Examples', href: 'learn/#examples' },
       { label: 'Privacy', href: 'learn/#privacy' },
@@ -205,11 +206,38 @@ function owaspTable(): string {
   return `<div class="table-wrap"><table class="plain"><thead><tr><th scope="col">Risk</th><th scope="col">Name</th><th scope="col">Rules here</th></tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 
+
+interface SurveyData {
+  collectedOn: string;
+  toolVersion: string;
+  source: string;
+  sampled: number;
+  files: number;
+  skipped: number;
+  withHigh: number;
+  rules: Record<string, number>;
+}
+
+/** Published survey numbers, from data/survey.json. Counts only: no file contents, names or repositories. */
+function surveyBlock(): string {
+  const data = JSON.parse(readFileSync('data/survey.json', 'utf8')) as SurveyData;
+  const pct = (n: number): string => `${Math.round((n / data.files) * 100)}%`;
+  const rows = Object.entries(data.rules)
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .map(([id, n]) => {
+      const rule = rules.find((r) => r.id === id);
+      return `<tr><th scope="row"><a href="../rules/#${id}">${id}</a></th><td data-label="Checks for">${rule ? inline(rule.covers) : ''}</td><td data-label="Files">${n}</td><td data-label="Share">${pct(n)}</td></tr>`;
+    })
+    .join('');
+  return `<p><strong>${data.files}</strong> configs with MCP servers were checked on ${data.collectedOn} with version ${data.toolVersion}. <strong>${data.withHigh}</strong> (${pct(data.withHigh)}) had at least one high finding.</p><div class="table-wrap"><table class="plain"><thead><tr><th scope="col">Rule</th><th scope="col">Checks for</th><th scope="col">Files</th><th scope="col">Share of files</th></tr></thead><tbody>${rows}</tbody></table></div><p class="muted small">Source: ${data.source}. ${data.sampled} files were downloaded and ${data.skipped} were skipped because they could not be read or declared no servers. The sample is whatever search returned first, forks were left out, and only files committed to a repository were seen. It is a rough picture, not the state of every MCP user. Only counts are kept; no file, repository or value is stored or published.</p>`;
+}
+
 function macros(html: string): string {
   return html
     .replace(/\{\{rule-table\}\}/g, () => ruleTable())
     .replace(/\{\{rule-sections\}\}/g, () => ruleSections())
     .replace(/\{\{owasp-table\}\}/g, () => owaspTable())
+    .replace(/\{\{survey\}\}/g, () => surveyBlock())
     .replace(/\{\{icon:([a-z]+)\}\}/g, (_, name: string) => glyphSvg(name))
     .replace(/\{\{run:(risky|careful)\}\}/g, (_, name: string) => runExample(name))
     .replace(/\{\{run:token\}\}/g, () => runToken())
@@ -284,7 +312,7 @@ function footer(base: string): string {
         <a class="brand" href="${base || './'}"><span class="brand-mark">${glyphSvg('shield')}</span><span class="brand-name">AgentGovern</span></a>
         <p class="about">An open-source check for AI agent identity and permissions. It runs on your machine and sends nothing anywhere.</p>
       </div>
-      <div><h4>Get started</h4><ul>${link('Check a config', `${base}check/`)}${link('Check a token', `${base}check/#token`)}${link('Run it locally', `${base}use/#terminal`)}${link('Use with AI', `${base}use/#ai`)}${link('Command line', `${base}use/#reference`)}${link('Examples', `${base}learn/#examples`)}</ul></div>
+      <div><h4>Get started</h4><ul>${link('Check a config', `${base}check/`)}${link('Check a token', `${base}check/#token`)}${link('Check a log', `${base}check/#logs`)}${link('Run it locally', `${base}use/#terminal`)}${link('Use with AI', `${base}use/#ai`)}${link('Command line', `${base}use/#reference`)}${link('Examples', `${base}learn/#examples`)}</ul></div>
       <div><h4>Learn</h4><ul>${link('How it works', `${base}learn/`)}${link('Rules', `${base}rules/`)}${link('Roadmap', `${base}help/#roadmap`)}${link('Help', `${base}help/`)}</ul></div>
       <div><h4>Project</h4><ul>${link('Source and issues', REPO, true)}${link('Report a problem', `${REPO}/issues/new/choose`, true)}${link('The articles', ARTICLES, true)}${link('Author site', AUTHOR_SITE, true)}${link('Five-control framework', FRAMEWORK, true)}${link('Licence: Apache-2.0', `${REPO}/blob/main/LICENSE`, true)}</ul></div>
     </div>

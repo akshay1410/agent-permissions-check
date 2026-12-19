@@ -130,6 +130,11 @@
   </div>
 </div>
 
+<h2 id="survey">What public configs look like</h2>
+<p>To see which rules matter in practice, the same checks were run over MCP configs that people have committed to public repositories.</p>
+{{survey}}
+<p>The most common finding is a server started without a pinned version, so whatever the registry serves next is what runs. A credential written into the file is rarer but more serious. Rules that never fired in this sample may still matter for other files, such as settings and instruction files.</p>
+
 <h2 id="compare">How it compares with other scanners</h2>
 <p>Other free tools also check MCP setups. They look at a different layer, so they work well together. The summary below comes from each project's own documentation and may change.</p>
 <table class="plain">

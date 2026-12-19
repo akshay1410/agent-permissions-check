@@ -2,8 +2,10 @@
 
 All notable changes. The project is pre-1.0, so rules and output may change between 0.x releases. Dates are all 2026-12-18 up to 0.9.1, because the first nine versions were published on the first day.
 
-## Unreleased
+## 0.9.8
 
+- Web: the check page has a Log tab. Paste or drop a JSON-lines log to see what share of records carry each answer, the gaps, and any credentials in it. Nothing leaves the tab. `#logs-example` opens it with a sample.
+- The Learn page has a section on what public MCP configs look like: 292 configs, the share each rule fired in. Counts only; the numbers live in `data/survey.json`.
 - `apc logs <file|->` checks a JSON-lines (or JSON array) agent or gateway log. It reports how many records say who, which agent, which tool, with what arguments, what was decided, what came back and when, lists the gaps, and flags credentials in the log without printing them. `--format json` and `--fail-on` work as for `apc token`.
 
 ## 0.9.7

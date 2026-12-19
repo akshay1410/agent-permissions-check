@@ -1,0 +1,20 @@
+{
+  "collectedOn": "2026-12-19",
+  "toolVersion": "0.9.7",
+  "source": "Public GitHub repositories, found by code search for files named .mcp.json",
+  "sampled": 300,
+  "files": 292,
+  "skipped": 8,
+  "withHigh": 12,
+  "rules": {
+    "APC-CT-001": 95,
+    "APC-CT-004": 18,
+    "APC-ID-002": 15,
+    "APC-ID-001": 11,
+    "APC-CT-005": 6,
+    "APC-AZ-003": 2,
+    "APC-AZ-001": 1,
+    "APC-CT-002": 1,
+    "APC-CT-006": 1
+  }
+}

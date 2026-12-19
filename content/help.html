@@ -118,7 +118,7 @@
       <li><b>OWASP MCP Top 10 mapping</b><span>Findings carry the matching risk ids, in the page, the command line and SARIF.</span></li>
       <li><b>Redacted copy</b><span><code>apc redact</code> and a button on the web page replace credentials so a config can go into an issue. Review it before you share it.</span></li>
       <li><b>Grouped report</b><span>A rule that fires in several places is shown once, with <code>file:line</code> for each place, a summary line first, and <code>--output</code> to write a file. <code>apc ignore</code> adds a reasoned suppression.</span></li>
-      <li id="logs"><b>Log check</b><span>Reads JSON lines from an agent or gateway and reports how many records say who, which agent, which tool, with what arguments, what was decided, what came back, and when. Lists the gaps and flags credentials in the log without printing them. <code>apc logs</code>, command line only for now.</span></li>
+      <li id="logs"><b>Log check</b><span>Reads JSON lines from an agent or gateway and reports how many records say who, which agent, which tool, with what arguments, what was decided, what came back, and when. Lists the gaps and flags credentials in the log without printing them. <code>apc logs</code>, and the Log tab on the check page. It checks that the evidence exists, not that it is true.</span></li>
       <li><b>On npm</b><span><code>npx agentgovern</code> runs the command line, and <code>npx agentgovern serve</code> opens the web page on your machine. No clone, no build.</span></li>
     </ul>
   </section>
@@ -135,7 +135,7 @@
     <ul>
       <li id="sources"><b>More config sources</b><span>Deployment manifests and more clients. Claude, Cursor, VS Code, Windsurf, Gemini CLI, Codex, OpenCode, Zed, Amp, Copilot CLI, Antigravity, Cline, Kiro, Amazon Q and Roo Code files are read today, along with skills and instruction files.</span></li>
       <li><b>Policy playground</b><span>Try a Cedar policy against a sample tool call, for rules that depend on arguments.</span></li>
-      <li><b>Public-config survey</b><span>The collector and counter are built (<code>npm run collect</code>, <code>npm run survey</code>). The run over public files, and the decision about which rules to keep, are still to do.</span></li>
+      <li><b>Public-config survey, next round</b><span>The first numbers are on the <a href="../learn/#survey">Learn page</a>. Still to do: a wider sample than <code>.mcp.json</code> files, a re-run each year, and deciding which rules to keep or drop.</span></li>
     </ul>
   </section>
 </div>
