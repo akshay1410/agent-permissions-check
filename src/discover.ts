@@ -15,6 +15,7 @@ export const PROJECT_FILES = [
   '.claude/settings.json',
   '.claude/settings.local.json',
   '.codex/config.toml',
+  '.zed/settings.json',
   'opencode.json',
   'opencode.jsonc',
 ];

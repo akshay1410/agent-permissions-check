@@ -274,7 +274,12 @@ export function parseConfig(path: string, text: string, opts: { user?: boolean }
     }
   }
   if (file.servers.length === 0 && !file.vscode && file.client !== 'Zed') {
-    file.warnings.push('No MCP servers found in this file.');
+    const wrong = ['mcpServers', 'servers', 'mcp'].find((k) => k in root && !isRec(root[k]));
+    file.warnings.push(
+      wrong
+        ? `No MCP servers were read: "${wrong}" is not an object, so this file was not checked. A server list looks like {"${wrong}": {"name": {"command": "..."}}}.`
+        : 'No MCP servers found in this file.',
+    );
   }
   return file;
 }

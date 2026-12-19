@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: If you use AgentGovern, please cite it as below.
+title: AgentGovern
+type: software
+license: Apache-2.0
+repository-code: https://github.com/akshay1410/agentgovern
+url: https://agentgovern.org
+abstract: A free, local security scanner for MCP and AI agent setups.
+authors:
+  - alias: akshay1410

@@ -2,6 +2,17 @@
 
 All notable changes. The project is pre-1.0, so rules and output may change between 0.x releases. Dates are all 2026-12-18 up to 0.9.1, because the first nine versions were published on the first day.
 
+## 0.9.6
+
+- Errors and findings show a path you can open, instead of `../../..` chains.
+- A warning when `mcpServers`, `servers` or `mcp` exists but is not an object.
+- An empty folder now lists the files that were looked for.
+- When high findings do not fail the run, a hint explains `--fail-on high`.
+- The catalogue recognises 8 more servers: Atlassian, GitLab, Stripe, Supabase, Cloudflare, AWS, Kubernetes and AgentGovern.
+- Zed project settings (`.zed/settings.json`) are discovered.
+- Community files: code of conduct, PR template, CODEOWNERS, citation file, Dependabot.
+- CI runs on Linux, macOS and Windows and smoke-tests the packed tarball. A tagged release creates a GitHub Release.
+
 ## 0.9.5
 
 - The repository is now `akshay1410/agentgovern`. Links, the GitHub Action (`uses: akshay1410/agentgovern@v0.9.5`) and the pre-commit repo URL use the new name; the old address redirects.

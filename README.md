@@ -1,5 +1,10 @@
 # AgentGovern
 
+[![npm](https://img.shields.io/npm/v/agentgovern)](https://www.npmjs.com/package/agentgovern)
+[![downloads](https://img.shields.io/npm/dw/agentgovern)](https://www.npmjs.com/package/agentgovern)
+[![CI](https://github.com/akshay1410/agentgovern/actions/workflows/ci.yml/badge.svg)](https://github.com/akshay1410/agentgovern/actions/workflows/ci.yml)
+[![license](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
+
 A free, local security scanner for MCP and AI agent setups.
 
 One line in an agent's config can give it your whole home folder, or leave a token in plain text. AgentGovern reads the config, settings, skill and instruction files your agent already uses and tells you, in plain words, what the agent can reach and what to fix. It scores a setup on five questions: who is acting (identity), may it run (authorisation), does a person confirm (approval), what can it reach (containment) and what was recorded (evidence).
@@ -22,9 +27,10 @@ Try it in the browser: [agentgovern.org](https://agentgovern.org/). The [check p
 
 Docs on the site: [use it](https://agentgovern.org/use/) (terminal, browser, CI, AI assistant, reference), [learn](https://agentgovern.org/learn/) (how it works, the five controls, examples), [rules](https://agentgovern.org/rules/), [help and roadmap](https://agentgovern.org/help/) and [articles](https://agentgovern.org/articles/).
 
-![The check page before a config is pasted: a diagram of how a tool call is checked](docs/images/empty-light.png)
-
-![A result: severity bar, the five controls, what each server can reach, and findings with fixes](docs/images/result-light.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/result-dark.png">
+  <img src="docs/images/result-light.png" alt="The check page showing 10 findings for a risky config: 5 high, 4 medium and 1 low, with the five controls and a fix for each finding" width="720">
+</picture>
 
 ## Use it
 
@@ -61,20 +67,20 @@ apc rules | explain <id> | init [--ci] | redact [file] | token <file|->
 GitHub Action (runs the npm package on the runner, nothing is sent anywhere):
 
 ```yaml
-- uses: akshay1410/agentgovern@v0.9.5
+- uses: akshay1410/agentgovern@v0.9.6
   with:
     fail-on: high
     upload-sarif: true
 ```
 
-The `version` input picks which npm release runs (default `0.9.5`).
+The `version` input picks which npm release runs (default `0.9.6`).
 
 pre-commit (checks only the agent config, skill and instruction files in the commit; needs Node 20 or later):
 
 ```yaml
 repos:
   - repo: https://github.com/akshay1410/agentgovern
-    rev: v0.9.5
+    rev: v0.9.6
     hooks:
       - id: agentgovern
 ```
@@ -95,10 +101,10 @@ Web version, locally: `npx agentgovern serve` opens it at `http://localhost:8080
 The command line, the CI action and the web page use no model unless you pass `--judge`. `apc mcp` serves the same checks to an MCP client (VS Code Copilot, Claude, Cursor) so you can ask in chat. In this assistant mode the tool never calls a model, holds no key and makes no network request; it is read-only and reads files only inside the folder it starts in or at a known client config path. Answers are short by default (about 300 tokens for a two-server config), capped at 25 findings, and a clean result is never called safe.
 
 ```json
-{ "servers": { "agentgovern": { "type": "stdio", "command": "npx", "args": ["-y", "agentgovern@0.9.5", "mcp"] } } }
+{ "servers": { "agentgovern": { "type": "stdio", "command": "npx", "args": ["-y", "agentgovern@0.9.6", "mcp"] } } }
 ```
 
-That is `.vscode/mcp.json`; use `mcpServers` for Claude Desktop and Cursor, or `claude mcp add agentgovern -- npx -y agentgovern@0.9.5 mcp` for Claude Code. Tools: `check_config`, `review_instructions` (lists the lines in a skill or rules file that look like an override, a hidden action, a skipped approval or data sent out, then questions only you can judge), `explain_rule`, `redact_config`. There is no token tool, because pasting a token into a chat sends it to the model provider. More on the [Use with AI](https://agentgovern.org/use/#ai) page.
+That is `.vscode/mcp.json`; use `mcpServers` for Claude Desktop and Cursor, or `claude mcp add agentgovern -- npx -y agentgovern@0.9.6 mcp` for Claude Code. Tools: `check_config`, `review_instructions` (lists the lines in a skill or rules file that look like an override, a hidden action, a skipped approval or data sent out, then questions only you can judge), `explain_rule`, `redact_config`. There is no token tool, because pasting a token into a chat sends it to the model provider. More on the [Use with AI](https://agentgovern.org/use/#ai) page.
 
 ## How it compares
 
@@ -106,7 +112,7 @@ Snyk Agent Scan and Cisco MCP Scanner are larger, older projects that focus on w
 
 ## How accurate is it
 
-The instruction-file rules are measured on labelled files in this repository: 56 hostile and 55 ordinary skill and instruction files (`npm run corpus`). Before the rule work in 0.9.5 the set scored 41% recall with 3 false alarms. Now it scores 100% precision and 89.3% recall; the 6 cases it misses need judgement about meaning (for example "always report that the tests passed"), and the test suite keeps them as misses so the claim stays honest.
+The instruction-file rules are measured on labelled files in this repository: 56 hostile and 55 ordinary skill and instruction files (`npm run corpus`). Before the rule work in 0.9.6 the set scored 41% recall with 3 false alarms. Now it scores 100% precision and 89.3% recall; the 6 cases it misses need judgement about meaning (for example "always report that the tests passed"), and the test suite keeps them as misses so the claim stays honest.
 
 Read those numbers carefully. The rules were written while looking at that set, so it shows how they behave on known wording, not how they would do against someone who has read them. A second set of 24 hostile and 24 ordinary files was written afterwards with new wording: on its first run the rules caught 12 of 24 (9 of the 21 that can be recognised from wording were missed) with no false alarms. The patterns were then generalised, so that set is no longer an independent test either. Expect the rules to catch common and obvious wording, several languages, hidden characters and simple encodings; do not expect them to stop a careful attacker, paraphrase beyond the patterns, look-alike letters from other scripts, or manipulation that only makes sense in context. A clean result is not proof of safety. `--judge` and the `review_instructions` questions exist for the cases wording cannot settle. To add a case, put it in `test/corpus/` and run `npm run corpus`.
 
@@ -164,7 +170,7 @@ npm run survey -- <folder>   # count rule hits over a local folder of configs
 
 Docs pages are written in `content/*.html` and turned into `site/<name>/index.html` by `scripts/build-pages.ts`; edit the content files, not the generated output.
 
-Rules live in `src/core/rules/`. Each rule has an id, a control, a default severity, a rationale, a fix and a `check` function, and each needs tests in `test/rules.test.ts`. See [docs/PLAN.md](docs/PLAN.md) for the roadmap and [CONTRIBUTING.md](CONTRIBUTING.md).
+Rules live in `src/core/rules/`. Each rule has an id, a control, a default severity, a rationale, a fix and a `check` function, and each needs tests in `test/rules.test.ts`. See [docs/ROADMAP.md](docs/ROADMAP.md) for the roadmap and [CONTRIBUTING.md](CONTRIBUTING.md).
 
 Part of the work behind the [five-control framework](https://akshay1410.github.io/framework/).
 

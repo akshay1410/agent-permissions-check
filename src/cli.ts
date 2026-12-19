@@ -1,5 +1,6 @@
 import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { homedir } from 'node:os';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
@@ -235,6 +236,16 @@ async function runServe(args: string[]): Promise<void> {
   if (!parsed.values['no-open']) openBrowser(url);
 }
 
+const NO_FILES =
+  'no config files found. Pass a path to a config file, or a folder that has one of: .mcp.json, .vscode/mcp.json, .cursor/mcp.json, .claude/settings.json, .codex/config.toml, .gemini/settings.json, AGENTS.md. Use --user to check your home folder.';
+
+function shownPath(cwd: string, abs: string): string {
+  const rel = relative(cwd, abs);
+  if (rel !== '' && !rel.startsWith('..')) return rel;
+  const home = homedir();
+  return abs === home || abs.startsWith(`${home}/`) ? `~${abs.slice(home.length)}` : abs;
+}
+
 const SUBCOMMANDS = ['probe', 'packages', 'fix', 'lock', 'verify', 'token', 'serve', 'rules', 'explain', 'redact', 'init'];
 
 function useColor(noColorFlag: boolean): boolean {
@@ -251,7 +262,7 @@ function loadConfig(explicit: string | undefined, disabled: boolean): ApcConfig 
   try {
     return parseApcConfig(readFileSync(path, 'utf8'));
   } catch (err) {
-    return fail(`${relative(process.cwd(), path) || path}: ${(err as Error).message}`);
+    return fail(`${shownPath(process.cwd(), path)}: ${(err as Error).message}`);
   }
 }
 
@@ -269,10 +280,10 @@ function runLock(mode: 'lock' | 'verify', args: string[]): void {
   const cwd = process.cwd();
   const targets = resolveTargets(parsed.positionals, { user: parsed.values.user, cwd });
   if (targets.missing.length > 0) fail(`not found: ${targets.missing.join(', ')}`);
-  if (targets.files.length === 0) fail('no config files found. Pass a path, or use --user.');
+  if (targets.files.length === 0) fail(NO_FILES);
   const files: ConfigFile[] = [];
   for (const abs of targets.files) {
-    const shown = relative(cwd, abs) || abs;
+    const shown = shownPath(cwd, abs);
     const path = shown.startsWith('..') ? abs : shown;
     try {
       files.push(parseConfig(path, readFileSync(abs, 'utf8'), { user: isUserScopePath(abs) }));
@@ -284,7 +295,7 @@ function runLock(mode: 'lock' | 'verify', args: string[]): void {
   const lockPath = resolve(cwd, parsed.values.file as string);
   if (mode === 'lock') {
     writeFileSync(lockPath, `${JSON.stringify(current, null, 2)}\n`);
-    process.stderr.write(`apc: locked ${Object.keys(current.entries).length} entries in ${relative(cwd, lockPath) || lockPath}\n`);
+    process.stderr.write(`apc: locked ${Object.keys(current.entries).length} entries in ${shownPath(cwd, lockPath)}\n`);
     return;
   }
   let lock;
@@ -327,10 +338,10 @@ function runFix(args: string[]): void {
   const cwd = process.cwd();
   const targets = resolveTargets(parsed.positionals, { user: parsed.values.user, cwd });
   if (targets.missing.length > 0) fail(`not found: ${targets.missing.join(', ')}`);
-  if (targets.files.length === 0) fail('no config files found. Pass a path, or use --user.');
+  if (targets.files.length === 0) fail(NO_FILES);
   const files: ConfigFile[] = [];
   for (const abs of targets.files) {
-    const shown = relative(cwd, abs) || abs;
+    const shown = shownPath(cwd, abs);
     const path = shown.startsWith('..') ? abs : shown;
     try {
       files.push(parseConfig(path, readFileSync(abs, 'utf8'), { user: isUserScopePath(abs) }));
@@ -369,14 +380,14 @@ async function runProbe(args: string[]): Promise<void> {
   const cwd = process.cwd();
   const targets = resolveTargets(parsed.positionals, { user: parsed.values.user, cwd });
   if (targets.missing.length > 0) fail(`not found: ${targets.missing.join(', ')}`);
-  if (targets.files.length === 0) fail('no config files found. Pass a path, or use --user.');
+  if (targets.files.length === 0) fail(NO_FILES);
   const only = parsed.values.server ?? [];
   const results: ProbeResult[] = [];
   const skipped: { file: string; server: string; reason: string }[] = [];
   const rl = parsed.values.yes ? undefined : createInterface({ input: process.stdin, output: process.stderr });
   try {
     for (const abs of targets.files) {
-      const shown = relative(cwd, abs) || abs;
+      const shown = shownPath(cwd, abs);
       const path = shown.startsWith('..') ? abs : shown;
       let file: ConfigFile;
       try {
@@ -440,12 +451,12 @@ async function runPackages(args: string[]): Promise<void> {
   const cwd = process.cwd();
   const targets = resolveTargets(parsed.positionals, { user: parsed.values.user, cwd });
   if (targets.missing.length > 0) fail(`not found: ${targets.missing.join(', ')}`);
-  if (targets.files.length === 0) fail('no config files found. Pass a path, or use --user.');
+  if (targets.files.length === 0) fail(NO_FILES);
 
   const wanted: { file: string; server: string; ref: NonNullable<ReturnType<typeof packageRef>> }[] = [];
   const skipped: { file: string; server: string; reason: string }[] = [];
   for (const abs of targets.files) {
-    const shown = relative(cwd, abs) || abs;
+    const shown = shownPath(cwd, abs);
     const path = shown.startsWith('..') ? abs : shown;
     let file: ConfigFile;
     try {
@@ -663,7 +674,7 @@ async function main(): Promise<void> {
   const targets = resolveTargets(positionals, { user: values.user, cwd });
   if (targets.missing.length > 0) fail(`not found: ${targets.missing.join(', ')}`);
   if (targets.files.length === 0) {
-    fail('no config files found. Pass a path, or use --user to check your home folder.');
+    fail(NO_FILES);
   }
   if (targets.truncated) {
     process.stderr.write('Note: this folder holds more than 200 skill and instruction files, so only the first 200 were read.\n');
@@ -672,7 +683,7 @@ async function main(): Promise<void> {
   const files: ConfigFile[] = [];
   const texts = new Map<string, string>();
   for (const abs of targets.files) {
-    const shown = relative(cwd, abs) || abs;
+    const shown = shownPath(cwd, abs);
     const path = shown.startsWith('..') ? abs : shown;
     try {
       const text = readFileSync(abs, 'utf8');
@@ -731,6 +742,9 @@ async function main(): Promise<void> {
   }
   process.stdout.write(`${output}\n`);
 
+  if (format === 'text' && failOn === 'none' && result.findings.some((f) => f.severity === 'high')) {
+    process.stderr.write('apc: high findings do not fail this run. In CI, add --fail-on high to exit with code 1.\n');
+  }
   if (meetsThreshold(result.findings, failOn as Severity | 'none')) process.exit(1);
 }
 

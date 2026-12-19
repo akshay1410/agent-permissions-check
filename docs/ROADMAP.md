@@ -1,0 +1,36 @@
+# Roadmap
+
+AgentGovern checks the config you wrote for MCP servers and agents: what each server can reach,
+where a credential sits, which tools run without asking. It runs on your machine and sends nothing
+unless you opt in (`probe`, `packages`, `--judge`). A check, not a guarantee.
+
+## Principles
+
+1. Local only. No backend, no account, no telemetry.
+2. Never print a secret value. Findings name where a credential sits, not what it is. A test enforces this.
+3. Explain, then fix. Each finding gives the reason and a concrete change.
+4. Say what is not known. Unrecognised servers are listed; the evidence control is "not assessable".
+5. Few, high-confidence rules. A noisy tool stops being used.
+6. Zero runtime dependencies, so the code is easy to audit.
+
+## Now
+
+- Wrong results and missed risks reported through the issue templates (each becomes a case in `test/corpus/`).
+- More agents and config files.
+- More servers in `data/servers.json` so findings can describe what a server can do.
+
+## Next
+
+- A pull request comment from the GitHub Action, and "only what changed since main".
+- `apc fix` covering more rules.
+- A shorter first screen: one summary line, then the detail.
+
+## Later, if people ask
+
+- Reading YAML based agent configs (Continue, Goose).
+- Checking a remote repository without cloning it.
+
+## Where to help
+
+Good first contributions: a labelled case for `test/corpus/`, a server for `data/servers.json`, a
+config file location for another agent. See [CONTRIBUTING.md](../CONTRIBUTING.md).

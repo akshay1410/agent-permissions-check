@@ -14,7 +14,7 @@ on:
       - 'v*'
 
 permissions:
-  contents: read
+  contents: write
   id-token: write
 
 jobs:
@@ -32,6 +32,20 @@ jobs:
       - run: npm ci
       - run: npm run check
       - name: Publish with provenance
-        run: npm publish --provenance --access public
+        run: |
+          V="$(node -p "require('./package.json').version")"
+          if npm view "agentgovern@${V}" version >/dev/null 2>&1; then
+            echo "agentgovern@${V} is already on npm, skipping publish"
+          else
+            npm publish --provenance --access public
+          fi
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+      - name: GitHub Release
+        run: |
+          gh release view "${GITHUB_REF_NAME}" >/dev/null 2>&1 || \
+            awk -v v="${GITHUB_REF_NAME#v}" '$0 ~ "^## \\[?"v {f=1; next} f && /^## /{exit} f' CHANGELOG.md > /tmp/notes.md
+          gh release view "${GITHUB_REF_NAME}" >/dev/null 2>&1 || \
+            gh release create "${GITHUB_REF_NAME}" --title "${GITHUB_REF_NAME}" --notes-file /tmp/notes.md
+        env:
+          GH_TOKEN: ${{ github.token }}
