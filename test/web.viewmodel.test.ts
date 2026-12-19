@@ -126,3 +126,14 @@ describe('report formats', () => {
     expect(md).toContain('| evidence | not assessable from a config file |');
   });
 });
+
+describe('groupByRule', () => {
+  it('merges the same rule in the same file and keeps the first index', async () => {
+    const { groupByRule } = await import('../src/web/viewmodel');
+    const mk = (ruleId: string, server: string) =>
+      ({ ruleId, control: 'containment', severity: 'medium', title: 't', message: 'm', rationale: 'r', fix: 'f', file: 'a.json', server }) as never;
+    const items = [mk('APC-CT-001', 'a'), mk('APC-ID-001', 'b'), mk('APC-CT-001', 'c')].map((finding, index) => ({ finding, index }));
+    const groups = groupByRule(items);
+    expect(groups.map((g) => g.map((x) => x.index))).toEqual([[0, 2], [1]]);
+  });
+});

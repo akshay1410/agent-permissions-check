@@ -305,7 +305,9 @@
 
 <h4>The same thing in a terminal</h4>
 <p>Run <code>npx agentgovern examples/risky</code> from a clone of the repository. This is the real output.</p>
-<div class="codeblock" data-lang="output"><div class="codeblock-bar"><span class="codeblock-label"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M3.5 5h17v14h-17z"/><path d="M7 10l3 2.5L7 15"/><path d="M12.5 15h4.5"/></svg>npx agentgovern examples/risky</span><button class="copy" type="button" data-copy aria-label="Copy this code"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M8.5 8.5h11v11h-11z"/><path d="M5 15.5V4.5h11"/></svg><span class="copy-label">Copy</span></button></div><pre><code><span class="tk-head">examples/risky/.mcp.json  Claude Code (project), 4 servers</span>
+<div class="codeblock" data-lang="output"><div class="codeblock-bar"><span class="codeblock-label"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M3.5 5h17v14h-17z"/><path d="M7 10l3 2.5L7 15"/><path d="M12.5 15h4.5"/></svg>npx agentgovern examples/risky</span><button class="copy" type="button" data-copy aria-label="Copy this code"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M8.5 8.5h11v11h-11z"/><path d="M5 15.5V4.5h11"/></svg><span class="copy-label">Copy</span></button></div><pre><code>10 findings (5 high, 4 medium, 1 low) in 1 file. 39 rules checked.
+
+<span class="tk-head">examples/risky/.mcp.json  Claude Code (project), 4 servers</span>
 
 <span class="tk-head">  What this setup lets an agent do</span>
     files (Filesystem): read, write, move and delete files in the folders it is given
@@ -317,68 +319,62 @@
 
 <span class="tk-head">  Findings (10)</span>
     <span class="tk-sev-high">HIGH</span>    <span class="tk-bold">Tools run without asking</span>
-            <span class="tk-id">APC-AP-001</span><span class="tk-dim">, approval, server files, OWASP MCP06</span>
-            Auto-approves tools that look like they change things: write_file.
+            <span class="tk-id">APC-AP-001</span><span class="tk-dim">, approval, OWASP MCP06</span>
+            examples/risky/.mcp.json mcpServers.files, server files
+              Auto-approves tools that look like they change things: write_file.
             <span class="tk-fix">Fix:</span> Remove the auto-approve entry, or limit it to read-only tools. Keep the prompt
             for anything that writes, sends or deletes.
 
     <span class="tk-sev-high">HIGH</span>    <span class="tk-bold">Access to a whole drive or home folder</span>
-            <span class="tk-id">APC-AZ-001</span><span class="tk-dim">, authorisation, server files, OWASP MCP02</span>
-            Given a very broad path: /Users/jane.
+            <span class="tk-id">APC-AZ-001</span><span class="tk-dim">, authorisation, OWASP MCP02</span>
+            examples/risky/.mcp.json mcpServers.files, server files
+              Given a very broad path: /Users/jane.
             <span class="tk-fix">Fix:</span> Give the server only the project folder it needs, for example the repository
             directory.
 
     <span class="tk-sev-high">HIGH</span>    <span class="tk-bold">Remote server reached over plain http</span>
-            <span class="tk-id">APC-CT-002</span><span class="tk-dim">, containment, server internal</span>
-            Connects to tools.example.com over http and sends a credential header.
+            <span class="tk-id">APC-CT-002</span><span class="tk-dim">, containment</span>
+            examples/risky/.mcp.json mcpServers.internal, server internal
+              Connects to tools.example.com over http and sends a credential header.
             <span class="tk-fix">Fix:</span> Use an https URL. Plain http is acceptable only for a server on your own
             machine.
 
-    <span class="tk-sev-high">HIGH</span>    <span class="tk-bold">Credential written directly in the config</span>
-            <span class="tk-id">APC-ID-001</span><span class="tk-dim">, identity, server github, OWASP MCP01</span>
-            Credential written in the file: env GITHUB_PERSONAL_ACCESS_TOKEN.
+    <span class="tk-sev-high">HIGH</span>    <span class="tk-bold">Credential written directly in the config  (2 places)</span>
+            <span class="tk-id">APC-ID-001</span><span class="tk-dim">, identity, OWASP MCP01</span>
+            examples/risky/.mcp.json mcpServers.github, server github
+              Credential written in the file: env GITHUB_PERSONAL_ACCESS_TOKEN.
+            examples/risky/.mcp.json mcpServers.internal, server internal
+              Credential written in the file: header Authorization.
             <span class="tk-fix">Fix:</span> Do not write the secret in the file. Use an environment variable set outside
             it, or in VS Code an ${input:...} prompt. Then rotate the credential that was
             exposed.
 
-    <span class="tk-sev-high">HIGH</span>    <span class="tk-bold">Credential written directly in the config</span>
-            <span class="tk-id">APC-ID-001</span><span class="tk-dim">, identity, server internal, OWASP MCP01</span>
-            Credential written in the file: header Authorization.
-            <span class="tk-fix">Fix:</span> Do not write the secret in the file. Use an environment variable set outside
-            it, or in VS Code an ${input:...} prompt. Then rotate the credential that was
-            exposed.
-
-    <span class="tk-sev-medium">MEDIUM</span>  <span class="tk-bold">Server code is not pinned to a version</span>
-            <span class="tk-id">APC-CT-001</span><span class="tk-dim">, containment, server files, OWASP MCP04</span>
-            npx starts "@modelcontextprotocol/server-filesystem": no version given, so the
-            latest release is used.
-            <span class="tk-fix">Fix:</span> Pin an exact version (for example package@1.2.3, a specific image tag or
-            digest) and update it on purpose.
-
-    <span class="tk-sev-medium">MEDIUM</span>  <span class="tk-bold">Server code is not pinned to a version</span>
-            <span class="tk-id">APC-CT-001</span><span class="tk-dim">, containment, server web, OWASP MCP04</span>
-            uvx starts "mcp-server-fetch": no exact version given.
-            <span class="tk-fix">Fix:</span> Pin an exact version (for example package@1.2.3, a specific image tag or
-            digest) and update it on purpose.
-
-    <span class="tk-sev-medium">MEDIUM</span>  <span class="tk-bold">Server code is not pinned to a version</span>
-            <span class="tk-id">APC-CT-001</span><span class="tk-dim">, containment, server github, OWASP MCP04</span>
-            npx starts "@modelcontextprotocol/server-github@latest": "latest" is not an exact
-            version.
+    <span class="tk-sev-medium">MEDIUM</span>  <span class="tk-bold">Server code is not pinned to a version  (3 places)</span>
+            <span class="tk-id">APC-CT-001</span><span class="tk-dim">, containment, OWASP MCP04</span>
+            examples/risky/.mcp.json mcpServers.files, server files
+              npx starts "@modelcontextprotocol/server-filesystem": no version given, so the
+              latest release is used.
+            examples/risky/.mcp.json mcpServers.web, server web
+              uvx starts "mcp-server-fetch": no exact version given.
+            examples/risky/.mcp.json mcpServers.github, server github
+              npx starts "@modelcontextprotocol/server-github@latest": "latest" is not an exact
+              version.
             <span class="tk-fix">Fix:</span> Pin an exact version (for example package@1.2.3, a specific image tag or
             digest) and update it on purpose.
 
     <span class="tk-sev-medium">MEDIUM</span>  <span class="tk-bold">Private data, untrusted content and a way out in one setup</span>
             <span class="tk-id">APC-CT-004</span><span class="tk-dim">, containment, OWASP MCP06 MCP10</span>
-            This file enables all three: files, github reads your private data; web, github
-            reads content other people can write; web, github can send data out or act outside.
+              This file enables all three: files, github reads your private data; web, github
+              reads content other people can write; web, github can send data out or act
+              outside.
             <span class="tk-fix">Fix:</span> Split the setup so that no single session has all three, for example keep the
             web-reading server in a different profile from the one with your files, or require
             <span class="tk-ctl">approval</span> <span class="tk-bold">for every outbound tool.</span>
 
     <span class="tk-sev-low">LOW</span>     <span class="tk-bold">Remote server authenticated with a fixed token</span>
-            <span class="tk-id">APC-ID-002</span><span class="tk-dim">, identity, server internal, OWASP MCP01 MCP07</span>
-            Sends a fixed credential in the Authorization header (written in the file).
+            <span class="tk-id">APC-ID-002</span><span class="tk-dim">, identity, OWASP MCP01 MCP07</span>
+            examples/risky/.mcp.json mcpServers.internal, server internal
+              Sends a fixed credential in the Authorization header (written in the file).
             <span class="tk-fix">Fix:</span> If the server supports OAuth, let the client sign in so the token belongs to
             the person and to that server. Otherwise use the narrowest token the provider offers
             and keep it short-lived.
@@ -392,6 +388,7 @@
   <span class="tk-ctl">evidence</span>       <span class="tk-dim">not assessable from a config file</span>
 
 <span class="tk-dim">Run with --verbose for the reasoning behind each finding.</span>
+Accept a finding you have reviewed: apc ignore &lt;rule&gt; --server &lt;name&gt; --reason "why".
 
 <span class="tk-dim">These are indicators from the config file only. A clean result does not mean the setup is safe: the tool cannot see what a server does at runtime.</span></code></pre></div>
 
@@ -422,7 +419,9 @@
 }</code></pre></div>
 
 <p>One finding remains, at medium severity: <strong>APC-CT-004</strong>. The GitHub server reads content others write (issues, pull requests), holds access to private repositories, and can write back. Together with the file server, that is all three. This is a real trade-off, not a mistake, and the tool says so plainly: the fix is to split the setup or require approval for outbound actions.</p>
-<div class="codeblock" data-lang="output"><div class="codeblock-bar"><span class="codeblock-label"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M3.5 5h17v14h-17z"/><path d="M7 10l3 2.5L7 15"/><path d="M12.5 15h4.5"/></svg>npx agentgovern examples/careful</span><button class="copy" type="button" data-copy aria-label="Copy this code"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M8.5 8.5h11v11h-11z"/><path d="M5 15.5V4.5h11"/></svg><span class="copy-label">Copy</span></button></div><pre><code><span class="tk-head">examples/careful/.mcp.json  Claude Code (project), 2 servers</span>
+<div class="codeblock" data-lang="output"><div class="codeblock-bar"><span class="codeblock-label"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M3.5 5h17v14h-17z"/><path d="M7 10l3 2.5L7 15"/><path d="M12.5 15h4.5"/></svg>npx agentgovern examples/careful</span><button class="copy" type="button" data-copy aria-label="Copy this code"><svg class="glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M8.5 8.5h11v11h-11z"/><path d="M5 15.5V4.5h11"/></svg><span class="copy-label">Copy</span></button></div><pre><code>1 finding (1 medium) in 1 file. 39 rules checked.
+
+<span class="tk-head">examples/careful/.mcp.json  Claude Code (project), 2 servers</span>
 
 <span class="tk-head">  What this setup lets an agent do</span>
     files (Filesystem): read, write, move and delete files in the folders it is given
@@ -432,8 +431,8 @@
 <span class="tk-head">  Findings (1)</span>
     <span class="tk-sev-medium">MEDIUM</span>  <span class="tk-bold">Private data, untrusted content and a way out in one setup</span>
             <span class="tk-id">APC-CT-004</span><span class="tk-dim">, containment, OWASP MCP06 MCP10</span>
-            This file enables all three: files, github reads your private data; github reads
-            content other people can write; github can send data out or act outside.
+              This file enables all three: files, github reads your private data; github reads
+              content other people can write; github can send data out or act outside.
             <span class="tk-fix">Fix:</span> Split the setup so that no single session has all three, for example keep the
             web-reading server in a different profile from the one with your files, or require
             <span class="tk-ctl">approval</span> <span class="tk-bold">for every outbound tool.</span>
@@ -447,6 +446,7 @@
   <span class="tk-ctl">evidence</span>       <span class="tk-dim">not assessable from a config file</span>
 
 <span class="tk-dim">Run with --verbose for the reasoning behind each finding.</span>
+Accept a finding you have reviewed: apc ignore &lt;rule&gt; --server &lt;name&gt; --reason "why".
 
 <span class="tk-dim">These are indicators from the config file only. A clean result does not mean the setup is safe: the tool cannot see what a server does at runtime.</span></code></pre></div>
 

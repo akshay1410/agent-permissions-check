@@ -15,6 +15,8 @@ import {
   controlTiles,
   countBySeverity,
   groupByControl,
+  groupByRule,
+  type IndexedFinding,
   headline,
 } from './viewmodel';
 
@@ -128,32 +130,42 @@ function goToFinding(index: number): void {
 
 /** The three most severe findings, each a link to its own entry below. */
 function fixFirst(result: ScanResult): HTMLElement | null {
-  const top = result.findings
-    .map((f, index) => ({ f, index }))
-    .filter((x) => x.f.severity === 'high' || x.f.severity === 'medium')
-    .slice(0, 3);
+  const all = result.findings.map((finding, index) => ({ finding, index }));
+  const top = groupByRule(all.filter((x) => x.finding.severity === 'high' || x.finding.severity === 'medium')).slice(0, 3);
   if (top.length === 0) return null;
   const list = h('ol', { class: 'fixfirst' });
-  for (const { f, index } of top) {
+  for (const group of top) {
+    const lead = group[0];
+    if (!lead) continue;
+    const f = lead.finding;
     list.append(
       h(
         'li',
         {},
         h(
           'button',
-          { type: 'button', class: 'linkbtn', onclick: () => goToFinding(index) },
+          { type: 'button', class: 'linkbtn', onclick: () => goToFinding(lead.index) },
           h('span', { class: `sev ${f.severity}` }, severityShape(f.severity), SEVERITY_LABEL[f.severity]),
           h(
             'span',
             { class: 'fcol' },
-            h('span', { class: 'ftitle' }, f.title, f.server ? h('span', { class: 'fserver' }, f.server) : null),
-            h('span', { class: 'fmsg' }, f.message),
+            h(
+              'span',
+              { class: 'ftitle' },
+              f.title,
+              group.length > 1
+                ? h('span', { class: 'fserver' }, `${group.length} places`)
+                : f.server
+                  ? h('span', { class: 'fserver' }, f.server)
+                  : null,
+            ),
+            h('span', { class: 'fmsg' }, group.length > 1 ? group.map((x) => x.finding.server ?? x.finding.file).join(', ') : f.message),
           ),
         ),
       ),
     );
   }
-  const more = result.findings.length - top.length;
+  const more = groupByRule(all).length - top.length;
   return h(
     'div',
     { class: 'fixfirst-wrap' },
@@ -346,7 +358,35 @@ function matrix(file: ConfigFile): HTMLElement {
 
 // ---------------------------------------------------------------- findings
 
-function finding(f: Finding, index: number, ctx: RenderContext, open: boolean): HTMLElement {
+function places(group: IndexedFinding[], ctx: RenderContext): HTMLElement {
+  const list = h('ul', { class: 'places' });
+  for (const { finding: f, index } of group) {
+    const range = ctx.annotations.ranges[index] ?? null;
+    list.append(
+      h(
+        'li',
+        {},
+        h(
+          'div',
+          { class: 'place-head' },
+          f.server ? h('span', { class: 'fserver' }, f.server) : null,
+          range ? h('span', { class: 'fserver' }, range.start === range.end ? `line ${range.start}` : `lines ${range.start}-${range.end}`) : null,
+          range
+            ? h('button', { type: 'button', class: 'btn small', onclick: () => ctx.onShow(range) }, icon('jump'), 'Show in config')
+            : null,
+        ),
+        h('p', {}, f.message),
+      ),
+    );
+  }
+  return list;
+}
+
+function finding(group: IndexedFinding[], ctx: RenderContext, open: boolean): HTMLElement {
+  const lead = group[0] as IndexedFinding;
+  const f = lead.finding;
+  const index = lead.index;
+  const many = group.length > 1;
   const range = ctx.annotations.ranges[index] ?? null;
 
   const fixCopy = h(
@@ -359,7 +399,7 @@ function finding(f: Finding, index: number, ctx: RenderContext, open: boolean): 
     'Copy fix',
   );
   const actions = h('div', { class: 'factions' });
-  if (range) {
+  if (range && !many) {
     actions.append(
       h(
         'button',
@@ -400,12 +440,12 @@ function finding(f: Finding, index: number, ctx: RenderContext, open: boolean): 
       icon('chevron'),
       h('span', { class: `sev ${f.severity}` }, severityShape(f.severity), SEVERITY_LABEL[f.severity]),
       h('span', { class: 'ftitle' }, f.title),
-      f.server ? h('span', { class: 'fserver' }, f.server) : null,
+      many ? h('span', { class: 'fserver' }, `${group.length} places`) : f.server ? h('span', { class: 'fserver' }, f.server) : null,
     ),
     h(
       'div',
       { class: 'fbody' },
-      h('p', {}, f.message),
+      many ? places(group, ctx) : h('p', {}, f.message),
       h('p', { class: 'why' }, h('strong', {}, 'Why it matters '), f.rationale),
       h('div', { class: 'fix' }, h('p', {}, h('strong', {}, 'Fix '), f.fix), fixCopy),
       actions,
@@ -492,11 +532,11 @@ function findings(ctx: RenderContext): HTMLElement {
         'h3',
         {},
         CONTROL_LABEL[group.control] ?? group.control,
-        h('span', { class: 'count' }, String(group.items.length)),
+        h('span', { class: 'count' }, String(groupByRule(group.items).length)),
       ),
     );
-    for (const item of group.items) {
-      block.append(finding(item.finding, item.index, ctx, first));
+    for (const cluster of groupByRule(group.items)) {
+      block.append(finding(cluster, ctx, first));
       first = false;
     }
     section.append(block);

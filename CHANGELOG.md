@@ -2,6 +2,17 @@
 
 All notable changes. The project is pre-1.0, so rules and output may change between 0.x releases. Dates are all 2026-12-18 up to 0.9.1, because the first nine versions were published on the first day.
 
+## 0.9.7
+
+- The text report starts with a summary line ("10 findings (5 high, 4 medium, 1 low) in 1 file. 39 rules checked.").
+- A rule that fires in several places is shown once, with every place listed under it. The web page does the same, one card per rule.
+- Each place shows `file:line` and the server. JSON findings gain `line` and `endLine`, and the JSON has a `run` block with totals by severity, control and rule.
+- `--output <file>` (`-o`) writes the report to a file.
+- `apc ignore <rule> --reason "why"` adds a suppression to `.apc.json`. It needs a reason and accepts `--server`, `--file` and `--until`.
+- Windows: tests no longer depend on line endings or path separators (`.gitattributes` forces LF).
+- Survey: `npm run collect` gathers public `.mcp.json` files, and `npm run survey` reports the share of files each rule fires in (`--json` for machine output).
+- CI: Actions are pinned to commit SHAs, an OpenSSF Scorecard workflow and badge were added, and CI checks exit codes and `--output` against the examples.
+
 ## 0.9.6
 
 - Errors and findings show a path you can open, instead of `../../..` chains.

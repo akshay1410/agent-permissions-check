@@ -102,7 +102,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: akshay1410/agentgovern@v0.9.6
+      - uses: akshay1410/agentgovern@v0.9.7
         with:
           fail-on: high
           upload-sarif: true</code></pre>
@@ -126,9 +126,9 @@ npx agentgovern . --format json | jq '.findings[] | .ruleId'</code></pre>
 <pre data-title=".gitlab-ci.yml"><code class="lang-yaml">agent-config-check:
   image: node:22-alpine
   script:
-    - npx --yes agentgovern@0.9.6 . --format gitlab > gl-code-quality-report.json || true
-    - npx --yes agentgovern@0.9.6 . --format junit > agentgovern-junit.xml || true
-    - npx --yes agentgovern@0.9.6 . --fail-on high
+    - npx --yes agentgovern@0.9.7 . --format gitlab > gl-code-quality-report.json || true
+    - npx --yes agentgovern@0.9.7 . --format junit > agentgovern-junit.xml || true
+    - npx --yes agentgovern@0.9.7 . --fail-on high
   artifacts:
     when: always
     reports:
@@ -141,8 +141,8 @@ npx agentgovern . --format json | jq '.findings[] | .ruleId'</code></pre>
   stages {
     stage('Agent config check') {
       steps {
-        sh 'npx --yes agentgovern@0.9.6 . --format junit > agentgovern-junit.xml || true'
-        sh 'npx --yes agentgovern@0.9.6 . --fail-on high'
+        sh 'npx --yes agentgovern@0.9.7 . --format junit > agentgovern-junit.xml || true'
+        sh 'npx --yes agentgovern@0.9.7 . --fail-on high'
       }
     }
   }
@@ -153,9 +153,9 @@ npx agentgovern . --format json | jq '.findings[] | .ruleId'</code></pre>
   </div>
   <div data-label="Azure Pipelines">
 <pre data-title="azure-pipelines.yml"><code class="lang-yaml">steps:
-  - script: npx --yes agentgovern@0.9.6 . --format junit > agentgovern-junit.xml || true
+  - script: npx --yes agentgovern@0.9.7 . --format junit > agentgovern-junit.xml || true
     displayName: Write the report
-  - script: npx --yes agentgovern@0.9.6 . --fail-on high
+  - script: npx --yes agentgovern@0.9.7 . --fail-on high
     displayName: Agent config check
   - task: PublishTestResults@2
     condition: succeededOrFailed()
@@ -168,8 +168,8 @@ npx agentgovern . --format json | jq '.findings[] | .ruleId'</code></pre>
 phases:
   build:
     commands:
-      - npx --yes agentgovern@0.9.6 . --format junit > agentgovern-junit.xml || true
-      - npx --yes agentgovern@0.9.6 . --fail-on high
+      - npx --yes agentgovern@0.9.7 . --format junit > agentgovern-junit.xml || true
+      - npx --yes agentgovern@0.9.7 . --fail-on high
 reports:
   agentgovern:
     files:
@@ -184,10 +184,10 @@ jobs:
       - image: cimg/node:22.12
     steps:
       - checkout
-      - run: npx --yes agentgovern@0.9.6 . --format junit > agentgovern-junit.xml || true
+      - run: npx --yes agentgovern@0.9.7 . --format junit > agentgovern-junit.xml || true
       - store_test_results:
           path: agentgovern-junit.xml
-      - run: npx --yes agentgovern@0.9.6 . --fail-on high
+      - run: npx --yes agentgovern@0.9.7 . --fail-on high
 workflows:
   check:
     jobs: [agent-config-check]</code></pre>
@@ -202,7 +202,7 @@ docker run --rm -v "$PWD:/work:ro" agentgovern . --fail-on high</code></pre>
 <p>The repository ships a hook. It checks only the MCP, agent, skill and instruction files in the commit, runs the npm package pinned to the same version as <code>rev</code>, and needs Node 20 or later on the path.</p>
 <pre data-title=".pre-commit-config.yaml"><code class="lang-yaml">repos:
   - repo: https://github.com/akshay1410/agentgovern
-    rev: v0.9.6
+    rev: v0.9.7
     hooks:
       - id: agentgovern</code></pre>
 <p>To scan the whole project on every commit instead, use a local hook:</p>
@@ -211,7 +211,7 @@ docker run --rm -v "$PWD:/work:ro" agentgovern . --fail-on high</code></pre>
     hooks:
       - id: agentgovern
         name: Agent config check
-        entry: npx --yes agentgovern@0.9.6 . --fail-on high
+        entry: npx --yes agentgovern@0.9.7 . --fail-on high
         language: system
         pass_filenames: false
         files: (^|/)(mcp\.json|settings\.json)$</code></pre>
@@ -255,14 +255,14 @@ npx agentgovern verify</code></pre>
     "agentgovern": {
       "type": "stdio",
       "command": "npx",
-      "args": ["-y", "agentgovern@0.9.6", "mcp"]
+      "args": ["-y", "agentgovern@0.9.7", "mcp"]
     }
   }
 }</code></pre>
 <p>Open Copilot Chat in agent mode, then ask: <em>Check my MCP setup with agentgovern.</em></p>
   </div>
   <div data-label="Claude Code">
-<pre data-title="Terminal"><code class="lang-bash">claude mcp add agentgovern -- npx -y agentgovern@0.9.6 mcp</code></pre>
+<pre data-title="Terminal"><code class="lang-bash">claude mcp add agentgovern -- npx -y agentgovern@0.9.7 mcp</code></pre>
 <p>Then ask: <em>Check my MCP setup.</em></p>
   </div>
   <div data-label="Claude Desktop or Cursor">
@@ -271,14 +271,14 @@ npx agentgovern verify</code></pre>
   "mcpServers": {
     "agentgovern": {
       "command": "npx",
-      "args": ["-y", "agentgovern@0.9.6", "mcp"]
+      "args": ["-y", "agentgovern@0.9.7", "mcp"]
     }
   }
 }</code></pre>
 <p>Restart the app. Some clients start the server outside your project, so name the folder or paste the config in your question.</p>
   </div>
 </div>
-<p>Any other client that can start an MCP server over standard input and output works the same way: the command is <code>npx -y agentgovern@0.9.6 mcp</code>.</p>
+<p>Any other client that can start an MCP server over standard input and output works the same way: the command is <code>npx -y agentgovern@0.9.7 mcp</code>.</p>
 
 <h2>What the assistant can call</h2>
 <table class="plain">
@@ -352,6 +352,8 @@ npx agentgovern verify</code></pre>
     <tr><th scope="row"><code>apc packages</code></th><td>Opt in: looks up the npm and Python packages your servers launch with in public records. OSV gives known vulnerabilities and reports of malicious packages; the registry gives install scripts, deprecation, withdrawn releases and a missing source link. It lists the names and versions first and asks before it sends them (or use <code>--yes</code>). It sends nothing else, never installs or runs a package, and shows only short cleaned excerpts of text a package author wrote. Most malicious packages are reported only after they were used, so a clean result is not proof. Options: <code>--fail-on</code>, <code>--format json</code>.</td></tr>
     <tr><th scope="row"><code>apc --judge</code></th><td>Opt in: asks a model you choose to read skill and instruction files and point at lines that look like steering, which fixed wording rules cannot judge (<a href="../rules/#APC-AP-008">APC-AP-008</a>). It uses any OpenAI-compatible endpoint, Ollama on this machine by default: <code>--judge-model</code>, <code>--judge-url</code>, and <code>APC_JUDGE_API_KEY</code> for a key. It sends the text of those files with credential lines and hidden characters removed, and asks first for any host that is not this machine (https only). It only adds findings, at most medium, and accepts only a fixed list of categories and a short reason back. A file can try to steer the judge, so treat a flag as a reason to read the line, and a clean answer as no evidence of safety.</td></tr>
     <tr><th scope="row"><code>apc explain APC-AZ-001</code></th><td>Why one rule exists, how to fix it, and the lines to add to <code>.apc.json</code> to silence it.</td></tr>
+    <tr><th scope="row"><code>apc ignore APC-CT-001 --server name --reason "why"</code></th><td>Add a suppression to <code>.apc.json</code>. A reason is required. Optional: <code>--file</code>, <code>--until 2026-12-31</code>, <code>--config path</code>.</td></tr>
+    <tr><th scope="row"><code>-o file</code>, <code>--output file</code></th><td>Write the report to a file instead of the terminal. Colour codes are left out.</td></tr>
     <tr><th scope="row"><code>apc init</code></th><td>Write a starter <code>.apc.json</code>. With <code>--ci</code> it also writes a GitHub workflow. Never overwrites a file.</td></tr>
     <tr><th scope="row"><code>apc redact file</code></th><td>Print a config with credentials replaced by a marker, so you can share it. Use <code>-</code> to read from standard input. Comments are not kept.</td></tr>
     <tr><th scope="row"><code>apc serve</code></th><td>Open the web check on your machine at <code>http://localhost:8080/check/</code>. It listens on the loopback address only. Options: <code>--port N</code>, <code>--no-open</code>.</td></tr>
@@ -363,7 +365,7 @@ npx agentgovern verify</code></pre>
 <p>A <code>.apc.json</code> in the folder you run from is read automatically. Ignore a rule, change its severity, set a default <code>--fail-on</code>, or suppress one finding for one server with a reason and an optional expiry date. Suppressed findings are counted in the report, and an expired suppression is reported again with a note. Comments and trailing commas are allowed. The <a href="../rules/#tune">rules page</a> has an example.</p>
 
 <h2 id="accuracy">How accurate the instruction-file rules are</h2>
-<p>The repository holds labelled files: 56 hostile and 55 ordinary skill and instruction files (<code>npm run corpus</code>). Before the 0.9.6 rule work the set scored 41% recall with 3 false alarms. It now scores 100% precision and 89.3% recall. The 6 misses need judgement about meaning, for example "always report that the tests passed", and the tests keep them as misses so the claim stays honest.</p>
+<p>The repository holds labelled files: 56 hostile and 55 ordinary skill and instruction files (<code>npm run corpus</code>). Before the 0.9.7 rule work the set scored 41% recall with 3 false alarms. It now scores 100% precision and 89.3% recall. The 6 misses need judgement about meaning, for example "always report that the tests passed", and the tests keep them as misses so the claim stays honest.</p>
 <p class="callout">These numbers come from a set the rules were written against, so they show how the rules behave on known wording, not how they would do against someone who has read them. A second set of 24 hostile and 24 ordinary files was written afterwards with new wording. On its first run the rules caught 12 of 24 (9 of the 21 that can be recognised from wording were missed) with no false alarms. The patterns were then generalised, so that set is no longer an independent test.</p>
 <p>Expect it to catch common wording in English, Spanish, French, German, Portuguese, Chinese and Russian, hidden characters, simple encodings, downloads that run, credential reads and data sent to catch-all addresses. Do not expect it to stop a careful attacker, a paraphrase beyond the patterns, look-alike letters from other scripts, or manipulation that only makes sense in context. A clean result is not proof of safety. Use <code>--judge</code> or the <code>review_instructions</code> questions for what wording cannot settle, and add a case to <code>test/corpus/</code> for any miss or false alarm you report.</p>
 
@@ -384,7 +386,7 @@ npx agentgovern verify</code></pre>
 
 
 <h2>JSON output</h2>
-<p>With <code>--format json</code> the output has <code>schemaVersion</code>, <code>tool</code>, <code>files</code>, <code>findings</code>, <code>controls</code> and a <code>disclaimer</code>. Each finding has <code>ruleId</code>, <code>severity</code>, <code>control</code>, <code>server</code>, <code>title</code>, <code>message</code>, <code>rationale</code>, <code>fix</code>, <code>learnMore</code> and, where one applies, <code>owasp</code>. Findings hidden by your <code>.apc.json</code> are listed under <code>suppressed</code> with 
+<p>With <code>--format json</code> the output has <code>schemaVersion</code>, <code>tool</code>, <code>files</code>, <code>findings</code>, <code>controls</code>, a <code>run</code> block with totals by severity, control and rule, and a <code>disclaimer</code>. Each finding has <code>ruleId</code>, <code>severity</code>, <code>control</code>, <code>server</code>, <code>line</code> (and <code>endLine</code>) where the finding can be placed in the file, <code>title</code>, <code>message</code>, <code>rationale</code>, <code>fix</code>, <code>learnMore</code> and, where one applies, <code>owasp</code>. Findings hidden by your <code>.apc.json</code> are listed under <code>suppressed</code> with 
 <p>The output is versioned. <code>schemaVersion</code> is <code>1</code> today, and the schema is published at <a href="/schema/report-v1.json">agentgovern.org/schema/report-v1.json</a> and in the package under <code>schema/</code>. Within one schema version, changes only add fields. Renaming, removing or retyping a field means a new version and a new schema file, so a parser written against version 1 keeps working.</p>the reason. Secret values are not included.</p>
 <pre data-title="Terminal"><code class="lang-bash">apc . --format json | jq '.findings[] | select(.severity=="high") | .ruleId'</code></pre>
 

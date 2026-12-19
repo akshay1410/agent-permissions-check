@@ -1146,3 +1146,11 @@ details.rule > summary b { font-family: var(--mono); font-size: 0.85rem; }
   .feedback-actions .btn { flex: 1 1 100%; justify-content: center; min-height: 44px; }
   .btn, .tab, .mode, summary { min-height: 44px; }
 }
+
+/* ---- findings grouped by rule ---- */
+.places { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.places li { border-left: 2px solid var(--line); padding: 2px 0 2px 12px; }
+.places li p { margin: 4px 0 0; }
+.place-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.finding summary .fserver { margin-left: auto; }
+.finding summary:focus-visible { outline: 2px solid var(--accent, currentColor); outline-offset: 2px; }

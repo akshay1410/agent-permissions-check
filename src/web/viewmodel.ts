@@ -142,6 +142,24 @@ export function groupByControl(findings: Finding[]): Array<{ control: Control; i
   })).filter((g) => g.items.length > 0);
 }
 
+export interface IndexedFinding {
+  finding: Finding;
+  index: number;
+}
+
+/** Findings of the same rule, file and severity, so a rule that fires in several places shows as one card. */
+export function groupByRule(items: IndexedFinding[]): IndexedFinding[][] {
+  const groups = new Map<string, IndexedFinding[]>();
+  for (const item of items) {
+    const f = item.finding;
+    const key = `${f.file}\u0000${f.ruleId}\u0000${f.severity}`;
+    const group = groups.get(key);
+    if (group) group.push(item);
+    else groups.set(key, [item]);
+  }
+  return [...groups.values()];
+}
+
 // ---------------------------------------------------------------- annotated config
 
 export interface Annotations {
